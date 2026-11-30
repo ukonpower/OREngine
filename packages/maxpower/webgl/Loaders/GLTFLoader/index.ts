@@ -267,6 +267,7 @@ export class GLTFLoader extends EventEmitter implements GLTFLoaderContract {
 			gltfJson.materials.forEach( ( mat, i ) => {
 
 				const material = new Material( {
+					name: mat.name,
 					frag: gltfFrag,
 					vert: gltfVert,
 				} );
@@ -402,6 +403,12 @@ export class GLTFLoader extends EventEmitter implements GLTFLoaderContract {
 				// extensions
 
 				if ( mat.extensions ) {
+
+					if ( mat.extensions.KHR_materials_unlit ) {
+
+						material.defines[ "USE_UNLIT" ] = "";
+
+					}
 
 					if ( mat.extensions.KHR_materials_emissive_strength ) {
 

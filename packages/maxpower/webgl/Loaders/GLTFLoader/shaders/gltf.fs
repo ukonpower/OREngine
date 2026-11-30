@@ -136,7 +136,31 @@ void main( void ) {
 
 	#endif
 
-	#include <part:lite_out>
+	// 光を当てずにベースカラーをそのまま出す（KHR_materials_unlit）
+	#ifdef USE_UNLIT
+
+		#if defined( IS_FORWARD_LIT )
+
+			// 軽量レンダラー: ライティングを通さず、forward のマテリアルと同じくトーンマップを掛けずに canvas へ出す
+			outColor = vec4( linearToSrgb( outColor.xyz ), 1.0 );
+
+		#elif defined( IS_DEFERRED )
+
+			// G バッファに「光を当てない」の印が無いので、発光に入れて拡散・鏡面・環境光が 0 になる値にする
+			outEmission = outColor.xyz;
+			outColor.xyz = vec3( 0.0 );
+			outMetallic = 1.0;
+			outRoughness = 1.0;
+			outEnv = 0.0;
+
+		#endif
+
+	#else
+
+		#include <part:lite_out>
+
+	#endif
+
 	#include <part:frag_out>
 
 } 
