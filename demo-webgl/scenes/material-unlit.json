@@ -1,0 +1,92 @@
+{
+	"name": "demo-webgl",
+	"scene": {
+		"name": "root",
+		"uuid": "0",
+		"childs": [
+			{
+				"name": "Camera",
+				"uuid": "812090a6-6e6f-4338-9404-8023a50e50bb",
+				"pos": [
+					0,
+					0,
+					6.5
+				],
+				"components": [
+					{
+						"name": "Camera",
+						"uuid": "aa561bbd-06d7-4627-bdb7-f6df2b2a351e",
+						"props": {
+							"fov": 35,
+							"near": 0.1,
+							"far": 100,
+							"focus/mode": "manual",
+							"focus/distance": 6.5
+						}
+					}
+				]
+			},
+			{
+				"name": "Sun",
+				"uuid": "61e7a7cb-f2e9-4655-9931-f21d18894e65",
+				"pos": [
+					-1.7928,
+					3.5857,
+					2.9881
+				],
+				"rot": [
+					0.588,
+					0.2705,
+					0.3813
+				],
+				"components": [
+					{
+						"name": "Light",
+						"uuid": "f61163bf-d3ed-46ec-a9fb-71df023e8f13",
+						"props": {
+							"lightType": "directional",
+							"castShadow": false,
+							"intensity": 2.5
+						}
+					}
+				]
+			},
+			{
+				"name": "Model",
+				"uuid": "6cefa1a3-c307-471b-90aa-04372b5a7306",
+				"components": [
+					{
+						"name": "GLTFModel",
+						"uuid": "b95a48db-84cc-4cc8-b709-5fa41dcde879",
+						"props": {
+							"path": "/material-unlit.glb"
+						}
+					}
+				]
+			}
+		]
+	},
+	"renderer": {
+		"sky/skyColor": [
+			0.1,
+			0.1,
+			0.1
+		],
+		"sky/groundColor": [
+			0.03,
+			0.03,
+			0.03
+		],
+		"sky/intensity": 1,
+		"pipeline/motionBlur/enabled": false,
+		"pipeline/ssr/enabled": false,
+		"pipeline/ssao/enabled": false,
+		"pipeline/dof/enabled": false,
+		"pipeline/lightShaft/enabled": false,
+		"pipeline/toneMap/enabled": true,
+		"pipeline/bloom/enabled": false,
+		"pipeline/sss/enabled": false
+	},
+	"timeline/duration": 600,
+	"timeline/fps": 60
+}

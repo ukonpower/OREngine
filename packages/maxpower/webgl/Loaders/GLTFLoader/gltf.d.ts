@@ -70,6 +70,8 @@ export interface GLTFMaterialExtensions {
     KHR_materials_emissive_strength?: GLTFKHRMaterialsEmissiveStrength;
     KHR_materials_specular?: GLTFKHRMaterialsSpecular;
     KHR_materials_ior?: GLTFKHRMaterialsIor;
+    // 中身を持たない拡張。付いていること自体が「光を当てない」の印
+    KHR_materials_unlit?: Record<string, never>;
 }
 
 export interface GLTFKHRMaterialsEmissiveStrength {
