@@ -33,7 +33,7 @@ const createGeometry = ( shape: string ) => {
 
 };
 
-// 単色のマテリアル（色・粗さ・金属・発光・SSS）を付けた形を置く。
+// 単色のマテリアル（色・粗さ・金属・発光・SSS・透過）を付けた形を置く。
 // ライト・マテリアル・forward など builtin の描画の仕組みを確かめるシーンで使う。
 // 同じシーン JSON を両 demo で開けるよう、demo-webgpu の Shape と同じフィールドを持つ
 export class Shape extends MXP.Component {
@@ -61,6 +61,7 @@ export class Shape extends MXP.Component {
 		const metallic = { value: 0, type: "1f" as const };
 		const emission = { value: 0, type: "1f" as const };
 		const sss = { value: 0, type: "1f" as const };
+		const transmission = { value: 0, type: "1f" as const };
 		const opacity = { value: 1, type: "1f" as const };
 
 		// マテリアルを作り直しても値が残るよう、uniform はすべてのマテリアルで同じものを使う
@@ -70,6 +71,7 @@ export class Shape extends MXP.Component {
 			uMetallic: metallic,
 			uEmission: emission,
 			uSSS: sss,
+			uTransmission: transmission,
 			uOpacity: opacity,
 		};
 
@@ -108,6 +110,9 @@ export class Shape extends MXP.Component {
 
 		// SSS の強さ。レンダラーの pipeline/sss/enabled が true のときだけ効く
 		this.field( "sss", () => sss.value, ( v: number ) => sss.value = v, { min: 0, max: 1, step: 0.01 } );
+
+		// 裏から当たった光を表へ通す割合（葉・紙のような薄い面）
+		this.field( "transmission", () => transmission.value, ( v: number ) => transmission.value = v, { min: 0, max: 1, step: 0.01 } );
 
 		// 背後と混ぜる割合。pass が transparent / refraction のときだけ効く
 		this.field( "opacity", () => opacity.value, ( v: number ) => opacity.value = v, { min: 0, max: 1, step: 0.01 } );

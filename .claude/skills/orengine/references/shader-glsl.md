@@ -75,6 +75,7 @@ void main( void ) {
 | `outEmission` | vec3 | `vec3(0.0)` | 発光 |
 | `outEnv` | float | `1.0` | 環境マップの効き |
 | `outSSS` | float | `0.0` | SSS（肌の表面下散乱）の強さ 0〜1。gBuffer の albedo.w に入る。レンダラーの `pipeline/sss/enabled` が true のときだけ効く（deferred のみ） |
+| `outTransmission` | float | `0.0` | 葉・紙のような薄い面が、裏から当たった光を通す割合 0〜1。拡散のうち 1 − transmission を表へ返し、transmission ぶんは裏から抜けてきた光として面の色に染めて出す（直接光・環境光とも）。影は通常のシャドウマップで掛かるので、手前の物の影が透けた面に落ちる。gBuffer の material.z に入る |
 | `outPos` | vec3 | `vPos` | ワールド位置。深度もここから計算される |
 
 `<part:frag_out>` がこれらを gBuffer（deferred）・出力色（forward）・深度（shadowMap）へ書き出す。

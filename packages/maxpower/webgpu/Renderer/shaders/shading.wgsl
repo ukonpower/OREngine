@@ -61,11 +61,12 @@ fn fsMain( @builtin(position) coord: vec4f ) -> ShadingOutput {
 	let albedo = tex2.xyz;
 	let roughness = tex3.x;
 	let metallic = tex3.y;
+	let transmission = tex3.z;
 	let envIntensity = tex3.w;
 	let emission = vec3f( tex0.w, tex1.w, tex4.w );
 
 	let viewDir = viewDirection( worldPosition );
-	let surface = surfaceInfo( albedo, roughness, metallic, envIntensity );
+	let surface = surfaceInfo( albedo, roughness, metallic, envIntensity, transmission );
 
 	let direct = directLighting( worldPosition, normal, viewDir, surface );
 
