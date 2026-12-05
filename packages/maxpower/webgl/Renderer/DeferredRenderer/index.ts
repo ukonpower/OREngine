@@ -11,7 +11,6 @@ import { GL, GLBackend } from '../../backend/GLBackend';
 import deferredShadingFrag from './shaders/deferredShading.fs';
 import lightShaftFrag from './shaders/lightShaft.fs';
 import lightShaftBlurFrag from './shaders/lightShaftBlur.fs';
-import normalSelectorFrag from './shaders/normalSelector.fs';
 import ssaoFrag from './shaders/ssao.fs';
 import ssaoBlurFrag from './shaders/ssaoBlur.fs';
 import ssrFrag from './shaders/ssr.fs';
@@ -50,10 +49,6 @@ export class DeferredRenderer extends EventEmitter {
 	// renderer postprocess
 
 	public postprocess: MXP.PostProcess;
-
-	// nromal buffer
-
-	public normalSelector_: MXP.PostProcessPass;
 
 	// light shaft
 
@@ -96,29 +91,6 @@ export class DeferredRenderer extends EventEmitter {
 
 		const backend = params.backend;
 		const renderTarget = params.renderTarget;
-
-		// normal buffer
-
-		const normalSelector = new MXP.PostProcessPass( backend, {
-			name: devName( 'normalSelector' ),
-			frag: normalSelectorFrag,
-			renderTarget: null,
-			uniforms: MXP.UniformsUtils.merge( {
-				uNormalTexture: {
-					value: null,
-					type: '1i'
-				},
-				uPosTexture: {
-					value: null,
-					type: '1i'
-				},
-				uSelectorTexture: {
-					value: null,
-					type: '1i'
-				},
-			} ),
-			passThrough: true,
-		} );
 
 		// light shaft
 		// 前フレームの結果を少しずつ混ぜて蓄積するので、8bit だと小さな差が丸められて履歴が動かなくなる
@@ -332,7 +304,7 @@ export class DeferredRenderer extends EventEmitter {
 					type: '1i'
 				},
 				uGbufferNormal: {
-					value: renderTarget.normalBuffer.textures[ 0 ],
+					value: renderTarget.gBuffer.textures[ 1 ],
 					type: '1i'
 				},
 				uVelTex: {
@@ -454,7 +426,7 @@ export class DeferredRenderer extends EventEmitter {
 				type: '1i'
 			},
 			uNormalTexture: {
-				value: renderTarget.normalBuffer.textures[ 0 ],
+				value: renderTarget.gBuffer.textures[ 1 ],
 				type: '1i'
 			},
 			uSSSRadius: {
@@ -529,7 +501,6 @@ export class DeferredRenderer extends EventEmitter {
 		}
 
 		this.postprocess = new MXP.PostProcess( { passes: [
-			normalSelector,
 			lightShaft,
 			lightShaftBlurH,
 			lightShaftBlurV,
@@ -569,34 +540,19 @@ export class DeferredRenderer extends EventEmitter {
 		this.lightShaftBlurH = lightShaftBlurH;
 		this.lightShaftBlurV = lightShaftBlurV;
 
-		this.normalSelector_ = normalSelector;
-
 		for ( let i = 0; i < renderTarget.gBuffer.textures.length; i ++ ) {
-
-			let tex = renderTarget.gBuffer.textures[ i ];
-
-			if ( i === 1 ) {
-
-				tex = renderTarget.normalBuffer.textures[ 0 ];
-
-			}
 
 			shading.uniforms[ "sampler" + i ] = ssao.uniforms[ "sampler" + i ] = {
 				type: '1i',
-				value: tex
+				value: renderTarget.gBuffer.textures[ i ]
 			};
 
 		}
 
 		shading.renderTarget = renderTarget.shadingBuffer;
 
-		normalSelector.renderTarget = renderTarget.normalBuffer;
-		normalSelector.uniforms.uNormalTexture.value = renderTarget.gBuffer.textures[ 1 ];
-		normalSelector.uniforms.uPosTexture.value = renderTarget.gBuffer.textures[ 0 ];
-		normalSelector.uniforms.uSelectorTexture.value = renderTarget.gBuffer.textures[ 3 ];
-
 		ssaoBlurUni.uPosTexture.value = renderTarget.gBuffer.textures[ 0 ];
-		ssaoBlurUni.uNormalTexture.value = renderTarget.normalBuffer.textures[ 0 ];
+		ssaoBlurUni.uNormalTexture.value = renderTarget.gBuffer.textures[ 1 ];
 
 		if ( import.meta.hot ) {
 
