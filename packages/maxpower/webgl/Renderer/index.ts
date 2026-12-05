@@ -434,7 +434,7 @@ export class Renderer extends RenderCore implements RendererContract {
 			},
 			// gBufferのうちforwardBufferにアタッチされていない（フィードバックしない）テクスチャのみ公開する
 			uGbufferNormal: {
-				value: rt.normalBuffer.textures[ 0 ],
+				value: rt.gBuffer.textures[ 1 ],
 				type: '1i'
 			},
 			uGbufferAlbedo: {

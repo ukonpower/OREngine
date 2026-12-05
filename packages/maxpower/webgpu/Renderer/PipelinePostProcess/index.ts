@@ -22,7 +22,6 @@ import dofCompositeWgsl from './shaders/dofComposite.wgsl';
 import fxaaWgsl from './shaders/fxaa.wgsl';
 import lightShaftWgsl from './shaders/lightShaft.wgsl';
 import motionBlurNeighborWgsl from './shaders/motionBlurNeighbor.wgsl';
-import normalSelectorWgsl from './shaders/normalSelector.wgsl';
 import ssrWgsl from './shaders/ssr.wgsl';
 import ssrTemporalWgsl from './shaders/ssrTemporal.wgsl';
 
@@ -37,7 +36,7 @@ type PassCallback = ( pass: PostProcessPass ) => void;
 
 	webgl側の DeferredRenderer（シェーディング以外）と PipelinePostProcess をまとめたもの。
 
-	シェーディングの前に走る系統（法線選択・lightShaft・SSAO・SSR）と、
+	シェーディングの前に走る系統（lightShaft・SSAO・SSR）と、
 	シェーディングとforwardの間に走る SSS と、
 	forwardのあとに走る系統（DoF・モーションブラー・ブルーム・トーンマップ・FXAA）に分かれる。
 	SSR はシェーディングが環境マップの鏡面反射と混ぜるので前に置き、前フレームのシーンを引く。
@@ -73,12 +72,6 @@ const NEAREST = ( name: string ) => ( { name, filterable: false } );
 export class PipelinePostProcess {
 
 	// シェーディングが読むテクスチャ
-	public get normalView() {
-
-		return this._normalSelector.targetView;
-
-	}
-
 	public get ssaoView() {
 
 		return this._ssaoBlurV.targetView;
@@ -98,7 +91,6 @@ export class PipelinePostProcess {
 
 	}
 
-	private _normalSelector: PostProcessPass;
 	private _lightShaft: PostProcessPass;
 	private _lightShaftBlurH: PostProcessPass;
 	private _lightShaftBlurV: PostProcessPass;
@@ -142,15 +134,6 @@ export class PipelinePostProcess {
 		/*-------------------------------
 			シェーディングの前
 		-------------------------------*/
-
-		// gBufferの法線と位置から復元した法線を混ぜる。以降の法線参照はすべてこの結果を使う
-		this._normalSelector = pass( {
-			name: 'normalSelector',
-			wgsl: normalSelectorWgsl,
-			inputs: [ NEAREST( 'uNormalTexture' ), NEAREST( 'uPosTexture' ), 'uSelectorTexture' ],
-			format: 'rgba32float',
-			passThrough: true,
-		} );
 
 		// ぼかしの入力はチェーン経由で受け取る（ピンポンで毎フレーム入れ替わる描画先を
 		// 名指しで繋ぐと1フレームずれるため）
@@ -234,7 +217,6 @@ export class PipelinePostProcess {
 		} );
 
 		this._deferredChain = new PostProcessChain( device, frameLayout, [
-			this._normalSelector,
 			this._lightShaft,
 			this._lightShaftBlurH,
 			this._lightShaftBlurV,
@@ -442,26 +424,16 @@ export class PipelinePostProcess {
 		this._dofComposite.setInput( 'uBokeTex', this._dofBlur.targetView! );
 		this._motionBlur.setInput( 'uVelNeighborTex', this._motionBlurNeighbor.targetView! );
 
-		// 法線を参照するパスは normalSelector の結果を見る（webgl側の normalBuffer と同じ）
-		for ( const pass of [ ...this._deferredChain.passes, ...this._sssChain.passes, ...this._screenChain.passes ] ) {
-
-			pass.setInput( 'uGbufferNormal', this._normalSelector.targetView! );
-
-		}
-
 	}
 
 	// gBufferのビューが作り直されたときに繋ぎ直す
-	public setGBuffer( position: GPUTextureView, normal: GPUTextureView, albedo: GPUTextureView, material: GPUTextureView, velocity: GPUTextureView ) {
+	public setGBuffer( position: GPUTextureView, normal: GPUTextureView, albedo: GPUTextureView, velocity: GPUTextureView ) {
 
 		for ( const pass of [ ...this._deferredChain.passes, ...this._sssChain.passes, ...this._screenChain.passes ] ) {
 
 			pass.setInput( 'uGbufferPos', position );
-			pass.setInput( 'uPosTexture', position );
-			pass.setInput( 'uNormalTexture', normal );
+			pass.setInput( 'uGbufferNormal', normal );
 			pass.setInput( 'uGbufferAlbedo', albedo );
-			pass.setInput( 'uSelectorTexture', material );
-			pass.setInput( 'uGbufferMaterial', material );
 			pass.setInput( 'uVelTex', velocity );
 
 		}

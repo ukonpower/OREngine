@@ -5,7 +5,7 @@
 // 外から与えられる名前:
 //   SSAO_SAMPLES / SSAO_KERNEL … 生成時に値が決まるため buildSsaoWgsl が前置する
 //   uGbufferPos … gBufferのワールド座標（NEAREST）
-//   uGbufferNormal … normalSelector の法線（NEAREST）
+//   uGbufferNormal … gBuffer の法線（NEAREST）
 //   uSsaoBackBuffer … 前フレームの自分の出力（x: 遮蔽、y: そのときのビュー空間Z）
 //   pp.uIntensity … 有効なら1、無効なら0。0でこのパスの寄与が消える
 //   pp.uFrame … ジッタを回すためのフレーム番号

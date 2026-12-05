@@ -1568,7 +1568,6 @@ export class Renderer extends Serializable implements RendererContract {
 			targets.gBufferViews[ 0 ],
 			targets.gBufferViews[ 1 ],
 			targets.gBufferViews[ 2 ],
-			targets.gBufferViews[ 3 ],
 			targets.gBufferViews[ 4 ]
 		);
 		pipeline.setScene( targets.sceneView!, targets.diffuseView!, targets.prevSceneView! );
@@ -1607,9 +1606,7 @@ export class Renderer extends Serializable implements RendererContract {
 			label: 'gBuffer',
 			layout: this._gBufferLayout!,
 			entries: [
-				// 法線は normalSelector の結果に差し替える（webgl側の normalBuffer と同じ）
-				...view.targets.gBufferViews.map( ( resource, binding ) => (
-					{ binding, resource: binding === 1 ? pipeline.normalView! : resource } ) ),
+				...view.targets.gBufferViews.map( ( resource, binding ) => ( { binding, resource } ) ),
 				{ binding: ENVMAP_BINDING, resource: this._envMap!.view },
 				{ binding: ENVMAP_SAMPLER_BINDING, resource: this._envMap!.sampler },
 				{ binding: SSAO_BINDING, resource: pipeline.ssaoView! },

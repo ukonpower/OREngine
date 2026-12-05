@@ -18,7 +18,6 @@ export type RenderCameraTarget = {
 	refractionBuffer: GLP.GLPowerFrameBuffer,
 	prevSceneBuffer: GLP.GLPowerFrameBuffer,
 	uiBuffer: GLP.GLPowerFrameBuffer,
-	normalBuffer: GLP.GLPowerFrameBuffer,
 }
 
 type RenderViewParams = {
@@ -79,12 +78,7 @@ const createRenderTarget = ( backend: GLBackend ): RenderCameraTarget => {
 	uiBuffer.setDepthTexture( gBuffer.depthTexture );
 	uiBuffer.setTexture( [ backend.createTexture() ] );
 
-	const normalBuffer = backend.createFrameBuffer();
-	normalBuffer.setTexture( [
-		backend.createTexture().setting( { type: GL.FLOAT, internalFormat: GL.RGBA32F, format: GL.RGBA, magFilter: GL.NEAREST, minFilter: GL.NEAREST } )
-	] );
-
-	return { gBuffer, shadingBuffer, forwardBuffer, refractionBuffer, prevSceneBuffer, uiBuffer, normalBuffer };
+	return { gBuffer, shadingBuffer, forwardBuffer, refractionBuffer, prevSceneBuffer, uiBuffer };
 
 };
 
@@ -205,7 +199,6 @@ export class RenderView implements RenderViewContract {
 		rt.refractionBuffer.setSize( resolution );
 		rt.prevSceneBuffer.setSize( resolution );
 		rt.uiBuffer.setSize( resolution );
-		rt.normalBuffer.setSize( resolution );
 
 		this.deferredRenderer.resize( resolution );
 		this.pipelinePostProcess.resize( resolution );
@@ -278,7 +271,7 @@ export class RenderView implements RenderViewContract {
 		// forwardBuffer は gBuffer / shadingBuffer のテクスチャを借りているので、FBO だけ捨てる
 		rt.forwardBuffer.dispose();
 
-		const owners = [ rt.gBuffer, rt.shadingBuffer, rt.refractionBuffer, rt.prevSceneBuffer, rt.uiBuffer, rt.normalBuffer ];
+		const owners = [ rt.gBuffer, rt.shadingBuffer, rt.refractionBuffer, rt.prevSceneBuffer, rt.uiBuffer ];
 
 		for ( let i = 0; i < owners.length; i ++ ) {
 
