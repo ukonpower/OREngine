@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAnchoredPosition } from '../hooks/useAnchoredPosition';
@@ -27,8 +28,28 @@ export const Modal = ( props: ModalProps ) => {
 
 	const anchored = useAnchoredPosition( props.anchor );
 
-	return createPortal( <div className={style.modal}>
-		<div className={style.overlay} onClick={props.onClose} />
+	// 背面で押して背面で離したときだけ閉じる。指を離した時点（pointerup）で開く呼び出し元（SP の InputNumber）では、
+	// そのあとにブラウザが送る click が開いたばかりの背面に当たり、押していないのに閉じてしまうため
+	const pressedOnOverlayRef = useRef( false );
+
+	const onClickOverlay = () => {
+
+		if ( pressedOnOverlayRef.current ) props.onClose();
+
+		pressedOnOverlayRef.current = false;
+
+	};
+
+	return createPortal( <div className={style.modal} onPointerDownCapture={() => {
+
+		pressedOnOverlayRef.current = false;
+
+	}}>
+		<div className={style.overlay} onPointerDown={() => {
+
+			pressedOnOverlayRef.current = true;
+
+		}} onClick={onClickOverlay} />
 		<div ref={anchored.ref} className={style.window} style={{ ...anchored.style, width: props.width }}>
 			{props.title && <div className={style.head}>
 				<span className={style.head_title}>{props.title}</span>
