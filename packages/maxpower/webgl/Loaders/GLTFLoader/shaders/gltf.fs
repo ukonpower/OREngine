@@ -67,6 +67,13 @@
 
 #endif
 
+#ifdef USE_OCCLUSION_MAP
+
+	uniform sampler2D uOcclusionMap;
+	uniform float uOcclusionStrength;
+
+#endif
+
 void main( void ) {
 
 	#include <part:frag_in>
@@ -133,6 +140,15 @@ void main( void ) {
 	#ifdef USE_EMISSION_STRENGTH
 
 		outEmission *= uEmissionStrength;
+
+	#endif
+
+	// glTF の仕様どおり、AO は R に入っていて、間接光（環境光）だけを暗くする。
+	// outEnv は deferred では G バッファの tex3.w、軽量レンダラーでは lite_out の環境光の強さになる
+	#ifdef USE_OCCLUSION_MAP
+
+		float occlusion = texture( uOcclusionMap, mapUv ).x;
+		outEnv *= 1.0 + uOcclusionStrength * ( occlusion - 1.0 );
 
 	#endif
 
