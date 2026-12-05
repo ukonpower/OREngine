@@ -20,6 +20,8 @@ struct Material {
 	vec3 diffuseColor;
 	vec3 specularColor;
 	float envMapIntensity;
+	// 裏から当たった光を表へ通す割合（0〜1。葉・紙のような薄い面）
+	float transmission;
 };
 
 float sinn( float x ) {

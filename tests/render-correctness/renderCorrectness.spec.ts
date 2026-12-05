@@ -128,6 +128,7 @@ const shapeSurfaces = ( scene: SceneFile ) => {
 					roughness: props.roughness ?? 0.5,
 					metallic: props.metallic ?? 0,
 					envIntensity: 1,
+					transmission: 0,
 				},
 				pass: props.pass ?? 'deferred',
 				opacity: props.opacity ?? 1,

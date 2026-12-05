@@ -7,7 +7,7 @@
 uniform sampler2D sampler0; // position.xyz, emission.x
 uniform sampler2D sampler1; // normal.xyz, emission.y
 uniform sampler2D sampler2; // albedo, sss
-uniform sampler2D sampler3; // roughness, metallic, normalSelect, envSelect, 
+uniform sampler2D sampler3; // roughness, metallic, transmission, envIntensity
 uniform sampler2D sampler4; // velocity.xy, 0.0, emission.z
 
 uniform sampler2D uSSAOTexture;
@@ -61,6 +61,7 @@ void main( void ) {
 	float metallic = tex3.y;
 	vec3 emission = vec3( tex0.w, tex1.w, tex4.w );
 	float envMapIntensity= tex3.w;
+	float transmission = tex3.z;
 
 	Geometry geo = Geometry(
 		tex0.xyz,
@@ -78,7 +79,8 @@ void main( void ) {
 		emission,
 		mix( color, vec3( 0.0, 0.0, 0.0 ), metallic ),
 		mix( vec3( 1.0, 1.0, 1.0 ), color, metallic ),
-		envMapIntensity
+		envMapIntensity,
+		transmission
 	);
 	vec3 diffuse = vec3( 0.0 );
 	vec3 specular = vec3( 0.0 );

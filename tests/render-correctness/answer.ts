@@ -17,6 +17,8 @@ export type SurfaceParams = {
 	metallic: number;
 	// gBuffer の material.w。Shape は既定の 1 のまま
 	envIntensity: number;
+	// gBuffer の material.z。Shape は既定の 0 のまま
+	transmission: number;
 };
 
 // 反射を計算する点。normal・viewDir は長さ 1
@@ -102,6 +104,7 @@ export const quantizeForGBuffer = ( surface: SurfaceParams ): SurfaceParams => {
 		roughness: Math.round( clamp01( surface.roughness ) * 255 ) / 255,
 		metallic: Math.round( clamp01( surface.metallic ) * 255 ) / 255,
 		envIntensity: Math.round( clamp01( surface.envIntensity ) * 255 ) / 255,
+		transmission: Math.round( clamp01( surface.transmission ) * 255 ) / 255,
 	};
 
 };
@@ -175,7 +178,12 @@ export const reflectance = ( point: ShadingPoint, surface: SurfaceParams, light:
 	const G = gSmith( dNV, dNL, surface.roughness );
 	const F = fresnel( dLH );
 
-	const diffuse = scale( mul( scale( diffuseColorOf( surface ), 1 / PI ), irradiance ), 1 - F );
+	// 表へ返す分（1 - transmission）と、裏から抜けてくる分（transmission）
+	const dNLBack = clamp01( - dot( point.normal, lightDir ) );
+	const reflected = scale( mul( scale( diffuseColorOf( surface ), 1 / PI ), irradiance ), ( 1 - F ) * ( 1 - surface.transmission ) );
+	const transmitted = scale( mul( scale( diffuseColorOf( surface ), 1 / PI ), light.color ), dNLBack * surface.transmission );
+
+	const diffuse = add( reflected, transmitted );
 	const specular = mul( scale( specularColorOf( surface ), ( D * G * F ) / ( 4 * dNL * dNV + 0.0001 ) ), irradiance );
 
 	return { diffuse, specular };
@@ -200,7 +208,11 @@ export const envLighting = ( point: ShadingPoint, surface: SurfaceParams, direct
 	const envReflect = scale( specularColorOf( surface ), EF * surface.envIntensity );
 	const keep: Vec3 = [ 1 - envReflect[ 0 ], 1 - envReflect[ 1 ], 1 - envReflect[ 2 ] ];
 
-	const envDiffuse = scale( mul( sampleEnv( point.normal, 1 ), diffuseColorOf( surface ) ), surface.envIntensity );
+	const front = sampleEnv( point.normal, 1 );
+	const back = sampleEnv( scale( point.normal, - 1 ), 1 );
+	const t = surface.transmission;
+	const envIrradiance = mixVec( front, back, [ t, t, t ] );
+	const envDiffuse = scale( mul( envIrradiance, diffuseColorOf( surface ) ), surface.envIntensity );
 
 	const diffuse = mul( add( direct.diffuse, envDiffuse ), keep );
 	const specular = mixVec( direct.specular, sampleEnv( refDir, surface.roughness ), envReflect );

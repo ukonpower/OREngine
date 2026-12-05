@@ -16,6 +16,7 @@ uniform float uRoughness;
 uniform float uMetallic;
 uniform float uEmission;
 uniform float uSSS;
+uniform float uTransmission;
 uniform float uOpacity;
 
 // refraction で背後を読む位置のずれ（画面の uv。y は上向き）。面の位置の波で揺らし、背後を読んでいることが見て分かるようにする。
@@ -35,6 +36,7 @@ void main( void ) {
 	outMetallic = uMetallic;
 	outEmission = uColor * uEmission;
 	outSSS = uSSS;
+	outTransmission = uTransmission;
 
 	// forward 系の pass の色。envMap フェーズもここを通る（pass は index.ts が PASS_<名前> の define で渡す）
 	#ifdef IS_FORWARD

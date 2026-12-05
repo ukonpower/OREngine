@@ -1,0 +1,171 @@
+{
+	"name": "demo-webgpu",
+	"scene": {
+		"name": "root",
+		"uuid": "0",
+		"childs": [
+			{
+				"name": "Camera",
+				"uuid": "9fcb1967-a34a-4086-9c6e-dcae552a443e",
+				"pos": [
+					0,
+					3.2,
+					3.6
+				],
+				"rot": [
+					-0.7266,
+					0,
+					0
+				],
+				"components": [
+					{
+						"name": "Camera",
+						"uuid": "378e606e-1dc2-4638-bd9e-29df29ad2eea",
+						"props": {
+							"fov": 35,
+							"near": 0.1,
+							"far": 100,
+							"focus/mode": "manual",
+							"focus/distance": 4.8
+						}
+					}
+				]
+			},
+			{
+				"name": "Sun",
+				"uuid": "52087203-fc93-4b33-8df3-7205ce268d51",
+				"pos": [
+					0,
+					-3,
+					0
+				],
+				"rot": [
+					2.85,
+					0,
+					0.25
+				],
+				"components": [
+					{
+						"name": "Light",
+						"uuid": "c189a484-dc7d-4f1b-b835-c0fe195e8421",
+						"props": {
+							"lightType": "directional",
+							"castShadow": true,
+							"intensity": 3
+						}
+					}
+				]
+			},
+			{
+				"name": "Opaque",
+				"uuid": "7ae5f1c5-4e94-4c56-88bb-8f39a911b1e7",
+				"pos": [
+					-0.85,
+					0,
+					0
+				],
+				"scale": [
+					1.5,
+					1,
+					1.5
+				],
+				"components": [
+					{
+						"name": "Shape",
+						"uuid": "eb3abe65-d1f6-4f12-88aa-f79baa2235fa",
+						"props": {
+							"shape": "plane",
+							"color": [
+								0.3,
+								0.6,
+								0.08
+							],
+							"roughness": 0.6
+						}
+					}
+				]
+			},
+			{
+				"name": "Translucent",
+				"uuid": "ea8ba2c6-63a2-4de8-8aab-097d051071e6",
+				"pos": [
+					0.85,
+					0,
+					0
+				],
+				"scale": [
+					1.5,
+					1,
+					1.5
+				],
+				"components": [
+					{
+						"name": "Shape",
+						"uuid": "aca35b27-bc02-4f0d-a155-217a14ad197f",
+						"props": {
+							"shape": "plane",
+							"color": [
+								0.3,
+								0.6,
+								0.08
+							],
+							"roughness": 0.6,
+							"transmission": 0.6
+						}
+					}
+				]
+			},
+			{
+				"name": "Occluder",
+				"uuid": "c194fc1a-7412-432d-9590-29c771b85469",
+				"pos": [
+					0,
+					-0.5,
+					0.1
+				],
+				"rot": [
+					0,
+					0.35,
+					0
+				],
+				"scale": [
+					3.6,
+					0.08,
+					0.25
+				],
+				"components": [
+					{
+						"name": "Shape",
+						"uuid": "971e1d17-d29a-4213-bb8f-0cd4485ff1c1",
+						"props": {
+							"shape": "cube"
+						}
+					}
+				]
+			}
+		]
+	},
+	"renderer": {
+		"sky/skyColor": [
+			0.1,
+			0.1,
+			0.1
+		],
+		"sky/groundColor": [
+			0.03,
+			0.03,
+			0.03
+		],
+		"sky/intensity": 1,
+		"pipeline/motionBlur/enabled": false,
+		"pipeline/ssr/enabled": false,
+		"pipeline/ssao/enabled": false,
+		"pipeline/dof/enabled": false,
+		"pipeline/lightShaft/enabled": false,
+		"pipeline/toneMap/enabled": true,
+		"pipeline/bloom/enabled": false,
+		"pipeline/sss/enabled": false
+	},
+	"timeline/duration": 600,
+	"timeline/fps": 60
+}
