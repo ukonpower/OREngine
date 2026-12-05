@@ -51,6 +51,7 @@ export interface GLTFMaterialElement {
     emissiveTexture?: GLTFMaterialTexture;
     emissiveFactor?: number[],
     normalTexture?: GLTFMaterialTexture;
+    occlusionTexture?: GLTFMaterialOcclusionTexture;
     extensions?: GLTFMaterialExtensions;
 }
 
@@ -64,6 +65,11 @@ export interface GLTFPbrMetallicRoughness {
 
 export interface GLTFMaterialTexture {
     index: number;
+}
+
+export interface GLTFMaterialOcclusionTexture extends GLTFMaterialTexture {
+    // 省略時は 1（glTF の仕様）
+    strength?: number;
 }
 
 export interface GLTFMaterialExtensions {

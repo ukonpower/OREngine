@@ -400,6 +400,39 @@ export class GLTFLoader extends EventEmitter implements GLTFLoaderContract {
 
 				}
 
+				// occlusion
+
+				if ( mat.occlusionTexture ) {
+
+					// 色ではないので srgb を立てずに読む
+					const tex = getTexture( mat.occlusionTexture.index );
+
+					if ( tex ) {
+
+						let strength = 1;
+
+						if ( mat.occlusionTexture.strength !== undefined ) {
+
+							strength = mat.occlusionTexture.strength;
+
+						}
+
+						material.uniforms.uOcclusionMap = {
+							value: tex,
+							type: "1i"
+						};
+
+						material.uniforms.uOcclusionStrength = {
+							value: strength,
+							type: "1f"
+						};
+
+						material.defines[ "USE_OCCLUSION_MAP" ] = "";
+
+					}
+
+				}
+
 				// extensions
 
 				if ( mat.extensions ) {
