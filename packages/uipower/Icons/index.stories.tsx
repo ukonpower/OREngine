@@ -1,4 +1,4 @@
-import { ArrowIcon, CameraIcon, CheckIcon, ComponentIcon, CrossIcon, CursorIcon, EyeIcon, FolderIcon, KeyframeIcon, LightIcon, LinkIcon, MaterialIcon, MeshIcon, MetronomeIcon, PauseIcon, PlayIcon, PlusIcon, ShaderIcon, TextureIcon } from '.';
+import { ArrowIcon, CheckIcon, CrossIcon, CursorIcon, EyeIcon, LinkIcon, PauseIcon, PlayIcon, PlusIcon } from '.';
 
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
@@ -19,31 +19,16 @@ const icons: { label: string, node: React.ReactNode }[] = [
 	{ label: 'ArrowIcon（left）', node: <ArrowIcon direction="left" /> },
 	{ label: 'ArrowIcon（up）', node: <ArrowIcon direction="up" /> },
 	{ label: 'ArrowIcon（down）', node: <ArrowIcon direction="down" /> },
-	{ label: 'CameraIcon', node: <CameraIcon /> },
 	{ label: 'CheckIcon', node: <CheckIcon /> },
-	{ label: 'ComponentIcon', node: <ComponentIcon /> },
 	{ label: 'CrossIcon', node: <CrossIcon /> },
 	{ label: 'CursorIcon', node: <CursorIcon /> },
 	{ label: 'CursorIcon（selectable false）', node: <CursorIcon selectable={false} /> },
 	{ label: 'EyeIcon', node: <EyeIcon /> },
 	{ label: 'EyeIcon（visible false）', node: <EyeIcon visible={false} /> },
-	{ label: 'FolderIcon', node: <FolderIcon /> },
-	{ label: 'FolderIcon（component）', node: <FolderIcon assetType="component" /> },
-	{ label: 'FolderIcon（material）', node: <FolderIcon assetType="material" /> },
-	{ label: 'FolderIcon（shader）', node: <FolderIcon assetType="shader" /> },
-	{ label: 'FolderIcon（texture）', node: <FolderIcon assetType="texture" /> },
-	{ label: 'KeyframeIcon', node: <KeyframeIcon /> },
-	{ label: 'KeyframeIcon（filled false）', node: <KeyframeIcon filled={false} /> },
-	{ label: 'LightIcon', node: <LightIcon /> },
 	{ label: 'LinkIcon', node: <LinkIcon /> },
-	{ label: 'MaterialIcon', node: <MaterialIcon /> },
-	{ label: 'MeshIcon', node: <MeshIcon /> },
-	{ label: 'MetronomeIcon', node: <MetronomeIcon /> },
 	{ label: 'PauseIcon', node: <PauseIcon /> },
 	{ label: 'PlayIcon', node: <PlayIcon /> },
 	{ label: 'PlusIcon', node: <PlusIcon /> },
-	{ label: 'ShaderIcon', node: <ShaderIcon /> },
-	{ label: 'TextureIcon', node: <TextureIcon /> },
 ];
 
 export const AllIcons: Story = {

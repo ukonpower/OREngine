@@ -1,5 +1,6 @@
 import { type KeyFrameState } from 'orengine/editor';
-import { KeyframeIcon } from 'uipower';
+
+import { KeyframeIcon } from '../KeyframeIcon';
 
 import style from './index.module.scss';
 

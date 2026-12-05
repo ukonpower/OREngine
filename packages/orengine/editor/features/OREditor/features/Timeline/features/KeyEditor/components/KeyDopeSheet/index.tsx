@@ -1,10 +1,11 @@
 import { useRef } from 'react';
 
 import { isAllSelected } from 'orengine/editor';
-import { KeyframeIcon, trackPointerDrag } from 'uipower';
+import { trackPointerDrag } from 'uipower';
 
 import { useViewWheel } from '../../../../../../hooks/useViewWheel';
 import { hasZoomModifier } from '../../../../../../lib/viewGesture';
+import { KeyframeIcon } from '../../../../../KeyFrame/components/KeyframeIcon';
 import { useTimeline } from '../../../../hooks/useTimeline';
 import { useKeyEditor } from '../../hooks/useKeyEditor';
 import { buildMarks } from '../../lib/KeyChannels';

@@ -1,12 +1,15 @@
 import { KeyboardEvent, MouseEvent, PointerEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import * as MXP from 'maxpower';
-import { ArrowIcon, CameraIcon, CursorIcon, EyeIcon, LightIcon, ListItem, MeshIcon, Menu, MenuItem, pointAnchor, usePopover } from 'uipower';
+import { ArrowIcon, CursorIcon, EyeIcon, ListItem, Menu, MenuItem, pointAnchor, usePopover } from 'uipower';
 
 import { useEntityAddMenuItems } from '../../../../hooks/useEntityAddMenuItems';
 import { useOREditor } from '../../../../hooks/useOREditor';
 import { useSerializableField } from '../../../SerializableField/hooks/useSerializableProps';
 import { getHierarchyChildren } from '../../lib/entityTree';
+import { CameraIcon } from '../CameraIcon';
+import { LightIcon } from '../LightIcon';
+import { MeshIcon } from '../MeshIcon';
 
 import style from './index.module.scss';
 

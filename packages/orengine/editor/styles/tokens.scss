@@ -1,0 +1,36 @@
+@use 'styles' as *;
+
+// エディタの機能に固有のデザイントークン。意味が汎用のトークンは uipower（styles/_globals.scss）にあり、
+// ここの値はそれを var(--or-*) で参照してよい
+:root {
+	// キーフレームの状態（Blender のプロパティの色と同じ意味）。今の時刻にキーがある / アニメーションしている / カーブの値から手で変えた
+	--or-state-keyed: #bfb034;
+	--or-state-animated: #53992e;
+	--or-state-changed: #cc7529;
+
+	// タイムラインの目盛りの段と、その左のチャンネル一覧の上の段を1本の帯として塗る色。
+	// パネルの地（本体の長さの範囲内の canvas も同じ #181818）とも、チャンネル一覧のエンティティの行（--or-bg-surface）とも分ける
+	--or-timeline-ruler: color-mix(in srgb, var(--or-bg-panel) 50%, var(--or-bg-surface));
+
+	// タイムラインで選んでいるキー（Blender のドープシートと同じく橙）
+	--or-key-selected: #f0a030;
+	// アクティブのキー（最後に選んだキー）。Blender のグラフエディタと同じく白寄りにし、選んでいないキー（--or-text）とは色味で分ける
+	--or-key-active: color-mix(in srgb, var(--or-key-selected) 35%, white);
+
+	// カーブ表示の線の色。数値配列の要素の番号ごと（Blender のグラフエディタと同じく x=赤・y=緑・z=青）
+	--or-axis-x: #d05555;
+	--or-axis-y: #75b045;
+	--or-axis-z: #5585d5;
+	--or-axis-w: #b075c5;
+
+	// ビューポートの上の帯の高さ（SP では指で触れる大きさへ切り替える）
+	--or-screen-header-height: 30px;
+
+	// パネル内容の上に浮く小窓（ビューポートの表示設定など）。重なり順の並びは uipower の --or-z-* の
+	// content（1）と drag（500）の間に置く
+	--or-z-popover: 100;
+
+	@include sp {
+		--or-screen-header-height: 36px;
+	}
+}

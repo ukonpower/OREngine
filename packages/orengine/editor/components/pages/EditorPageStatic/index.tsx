@@ -6,6 +6,7 @@ import { OREditor, type FieldUIDefinition, type PanelDefinition } from "../../..
 import { OREngineProvider } from "../../../features/OREngine/providers/OREngineProvider";
 
 import "uipower/styles/style.scss";
+import "../../../styles/tokens.scss";
 
 
 export interface EditorPageStaticProps {
