@@ -9,6 +9,7 @@ import { OREngineProvider } from "../../../features/OREngine/providers/OREngineP
 import { AGENT_SCENE_PARAM } from "../../../lib/AgentBridge/Protocol";
 
 import "uipower/styles/style.scss";
+import "../../../styles/tokens.scss";
 
 export interface EditorPageProps {
 	projectName?: string;

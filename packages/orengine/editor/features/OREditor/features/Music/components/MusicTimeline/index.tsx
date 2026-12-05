@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type PointerEvent as ReactPointerEvent } from 'react';
 
 import { Engine } from 'orengine';
-import { Button, InputNumber, LayoutSplit, Menu, MenuItem, MetronomeIcon, trackPointerDrag, usePopover } from 'uipower';
+import { Button, InputNumber, LayoutSplit, Menu, MenuItem, trackPointerDrag, usePopover } from 'uipower';
 
 import { decodeClips } from '../../../../../../../builtin/Components/Utility/Music/clips';
 import { INSTRUMENT_KIND, instrumentSoundKind } from '../../../../../../../builtin/Components/Utility/Music/instrument';
@@ -14,6 +14,7 @@ import { useMusicClipEditing } from '../../hooks/useMusicClipEditing';
 import { TRACK_INDEX_ATTRIBUTE, useMusicTrackEditing } from '../../hooks/useMusicTrackEditing';
 import { useMusicView } from '../../hooks/useMusicView';
 import { MusicNotePreview } from '../../lib/notePreview';
+import { MetronomeIcon } from '../MetronomeIcon';
 import { ClipWaveform } from '../MusicClip';
 import { MusicClipParams } from '../MusicClipParams';
 import { laneGridStyle, MusicLane } from '../MusicLane';

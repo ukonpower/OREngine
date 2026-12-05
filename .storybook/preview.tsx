@@ -1,4 +1,5 @@
 import 'uipower/styles/style.scss';
+import 'orengine/editor/styles/tokens.scss';
 
 import type { Preview } from '@storybook/react-vite';
 

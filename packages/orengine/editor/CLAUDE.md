@@ -18,10 +18,13 @@ editor/
 │       └── features/     # 子feature（再帰構造。親の内部実装）【内部】
 ├── hooks/        # feature 横断で共有する Hooks（useLayout）
 ├── contexts/     # feature 横断で共有する Context 定義
+├── styles/       # エディタ固有のデザイントークン（tokens.scss。ページと Storybook の入口で読む）
 └── lib/          # エディタ中核の非React層（Editor クラス・gizmo・入力等。dir+index.ts 形式）
 ```
 
 汎用UIコンポーネント（Button / Panel / Input 等）とデザイントークン・共有Sass partial は `uipower` パッケージにあり、editor からは `import { Panel } from 'uipower'` で参照する（相対パスで `packages/uipower` を指さない）。
+
+- uipower に置くのは意味が汎用のトークン・アイコンだけ。キーフレーム・タイムライン・ビューポートのようにエディタの機能に固有のトークンは `styles/tokens.scss`、エディタ固有のアイコンはその意味を持つ feature の `components/`（例: `Hierarchy/components/MeshIcon`。ほかの feature からは公開の `components/` として import する: `KeyFrame/components/KeyframeIcon` を Timeline が使う）に置く
 
 - 【公開】= feature 外から import してよい、【内部】= feature 内からのみ。依存方向のルールは eslint-plugin-boundaries（`eslint.config.mjs` の editor ブロック）で機械強制されるので、違反は lint エラーで分かる
 - ある feature の中でしか使わない機能は、その feature の `features/` に子 feature として置く（例: `OREditor/features/Screen/features/CameraPad`）。複数 feature での共有が必要になった Hooks・Context は editor 直下の `hooks/`・`contexts/` へ昇格する
