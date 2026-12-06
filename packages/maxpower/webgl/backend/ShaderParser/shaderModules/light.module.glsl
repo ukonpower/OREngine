@@ -204,7 +204,12 @@ void RE( Geometry geo, Material mat, Light light, inout vec3 diffuse, inout vec3
 	float G = gSmith( dNV, dNL, mat.roughness );
 	float F = fresnel( dLH );
 
-	diffuse += lambert( mat.diffuseColor ) * irradiance * ( 1.0 - F );
+	// 薄い面の拡散は、表へ返す分（1 - transmission）と、裏から抜けてくる分（transmission）に分ける。
+	// 抜けてくる光も面の色に染まって拡散するので、裏向きの Lambert に diffuseColor を掛ける
+	float dNLBack = clamp( dot( -geo.normal, lightDir ), 0.0, 1.0 );
+
+	diffuse += lambert( mat.diffuseColor ) * irradiance * ( 1.0 - F ) * ( 1.0 - mat.transmission );
+	diffuse += lambert( mat.diffuseColor ) * light.color * dNLBack * mat.transmission;
 	specular += (( D * G * F ) / ( 4.0 * dNL * dNV + 0.0001 ) * mat.specularColor ) * irradiance;
 
 }

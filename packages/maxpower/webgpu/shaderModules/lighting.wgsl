@@ -16,12 +16,13 @@ struct SurfaceInfo {
 	roughness: f32,
 	metallic: f32,
 	envIntensity: f32,
+	transmission: f32,
 };
 
 // metallic で albedo を拡散と鏡面の色に分ける（webgl側 lighting_forwardIn.part.glsl / deferredShading.fs の Material と同じ）
-fn surfaceInfo( albedo: vec3f, roughness: f32, metallic: f32, envIntensity: f32 ) -> SurfaceInfo {
+fn surfaceInfo( albedo: vec3f, roughness: f32, metallic: f32, envIntensity: f32, transmission: f32 ) -> SurfaceInfo {
 
-	return SurfaceInfo( mix( albedo, vec3f( 0.0 ), metallic ), mix( vec3f( 1.0 ), albedo, metallic ), roughness, metallic, envIntensity );
+	return SurfaceInfo( mix( albedo, vec3f( 0.0 ), metallic ), mix( vec3f( 1.0 ), albedo, metallic ), roughness, metallic, envIntensity, transmission );
 
 }
 
@@ -97,7 +98,12 @@ fn reflectance( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direction: 
 
 	let specular = ( ( D * G * F ) / ( 4.0 * dNL * dNV + 0.0001 ) * surface.specularColor ) * irradiance;
 
-	return Reflectance( diffuse * ( 1.0 - F ), specular );
+	// 薄い面の拡散は、表へ返す分（1 - transmission）と、裏から抜けてくる分（transmission）に分ける。
+	// 抜けてくる光も面の色に染まって拡散するので、裏向きの Lambert に diffuseColor を掛ける
+	let dNLBack = clamp( dot( - normal, lightDir ), 0.0, 1.0 );
+	let transmitted = surface.diffuseColor / PI * color * dNLBack * surface.transmission;
+
+	return Reflectance( diffuse * ( 1.0 - F ) * ( 1.0 - surface.transmission ) + transmitted, specular );
 
 }
 
@@ -178,7 +184,10 @@ fn envLighting( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direct: Ref
 
 	let envSpecular = mix( sampleEnvMap( refDir, surface.roughness ), ssrColor, ssrWeight );
 
-	let diffuse = ( direct.diffuse + sampleEnvMap( normal, 1.0 ) * surface.diffuseColor * surface.envIntensity ) * ( 1.0 - envReflect );
+	// 拡散の環境光も直接光と同じく、表から返す分と裏から抜けてくる分を transmission で混ぜる
+	let envIrradiance = mix( sampleEnvMap( normal, 1.0 ), sampleEnvMap( - normal, 1.0 ), surface.transmission );
+
+	let diffuse = ( direct.diffuse + envIrradiance * surface.diffuseColor * surface.envIntensity ) * ( 1.0 - envReflect );
 	let specular = mix( direct.specular, envSpecular, envReflect );
 
 	return Reflectance( diffuse, specular );

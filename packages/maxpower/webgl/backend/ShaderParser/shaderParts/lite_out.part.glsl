@@ -17,7 +17,9 @@
 	float liteEF = mix( fresnel( liteNV ), 1.0, mat.metallic );
 	vec3 liteEnvReflect = liteEF * mat.specularColor * mat.envMapIntensity;
 
-	diffuse = ( diffuse + liteEnvLight( geo.normal, 1.0 ) * mat.diffuseColor * mat.envMapIntensity ) * ( 1.0 - liteEnvReflect );
+	vec3 liteEnvIrradiance = mix( liteEnvLight( geo.normal, 1.0 ), liteEnvLight( -geo.normal, 1.0 ), mat.transmission );
+
+	diffuse = ( diffuse + liteEnvIrradiance * mat.diffuseColor * mat.envMapIntensity ) * ( 1.0 - liteEnvReflect );
 	specular = mix( specular, liteEnvLight( liteRefDir, mat.roughness ), liteEnvReflect );
 
 	vec3 liteColor = max( vec3( 0.0 ), ( diffuse + specular ) * outOcclusion + mat.emission );

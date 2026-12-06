@@ -72,6 +72,7 @@ fn fsDeferred( input: VertexOutput ) -> GBufferOutput {
 | `emission` | vec3f | `vec3f( 0.0 )` |
 | `envIntensity` | f32 | `1.0` |
 | `sss` | f32 | `0.0`（SSS の強さ 0〜1。albedo.w に入り、レンダラーの `pipeline/sss/enabled` が true のときだけ効く） |
+| `transmission` | f32 | `0.0`（葉・紙のような薄い面が、裏から当たった光を通す割合 0〜1。拡散のうち 1 − transmission を表へ返し、transmission ぶんは裏から抜けてきた光として面の色に染めて出す。material.z に入る。裏から見た面では法線を見ている側へ向けておく） |
 
 ## forward でライトを当てる
 
@@ -85,7 +86,7 @@ fn fsForward( input: VertexOutput ) -> @location(0) vec4f {
 
 	let normal = normalize( input.normal );
 	let viewDir = viewDirection( input.worldPosition );
-	let info = surfaceInfo( vec3f( 0.8 ), 0.4, 0.0, 1.0 );	// albedo / roughness / metallic / envIntensity
+	let info = surfaceInfo( vec3f( 0.8 ), 0.4, 0.0, 1.0, 0.0 );	// albedo / roughness / metallic / envIntensity / transmission
 
 	// directional / spot の直接光と影
 	let direct = directLighting( input.worldPosition, normal, viewDir, info );

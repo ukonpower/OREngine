@@ -14,7 +14,8 @@ Material mat = Material(
 	outEmission,
 	mix( outColor.xyz, vec3( 0.0, 0.0, 0.0 ), outMetallic ),
 	mix( vec3( 1.0, 1.0, 1.0 ), outColor.xyz, outMetallic ),
-	outEnv
+	outEnv,
+	outTransmission
 );
 
 vec3 diffuse = vec3( 0.0 );

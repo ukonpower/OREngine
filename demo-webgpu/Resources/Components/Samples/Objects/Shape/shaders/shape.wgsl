@@ -1,5 +1,5 @@
 // demo-webgl の Shape/shaders/shape.fs と同じ面を作る。
-// 前置される名前: VertexOutput / material（uColor / uRoughness / uMetallic / uEmission / uSSS / uOpacity）,
+// 前置される名前: VertexOutput / material（uColor / uRoughness / uMetallic / uEmission / uSSS / uTransmission / uOpacity）,
 // PASS_DEFERRED / PASS_REFRACTION（index.ts の pass から決まる bool の定数）
 
 #include <module:lighting>
@@ -14,6 +14,7 @@ fn shapeSurface( input: VertexOutput ) -> Surface {
 	surface.metallic = material.uMetallic;
 	surface.emission = material.uColor * material.uEmission;
 	surface.sss = material.uSSS;
+	surface.transmission = material.uTransmission;
 
 	return surface;
 
@@ -60,7 +61,7 @@ fn fsForward( input: VertexOutput ) -> @location(0) vec4f {
 
 	// deferred のシェーディング（shading.wgsl）と同じ関数で、ライト・影・環境マップを当てる
 	let viewDir = viewDirection( input.worldPosition );
-	let info = surfaceInfo( surface.albedo, surface.roughness, surface.metallic, surface.envIntensity );
+	let info = surfaceInfo( surface.albedo, surface.roughness, surface.metallic, surface.envIntensity, surface.transmission );
 	let direct = directLighting( input.worldPosition, surface.normal, viewDir, info );
 
 	// SSR は forward の面には当たらないので、鏡面反射は環境マップだけから取る
