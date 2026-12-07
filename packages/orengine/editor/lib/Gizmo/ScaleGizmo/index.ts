@@ -7,9 +7,13 @@ import { AXIS_COLORS, GizmoBase, PLANE_AXES, PLANE_NORMAL_AXIS } from '../GizmoB
 
 // 軸ハンドルの寸法。中心付近を空けて中心ハンドル・平面ハンドルと取り合わないようにする
 const SHAFT_START = 0.25;
-const SHAFT_END = 0.85;
-const SHAFT_RADIUS = 0.02;
-const HEAD_SIZE = 0.1;
+const SHAFT_END = 0.875;
+const SHAFT_RADIUS = 0.01;
+const HEAD_SIZE = 0.075;
+
+// 当たり判定の寸法。見た目は細く保ちつつ、掴みやすさは見た目と切り離して太めに取る
+const HIT_SHAFT_RADIUS = 0.07;
+const HIT_HEAD_SIZE = 0.2;
 
 // スケール倍率の下限。0 で行列が潰れるのを防ぐ（符号は通すのでミラーはできる）
 const MIN_SCALE_RATIO = 0.001;
@@ -74,14 +78,14 @@ export class ScaleGizmo extends GizmoBase {
 		head.position.set( 0, SHAFT_END + HEAD_SIZE / 2, 0 );
 
 		const hitShaft = this._addHit( root, new MXP.CylinderGeometry( {
-			radiusTop: 0.07, radiusBottom: 0.07,
+			radiusTop: HIT_SHAFT_RADIUS, radiusBottom: HIT_SHAFT_RADIUS,
 			height: shaftLength, radSegments: 6, heightSegments: 1, caps: true,
 		} ) );
 
 		hitShaft.position.copy( shaft.position );
 
 		const hitHead = this._addHit( root, new MXP.CubeGeometry( {
-			width: HEAD_SIZE * 2, height: HEAD_SIZE * 2, depth: HEAD_SIZE * 2,
+			width: HIT_HEAD_SIZE, height: HIT_HEAD_SIZE, depth: HIT_HEAD_SIZE,
 		} ) );
 
 		hitHead.position.copy( head.position );

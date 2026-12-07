@@ -157,7 +157,7 @@ export abstract class GizmoBase implements Gizmo {
 		const root = this._createEntity( '__gizmo_center' );
 		const color = this._registerHandle( 'center', root, VIEW_COLOR );
 
-		this._addVisual( root, new MXP.RingGeometry( { innerRadius: 0.1, outerRadius: 0.14, thetaSegments: 24 } ), color );
+		this._addVisual( root, new MXP.RingGeometry( { innerRadius: 0.12, outerRadius: 0.14, thetaSegments: 24 } ), color );
 		this._addHit( root, new MXP.SphereGeometry( { radius: 0.16, widthSegments: 8, heightSegments: 6 } ) );
 
 		return root;

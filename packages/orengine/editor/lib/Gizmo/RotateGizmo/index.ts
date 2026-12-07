@@ -7,6 +7,10 @@ import { AXIS_COLORS, GizmoBase, VIEW_COLOR } from '../GizmoBase';
 
 const AXES: readonly GizmoAxis[] = [ 'x', 'y', 'z' ];
 
+// 軸リングの見た目（管の中心の半径と管の太さ）。当たり判定は太い帯（0.6〜0.95）で別に持つ
+const RING_RADIUS = 0.775;
+const RING_TUBE_RADIUS = 0.01;
+
 // XY平面上で+X方向を中心に半周だけ開く帯状の円弧。リングの手前半分だけを描く・掴むために使う
 function createArcGeometry( innerRadius: number, outerRadius: number, segments: number ): MXP.Geometry {
 
@@ -34,6 +38,58 @@ function createArcGeometry( innerRadius: number, outerRadius: number, segments: 
 				base, base + 1, base + 2,
 				base + 1, base + 3, base + 2,
 			);
+
+		}
+
+	}
+
+	const geo = new MXP.Geometry();
+
+	geo.setAttribute( 'position', new Float32Array( posArray ), 3 );
+	geo.setAttribute( 'normal', new Float32Array( normalArray ), 3 );
+	geo.setAttribute( 'uv', new Float32Array( uvArray ), 2 );
+	geo.setAttribute( 'index', new Uint16Array( indexArray ), 1 );
+
+	return geo;
+
+}
+
+// createArcGeometry と同じ半周を、断面が円の細い管で作る。平たい帯は浅い角度から見ると幅が潰れて途切れるので、見た目のリングはこちらで描く
+function createArcTubeGeometry( radius: number, tubeRadius: number, segments: number, tubeSegments: number ): MXP.Geometry {
+
+	const posArray: number[] = [];
+	const normalArray: number[] = [];
+	const uvArray: number[] = [];
+	const indexArray: number[] = [];
+
+	for ( let i = 0; i <= segments; i ++ ) {
+
+		const theta = - Math.PI / 2 + Math.PI * ( i / segments );
+		const cos = Math.cos( theta );
+		const sin = Math.sin( theta );
+
+		for ( let j = 0; j <= tubeSegments; j ++ ) {
+
+			const phi = Math.PI * 2 * ( j / tubeSegments );
+			const nx = Math.cos( phi ) * cos;
+			const ny = Math.cos( phi ) * sin;
+			const nz = Math.sin( phi );
+
+			posArray.push( cos * radius + nx * tubeRadius, sin * radius + ny * tubeRadius, nz * tubeRadius );
+			normalArray.push( nx, ny, nz );
+			uvArray.push( i / segments, j / tubeSegments );
+
+			if ( i < segments && j < tubeSegments ) {
+
+				const a = i * ( tubeSegments + 1 ) + j;
+				const b = a + tubeSegments + 1;
+
+				indexArray.push(
+					a, b, a + 1,
+					b, b + 1, a + 1,
+				);
+
+			}
 
 		}
 
@@ -97,7 +153,7 @@ export class RotateGizmo extends GizmoBase {
 			const wrapper = this._createEntity( '__gizmo_ring_' + axis );
 			const color = this._registerHandle( axis, wrapper, AXIS_COLORS[ axis ] );
 
-			this._addVisual( wrapper, createArcGeometry( 0.75, 0.8, 48 ), color );
+			this._addVisual( wrapper, createArcTubeGeometry( RING_RADIUS, RING_TUBE_RADIUS, 48, 6 ), color );
 			this._addHit( wrapper, createArcGeometry( 0.6, 0.95, 24 ) );
 
 			this._rings[ axis ] = {
@@ -113,7 +169,7 @@ export class RotateGizmo extends GizmoBase {
 
 		const viewColor = this._registerHandle( 'view', this._viewRoot, VIEW_COLOR );
 
-		this._addVisual( this._viewRoot, new MXP.RingGeometry( { innerRadius: 1.0, outerRadius: 1.05, thetaSegments: 64 } ), viewColor );
+		this._addVisual( this._viewRoot, new MXP.RingGeometry( { innerRadius: 1.0, outerRadius: 1.02, thetaSegments: 64 } ), viewColor );
 		this._addHit( this._viewRoot, new MXP.RingGeometry( { innerRadius: 0.92, outerRadius: 1.13, thetaSegments: 32 } ) );
 
 	}
