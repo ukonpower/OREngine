@@ -7,10 +7,15 @@ import { AXIS_COLORS, GizmoBase, PLANE_NORMAL_AXIS } from '../GizmoBase';
 
 // 矢印の寸法。中心付近を空けて中心ハンドル・平面ハンドルと取り合わないようにする
 const SHAFT_START = 0.25;
-const SHAFT_END = 0.85;
-const SHAFT_RADIUS = 0.02;
-const HEAD_LENGTH = 0.22;
-const HEAD_RADIUS = 0.06;
+const SHAFT_END = 0.89;
+const SHAFT_RADIUS = 0.01;
+const HEAD_LENGTH = 0.18;
+const HEAD_RADIUS = 0.045;
+
+// 当たり判定の寸法。見た目は細く保ちつつ、掴みやすさは見た目と切り離して太めに取る
+const HIT_SHAFT_RADIUS = 0.07;
+const HIT_HEAD_LENGTH = 0.33;
+const HIT_HEAD_RADIUS = 0.11;
 
 const AXES: readonly GizmoAxis[] = [ 'x', 'y', 'z' ];
 const PLANES: readonly GizmoPlane[] = [ 'xy', 'yz', 'xz' ];
@@ -72,15 +77,15 @@ export class TranslateGizmo extends GizmoBase {
 		head.position.set( 0, SHAFT_END + HEAD_LENGTH / 2, 0 );
 
 		const hitShaft = this._addHit( root, new MXP.CylinderGeometry( {
-			radiusTop: 0.07, radiusBottom: 0.07,
+			radiusTop: HIT_SHAFT_RADIUS, radiusBottom: HIT_SHAFT_RADIUS,
 			height: shaftLength, radSegments: 6, heightSegments: 1, caps: true,
 		} ) );
 
 		hitShaft.position.copy( shaft.position );
 
 		const hitHead = this._addHit( root, new MXP.CylinderGeometry( {
-			radiusTop: 0.001, radiusBottom: 0.11,
-			height: HEAD_LENGTH * 1.5, radSegments: 6, heightSegments: 1, caps: true,
+			radiusTop: 0.001, radiusBottom: HIT_HEAD_RADIUS,
+			height: HIT_HEAD_LENGTH, radSegments: 6, heightSegments: 1, caps: true,
 		} ) );
 
 		hitHead.position.copy( head.position );
