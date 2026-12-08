@@ -29,6 +29,7 @@ import {
 } from '../backend/Bindings';
 import { GeometryBuffer, VERTEX_BUFFER_LAYOUT } from '../backend/GeometryBuffer';
 import { onShaderReload, requestShaderReload } from '../backend/HotReload';
+import { PassTimer } from '../backend/PassTimer';
 import { UniformBinder } from '../backend/UniformBinder';
 import { PostProcessPipeline } from '../Components/PostProcessPipeline';
 import { Material } from '../Material';
@@ -117,6 +118,8 @@ type MaterialResource = {
 
 // GPUCompute が実装する、フレーム先頭の compute pass で走るタスク
 export interface ComputeTask {
+	// DEV の GPU 計測（Timer パネル）での表示名。無ければクラス名
+	name?: string;
 	encode( device: GPUDevice, pass: GPUComputePassEncoder, uniformLayout: GPUBindGroupLayout, frameBindGroup: GPUBindGroup ): void;
 }
 
@@ -213,6 +216,9 @@ export class Renderer extends Serializable implements RendererContract {
 
 	// uncapturederror で console.error に流した文面。reset とシェーダーの差し替えで忘れる
 	private _reportedErrors: Set<string>;
+
+	// DEV でアダプターが timestamp-query を持つときだけ作る。パスごとの GPU 時間を 'timer' で流す（エディタの Timer パネルが拾う）
+	private _passTimer?: PassTimer;
 
 	// compute
 	private _computeQueue: Set<ComputeTask>;
@@ -482,9 +488,18 @@ export class Renderer extends Serializable implements RendererContract {
 
 		}
 
+		const timestampQuery = import.meta.env.DEV && adapter.features.has( 'timestamp-query' );
+
 		const device = await adapter.requestDevice( {
+			...( timestampQuery && { requiredFeatures: [ 'timestamp-query' ] } ),
 			requiredLimits: { maxColorAttachmentBytesPerSample: GBUFFER_BYTES_PER_SAMPLE },
 		} );
+
+		if ( import.meta.env.DEV && timestampQuery ) {
+
+			this._passTimer = new PassTimer( device, ( times ) => this.emit( 'timer', [ times ] ) );
+
+		}
 
 		// 無効なパイプライン（WGSL のコンパイルに失敗したものなど）を使うと、「previous error で無効」というエラーが毎フレーム出続ける。
 		// そのまま流すと、エラーを溜める側（直近の件数だけ持つ）から原因のエラーが数秒で押し出されて分からなくなるので、同じ文面は1回だけ出す
@@ -701,6 +716,8 @@ export class Renderer extends Serializable implements RendererContract {
 
 		if ( this.resolution.x < 1 || this.resolution.y < 1 ) return;
 
+		if ( import.meta.env.DEV && this._passTimer ) this._passTimer.flush();
+
 		// stack
 
 		this._resetStack();
@@ -735,6 +752,8 @@ export class Renderer extends Serializable implements RendererContract {
 		// pass
 
 		const encoder = device.createCommandEncoder();
+
+		if ( import.meta.env.DEV && this._passTimer ) this._passTimer.wrap( encoder );
 
 		this._frameEncoder = encoder;
 
@@ -798,6 +817,8 @@ export class Renderer extends Serializable implements RendererContract {
 		// pass
 
 		const encoder = device.createCommandEncoder();
+
+		if ( import.meta.env.DEV && this._passTimer ) this._passTimer.wrap( encoder );
 
 		this._frameEncoder = encoder;
 
@@ -1031,6 +1052,25 @@ export class Renderer extends Serializable implements RendererContract {
 	private _renderCompute( device: GPUDevice, encoder: GPUCommandEncoder ) {
 
 		if ( this._computeQueue.size === 0 ) return;
+
+		// GPU を測っている間はタスクごとに pass を分け、どのタスクが重いかを見分けられるようにする
+		if ( import.meta.env.DEV && this._passTimer ) {
+
+			this._computeQueue.forEach( ( task ) => {
+
+				const pass = encoder.beginComputePass( { label: `gpuCompute/${task.name || task.constructor.name}` } );
+
+				task.encode( device, pass, this._uniformLayout!, this._frameBindGroup! );
+
+				pass.end();
+
+			} );
+
+			this._computeQueue.clear();
+
+			return;
+
+		}
 
 		const pass = encoder.beginComputePass( { label: 'gpuCompute' } );
 
