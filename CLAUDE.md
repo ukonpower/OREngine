@@ -61,6 +61,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | プロファイラー（Profiler パネル・`profile`・`GLTimer` / `GPUTimer`） | `packages/orengine/editor/lib/Profiler/CLAUDE.md` |
 | scene-shots / render-correctness | `tests/scene-shots/CLAUDE.md` / `tests/render-correctness/CLAUDE.md` |
 | CI・GitHub Pages | `.github/CLAUDE.md` |
+| 利用者向けドキュメントサイト（`docs/`。VitePress） | `docs/CLAUDE.md` |
 
 ## 開発ワークフロー
 
@@ -97,6 +98,8 @@ npm run player:build # player のビルドと自己解凍 html へのパック�
 npm run editor:build # エディタ込み HTML（GitHub Pages のデモ）
 npm run uipower:build # uipower の単独ビルド
 npm run storybook:dev # Storybook（port 6006）
+npm run docs:dev     # ドキュメントサイト（VitePress。他のホストからも開ける）
+npm run docs:build   # ドキュメントサイトのビルド（docs/.vitepress/dist）
 npm run vrt          # Storybook の VRT。見た目を変えたら実行し、意図した変更なら vrt:update で基準を更新
 npm run scene-shots  # demo の全シーンを tests/scene-shots へ撮る（ローカル Mac 専用。SCENES=foo,bar で絞る）
 npm run render-correctness # 描画の正しさのテスト（ローカル Mac 専用）

@@ -1,0 +1,44 @@
+<script setup lang="ts">
+import { computed } from 'vue';
+import { useData } from 'vitepress';
+import DefaultTheme from 'vitepress/theme-without-fonts';
+
+import type { OREngineThemeConfig } from '../config';
+
+const { theme, page } = useData<OREngineThemeConfig>();
+
+// サイドバーの区分名と、今のページの題を「はじめに › インストール」の形で返す
+const breadcrumb = computed( () => {
+
+	const sidebar = theme.value.sidebar;
+
+	if ( ! Array.isArray( sidebar ) ) return null;
+
+	const current = '/' + page.value.relativePath.replace( /\.md$/, '' );
+
+	for ( const group of sidebar ) {
+
+		const item = group.items?.find( ( i ) => i.link === current );
+
+		if ( item ) return { group: group.text, title: item.text };
+
+	}
+
+	return null;
+
+} );
+</script>
+
+<template>
+	<DefaultTheme.Layout>
+		<template #nav-bar-content-after>
+			<div class="or-nav-extra">
+				<span class="or-nav-extra__version">v{{ theme.version }}</span>
+				<a class="or-nav-extra__link" :href="theme.githubUrl" target="_blank" rel="noreferrer">GitHub ↗</a>
+			</div>
+		</template>
+		<template #doc-before>
+			<p v-if="breadcrumb" class="or-breadcrumb">{{ breadcrumb.group }} › {{ breadcrumb.title }}</p>
+		</template>
+	</DefaultTheme.Layout>
+</template>

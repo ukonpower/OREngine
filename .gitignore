@@ -37,3 +37,6 @@ tmp
 !.claude/settings.json
 !.claude/skills/
 .handoff/
+
+# ドキュメントサイト（VitePress）のキャッシュ。ビルドの出力 docs/.vitepress/dist は上の dist で除外される
+docs/.vitepress/cache

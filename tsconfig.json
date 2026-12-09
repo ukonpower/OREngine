@@ -95,7 +95,8 @@
     "**/*.tsx",
     ".storybook/preview.tsx",
     ".storybook/decorators/**/*.tsx",
-    ".storybook/fixtures/**/*.ts"
+    ".storybook/fixtures/**/*.ts",
+    "docs/.vitepress/**/*.ts"
   ],
   "exclude": [
     "node_modules",

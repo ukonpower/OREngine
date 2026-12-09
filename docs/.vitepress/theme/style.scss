@@ -1,0 +1,763 @@
+// 色は uipower のトークン（--or-*）をそのまま使う。値はここに書き写さない
+@use '../../../packages/uipower/styles/tokens';
+
+:root {
+	// uipower に無いのは強調（リンクのホバー・主ボタン・選択中の項目）の明るいグレーだけ
+	--or-docs-accent: #e8e8e8;
+	--or-docs-accent-ink: var(--or-bg-base);
+	--or-docs-mono: ui-monospace, Menlo, monospace;
+
+	--vp-font-family-base: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+	--vp-font-family-mono: var(--or-docs-mono);
+
+	--vp-c-bg: var(--or-bg-base);
+	--vp-c-bg-alt: var(--or-bg-panel);
+	--vp-c-bg-elv: var(--or-bg-panel);
+	--vp-c-bg-soft: var(--or-bg-panel);
+
+	--vp-c-text-1: var(--or-text);
+	--vp-c-text-2: var(--or-text-muted);
+	--vp-c-text-3: var(--or-text-dim);
+
+	--vp-c-border: var(--or-bg-surface);
+	--vp-c-divider: var(--or-bg-panel);
+	--vp-c-gutter: var(--or-bg-base);
+
+	--vp-c-brand-1: var(--or-docs-accent);
+	--vp-c-brand-2: var(--or-text);
+	--vp-c-brand-3: var(--or-text-muted);
+	--vp-c-brand-soft: var(--or-bg-surface);
+
+	--vp-c-default-soft: var(--or-bg-surface);
+
+	--vp-c-warning-1: var(--or-text);
+	--vp-c-warning-soft: var(--or-bg-panel);
+	--vp-c-danger-1: var(--or-accent-danger);
+	--vp-c-danger-soft: var(--or-bg-panel);
+	--vp-c-tip-1: var(--or-text);
+	--vp-c-tip-soft: var(--or-bg-panel);
+
+	--vp-nav-height: 56px;
+	--vp-nav-bg-color: var(--or-bg-panel);
+	--vp-nav-screen-bg-color: var(--or-bg-panel);
+	--vp-local-nav-bg-color: var(--or-bg-panel);
+	--vp-sidebar-bg-color: var(--or-bg-base);
+	--vp-sidebar-width: 268px;
+	--vp-layout-max-width: 1280px;
+
+	--vp-code-color: var(--or-text);
+	--vp-code-bg: transparent;
+	--vp-code-block-bg: var(--or-bg-panel);
+	--vp-code-block-color: var(--or-text-muted);
+	--vp-code-copy-code-bg: var(--or-bg-surface);
+	--vp-code-copy-code-hover-bg: var(--or-bg-active);
+	--vp-code-lang-color: var(--or-text-dim);
+	--vp-code-line-height: 1.75;
+	--vp-code-font-size: 13.5px;
+
+	--vp-custom-block-font-size: 15px;
+	--vp-custom-block-code-font-size: 14px;
+}
+
+body {
+	background-color: var(--or-bg-base);
+	color: var(--or-text-muted);
+	font-size: 16px;
+	line-height: 1.8;
+}
+
+/*-------------------------------
+	ヘッダー
+-------------------------------*/
+
+.VPNavBar,
+.VPNavBar.has-sidebar .content-body,
+.VPNavBar .divider-line {
+	background-color: var(--or-bg-panel) !important;
+}
+
+.VPNavBar .divider {
+	display: none;
+}
+
+.VPNavBarTitle .title {
+	color: var(--or-text);
+	font-size: 18px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	border-bottom: none !important;
+}
+
+.VPNavBarMenuLink {
+	font-size: 14px !important;
+	font-weight: 400 !important;
+	color: var(--or-text-muted) !important;
+
+	&:hover,
+	&.active {
+		color: var(--or-docs-accent) !important;
+	}
+}
+
+// 外部リンクは文言の ↗ で示すので、自動で付くアイコンは消す
+:is(.vp-external-link-icon, .vp-doc a[href*='://'], .vp-doc a[target='_blank'])::after {
+	display: none !important;
+}
+
+.or-nav-extra {
+	display: flex;
+	align-items: center;
+	gap: 24px;
+	padding-left: 24px;
+	font-size: 14px;
+
+	&__version {
+		font-family: var(--or-docs-mono);
+		font-size: 12px;
+		color: var(--or-text-dim);
+	}
+
+	&__link {
+		color: var(--or-text-muted);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--or-docs-accent);
+		}
+	}
+
+	@media (max-width: 767px) {
+		display: none;
+	}
+}
+
+/*-------------------------------
+	サイドバー
+-------------------------------*/
+
+.VPSidebar {
+	padding-top: calc(var(--vp-nav-height) + 40px) !important;
+}
+
+.VPSidebarItem.level-0 {
+	padding-bottom: 20px;
+
+	> .item > .text {
+		padding: 0 0 4px 10px;
+		font-size: 12px;
+		font-weight: 400;
+		line-height: 1.6;
+		color: var(--or-text-dim);
+	}
+}
+
+.VPSidebarItem.level-1 {
+	.item {
+		padding: 0;
+	}
+
+	.indicator {
+		display: none;
+	}
+
+	.text {
+		display: block;
+		width: 100%;
+		padding: 3px 10px;
+		border-radius: var(--or-radius);
+		font-size: 14px;
+		font-weight: 400;
+		line-height: 1.8;
+		color: var(--or-text-muted);
+	}
+
+	.link:hover .text {
+		color: var(--or-docs-accent);
+	}
+
+	&.is-active .text {
+		background-color: var(--or-bg-surface);
+		color: var(--or-text);
+	}
+}
+
+/*-------------------------------
+	本文
+-------------------------------*/
+
+.VPDoc {
+	padding-top: 40px !important;
+}
+
+.VPDoc .content-container {
+	max-width: 760px !important;
+}
+
+.or-breadcrumb {
+	margin: 0 0 20px;
+	font-size: 13px;
+	line-height: 1.6;
+	color: var(--or-text-dim);
+}
+
+.vp-doc {
+	font-size: 16px;
+	line-height: 1.8;
+	color: var(--or-text-muted);
+
+	h1,
+	h2,
+	h3,
+	h4 {
+		color: var(--or-text);
+		font-weight: 600;
+		letter-spacing: 0;
+	}
+
+	h1 {
+		font-size: 36px;
+		line-height: 1.4;
+		margin-bottom: 20px;
+	}
+
+	h2 {
+		margin: 52px 0 16px;
+		padding-top: 0;
+		border-top: none;
+		font-size: 24px;
+		line-height: 1.5;
+	}
+
+	h3 {
+		margin: 32px 0 12px;
+		font-size: 18px;
+		line-height: 1.6;
+	}
+
+	// ページの題の直後の段落を、導入文として少し大きくする
+	h1 + p {
+		font-size: 17px;
+	}
+
+	p,
+	li {
+		line-height: 1.8;
+	}
+
+	strong {
+		color: var(--or-text);
+		font-weight: 600;
+	}
+
+	a {
+		color: var(--or-text);
+		font-weight: 400;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+
+		&:hover {
+			color: var(--or-docs-accent);
+		}
+	}
+
+	:not(pre) > code {
+		padding: 0;
+		font-size: 14px;
+		color: var(--or-text);
+	}
+
+	a > code {
+		color: inherit;
+	}
+
+	div[class*='language-'] {
+		border-radius: var(--or-radius);
+		margin: 16px 0;
+	}
+
+	div[class*='language-'] pre {
+		padding: 16px 0;
+	}
+
+	div[class*='language-'] code {
+		padding: 0 20px;
+	}
+
+	img {
+		border-radius: var(--or-radius);
+		background-color: var(--or-bg-panel);
+	}
+
+	figure {
+		margin: 24px 0;
+	}
+
+	figcaption,
+	.or-caption {
+		margin-top: 8px;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--or-text-dim);
+	}
+
+	// 画像の直後の斜体の段落をキャプションとして扱う（Markdown の ![...](...) + *...*）
+	p:has(> img) {
+		margin-bottom: 8px;
+	}
+
+	p:has(> img) + p > em:only-child {
+		display: block;
+		font-style: normal;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--or-text-dim);
+	}
+
+	table {
+		display: table;
+		width: 100%;
+		border-collapse: separate;
+		border-spacing: 0;
+		overflow: clip;
+		border-radius: var(--or-radius);
+		font-size: 14px;
+		line-height: 1.6;
+	}
+
+	tr {
+		background-color: transparent;
+		border-top: none;
+	}
+
+	tr:nth-child(2n) {
+		background-color: transparent;
+	}
+
+	th,
+	td {
+		border: none;
+		border-bottom: 1px solid var(--or-bg-panel);
+		padding: 10px 14px;
+	}
+
+	th {
+		background-color: var(--or-bg-panel);
+		color: var(--or-text-dim);
+		font-weight: 400;
+		font-size: 14px;
+		text-align: left;
+	}
+
+	tbody tr:last-child td {
+		border-bottom: none;
+	}
+
+	.custom-block {
+		border: none;
+		border-radius: var(--or-radius);
+		padding: 14px 18px;
+		background-color: var(--or-bg-panel);
+		color: var(--or-text-muted);
+		line-height: 1.8;
+
+		.custom-block-title {
+			font-weight: 600;
+			color: var(--or-text);
+		}
+
+		p {
+			line-height: 1.8;
+		}
+
+		a {
+			color: var(--or-text);
+		}
+
+		&.danger .custom-block-title {
+			color: var(--or-accent-danger);
+		}
+	}
+}
+
+/*-------------------------------
+	前へ / 次へ
+-------------------------------*/
+
+.VPDocFooter {
+	margin-top: 40px !important;
+}
+
+.VPDocFooter .prev-next {
+	border-top: none !important;
+	padding-top: 0 !important;
+	gap: 16px;
+}
+
+.VPDocFooter .pager-link {
+	border: none !important;
+	border-radius: var(--or-radius) !important;
+	padding: 14px 18px !important;
+	background-color: var(--or-bg-panel);
+
+	.desc {
+		font-size: 12px;
+		color: var(--or-text-dim);
+	}
+
+	.title {
+		font-size: 16px;
+		font-weight: 400;
+		color: var(--or-text);
+	}
+
+	&:hover .title {
+		color: var(--or-docs-accent);
+	}
+}
+
+/*-------------------------------
+	このページ（右の目次）
+-------------------------------*/
+
+.VPDocAsideOutline {
+	border-left: none !important;
+
+	.outline-title {
+		font-size: 12px;
+		font-weight: 400;
+		color: var(--or-text-dim);
+	}
+
+	.outline-marker {
+		display: none;
+	}
+
+	.outline-link {
+		font-size: 13px;
+		color: var(--or-text-muted);
+
+		&:hover,
+		&.active {
+			color: var(--or-docs-accent);
+		}
+	}
+}
+
+/*-------------------------------
+	ボタン
+-------------------------------*/
+
+.or-button {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	padding: 0 22px;
+	border-radius: var(--or-radius);
+	background-color: var(--or-bg-surface);
+	color: var(--or-text);
+	font-size: 15px;
+	text-decoration: none;
+
+	&:hover {
+		background-color: var(--or-bg-active);
+	}
+
+	&--primary {
+		background-color: var(--or-docs-accent);
+		color: var(--or-docs-accent-ink);
+		font-weight: 600;
+
+		&:hover {
+			background-color: var(--or-text);
+		}
+	}
+}
+
+/*-------------------------------
+	トップページ
+-------------------------------*/
+
+.or-home {
+	max-width: 1200px;
+	margin: 0 auto;
+	padding: 0 32px;
+
+	a {
+		color: var(--or-text);
+	}
+
+	a:hover {
+		color: var(--or-docs-accent);
+	}
+
+	.or-button--primary,
+	.or-button--primary:hover {
+		color: var(--or-docs-accent-ink);
+	}
+
+	&__hero {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 48px;
+		align-items: center;
+		padding: 88px 0 24px;
+	}
+
+	&__hero-text {
+		flex: 1 1 420px;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 24px;
+	}
+
+	&__title {
+		margin: 0;
+		font-size: 44px;
+		line-height: 1.35;
+		font-weight: 600;
+		color: var(--or-text);
+	}
+
+	&__lead {
+		margin: 0;
+		font-size: 20px;
+		line-height: 1.7;
+		color: var(--or-text);
+	}
+
+	&__desc {
+		margin: 0;
+		font-size: 16px;
+		color: var(--or-text-muted);
+	}
+
+	&__actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		padding-top: 8px;
+	}
+
+	&__links {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		font-size: 14px;
+		color: var(--or-text-dim);
+	}
+
+	&__version {
+		font-family: var(--or-docs-mono);
+		color: var(--or-text);
+	}
+
+	&__figure {
+		flex: 1 1 520px;
+		min-width: 0;
+		margin: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+
+		img {
+			width: 100%;
+			aspect-ratio: 16 / 9;
+			object-fit: cover;
+			border-radius: var(--or-radius);
+			background-color: var(--or-bg-panel);
+		}
+
+		figcaption {
+			font-size: 13px;
+			color: var(--or-text-dim);
+		}
+	}
+
+	&__section {
+		padding-top: 96px;
+		display: flex;
+		flex-direction: column;
+		gap: 32px;
+	}
+
+	&__heading {
+		margin: 0;
+		font-size: 28px;
+		font-weight: 600;
+		color: var(--or-text);
+	}
+
+	&__features {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 40px 48px;
+
+		h3 {
+			margin: 0 0 6px;
+			font-size: 18px;
+			font-weight: 600;
+			color: var(--or-text);
+		}
+
+		p {
+			margin: 0;
+			font-size: 15px;
+			line-height: 1.8;
+			color: var(--or-text-muted);
+		}
+	}
+
+	&__examples {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 24px 16px;
+
+		figure {
+			margin: 0;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		img {
+			width: 100%;
+			aspect-ratio: 16 / 9;
+			object-fit: cover;
+			border-radius: var(--or-radius);
+		}
+
+		figcaption {
+			font-size: 14px;
+			color: var(--or-text);
+		}
+	}
+
+	@media (max-width: 767px) {
+		padding: 0 20px;
+
+		&__hero {
+			padding-top: 48px;
+		}
+
+		&__features,
+		&__examples {
+			grid-template-columns: minmax(0, 1fr);
+		}
+	}
+}
+
+.or-footer {
+	margin-top: 112px;
+	background-color: var(--or-bg-panel);
+	font-size: 14px;
+
+	&__inner {
+		max-width: 1200px;
+		margin: 0 auto;
+		padding: 32px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px 32px;
+		align-items: center;
+	}
+
+	a {
+		color: var(--or-text-muted);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--or-docs-accent);
+		}
+	}
+
+	&__name {
+		color: var(--or-text);
+	}
+
+	&__spacer {
+		flex: 1 1 auto;
+	}
+
+	&__license {
+		font-size: 13px;
+		color: var(--or-text-dim);
+	}
+}
+
+/*-------------------------------
+	制作の流れの図
+-------------------------------*/
+
+.or-flow {
+	margin: 24px 0;
+
+	&__row {
+		display: grid;
+		grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1.2fr) auto minmax(0, 1fr);
+		align-items: stretch;
+		gap: 12px;
+	}
+
+	&__col {
+		display: flex;
+		flex-direction: column;
+		gap: 12px;
+	}
+
+	&__box {
+		padding: 14px 16px;
+		border-radius: var(--or-radius);
+		background-color: var(--or-bg-panel);
+
+		&--files {
+			outline: 1px solid var(--or-bg-surface);
+		}
+	}
+
+	.or-flow__name {
+		margin: 0 0 4px;
+		color: var(--or-text);
+		font-size: 15px;
+		line-height: 1.6;
+	}
+
+	.or-flow__note {
+		margin: 0;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--or-text-muted);
+	}
+
+	&__arrow {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		align-items: center;
+		gap: 4px;
+		color: var(--or-text-dim);
+		font-size: 18px;
+		line-height: 1.4;
+
+		code {
+			font-size: 11px !important;
+		}
+	}
+
+	code {
+		font-size: 13px;
+	}
+
+	@media (max-width: 640px) {
+		&__row {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		&__arrow {
+			flex-direction: row;
+		}
+	}
+}

@@ -31,6 +31,8 @@
     "shader-minifier:setup": "bash scripts/setup-shader-minifier.sh",
     "storybook:dev": "storybook dev -p 6006",
     "storybook:build": "storybook build",
+    "docs:dev": "vitepress dev docs --host",
+    "docs:build": "vitepress build docs",
     "vrt": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts",
     "vrt:update": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts --update-snapshots",
     "scene-shots": "playwright test -c tests/scene-shots/playwright.config.ts",
@@ -78,7 +80,8 @@
     "terser": "^5.36.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.3",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitepress": "^1.6.4"
   },
   "volta": {
     "node": "24.12.0"

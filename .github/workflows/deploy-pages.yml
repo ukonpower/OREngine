@@ -1,5 +1,5 @@
 # main への push で GitHub Pages（gh-pages ブランチ）のサイトルートを更新する
-# 配置はミラー構成: ルート = エディタデモ（editor:build） / storybook/ = Storybook
+# 配置はミラー構成: ルート = エディタデモ（editor:build） / storybook/ = Storybook / docs/ = ドキュメントサイト（docs:build）
 # pr-preview/ は pr-preview workflow が管理しているので消さない
 name: deploy-pages
 
@@ -37,6 +37,10 @@ jobs:
         run: npm run storybook:build
         env:
           SKIP_SHADER_MINIFIER: "true"
+      - name: Build docs
+        run: npm run docs:build
+        env:
+          BASE_PATH: /OREngine/docs/
       - name: Assemble site
         run: |
           mkdir -p site
@@ -44,6 +48,7 @@ jobs:
           # static ビルドのエントリは static.html なので Pages のルートで開けるようにする
           mv site/static.html site/index.html
           cp -r storybook-static site/storybook
+          cp -r docs/.vitepress/dist site/docs
           touch site/.nojekyll
       - name: Deploy
         uses: JamesIves/github-pages-deploy-action@v4
