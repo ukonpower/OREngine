@@ -36,6 +36,7 @@ import { PostProcessChain, PostProcessPass } from '../PostProcess';
 import { TexProcedural } from '../TexProcedural';
 
 import { ENVMAP_FAR, ENVMAP_ORIGIN, EnvMap } from './EnvMap';
+import { GPUTimer } from './GPUTimer';
 import { Lights, ShadowRender } from './Lights';
 import { PipelinePostProcess } from './PipelinePostProcess';
 import { RenderView } from './RenderView';
@@ -204,6 +205,10 @@ export class Renderer extends Serializable implements RendererContract {
 	// フレームのコマンド記録中だけ有効。drawPass通知を受けたエディタのblitが
 	// パス出力直後の位置へ差し込むために参照する
 	private _frameEncoder: GPUCommandEncoder | null;
+	// パスごとの GPU の時間の計測。DEV で timestamp-query を使えるときだけ作る
+	private _gpuTimer?: GPUTimer;
+	// DEV のプロファイラーが測っている数（RendererContract の profiling）
+	public profiling?: number;
 
 	// cache
 	private _materialResources: Map<Material, MaterialResource>;
@@ -482,9 +487,25 @@ export class Renderer extends Serializable implements RendererContract {
 
 		}
 
-		const device = await adapter.requestDevice( {
+		const deviceDescriptor: GPUDeviceDescriptor = {
 			requiredLimits: { maxColorAttachmentBytesPerSample: GBUFFER_BYTES_PER_SAMPLE },
-		} );
+		};
+
+		const timestampQuery = import.meta.env.DEV && adapter.features.has( 'timestamp-query' );
+
+		if ( timestampQuery ) {
+
+			deviceDescriptor.requiredFeatures = [ 'timestamp-query' ];
+
+		}
+
+		const device = await adapter.requestDevice( deviceDescriptor );
+
+		if ( timestampQuery ) {
+
+			this._gpuTimer = new GPUTimer( device, ( times ) => this.emit( 'gpuTimes', [ times ] ) );
+
+		}
 
 		// 無効なパイプライン（WGSL のコンパイルに失敗したものなど）を使うと、「previous error で無効」というエラーが毎フレーム出続ける。
 		// そのまま流すと、エラーを溜める側（直近の件数だけ持つ）から原因のエラーが数秒で押し出されて分からなくなるので、同じ文面は1回だけ出す
@@ -738,6 +759,13 @@ export class Renderer extends Serializable implements RendererContract {
 
 		this._frameEncoder = encoder;
 
+		if ( import.meta.env.DEV && this._gpuTimer ) {
+
+			this._gpuTimer.beginFrame( !! this.profiling );
+			this._gpuTimer.wrap( encoder, null );
+
+		}
+
 		this._renderTexProcedurals( device, encoder );
 		this._renderCompute( device, encoder );
 		this._renderShadowMaps( device, encoder, lights.shadowRenders );
@@ -760,6 +788,12 @@ export class Renderer extends Serializable implements RendererContract {
 		this._renderEnvMap( device, encoder );
 
 		this._frameEncoder = null;
+
+		if ( import.meta.env.DEV && this._gpuTimer ) {
+
+			this._gpuTimer.resolve( encoder );
+
+		}
 
 		device.queue.submit( [ encoder.finish() ] );
 
@@ -800,6 +834,12 @@ export class Renderer extends Serializable implements RendererContract {
 		const encoder = device.createCommandEncoder();
 
 		this._frameEncoder = encoder;
+
+		if ( import.meta.env.DEV && this._gpuTimer ) {
+
+			this._gpuTimer.wrap( encoder, view );
+
+		}
 
 		const onPass = import.meta.env.DEV
 			? ( p: { name: string, targetView: GPUTextureView | null, width: number, height: number } ) =>
@@ -867,6 +907,12 @@ export class Renderer extends Serializable implements RendererContract {
 		}
 
 		this._frameEncoder = null;
+
+		if ( import.meta.env.DEV && this._gpuTimer ) {
+
+			this._gpuTimer.resolve( encoder );
+
+		}
 
 		device.queue.submit( [ encoder.finish() ] );
 

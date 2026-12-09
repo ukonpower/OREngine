@@ -47,6 +47,7 @@ export const COMMANDS: { [ name: string ]: CommandSpec } = {
 	'scene-open': { usage: 'scene-open <name>', description: 'タブが開くシーンを切り替える（未保存の変更があるときはエラー）', timeoutMs: 15000, write: true },
 	// 描画・GPU からの読み戻し・PNG エンコードを待つ（webgpu の初回はパイプライン生成も入る）
 	shot: { usage: 'shot <out.png> [--camera <entity> | --from x,y,z --to x,y,z] [--time <秒> | --frame <フレーム>] [--frames <コマ数>] [--size <幅>x<高さ>] [--view <final|パス名>]', description: '指定したカメラ・時刻の描画を PNG に書き出す（--frame はフレーム番号で、fps によらず 秒 × 60。--frames は時刻の何コマ前から 1/60 秒ずつ進めて撮るか、--size は出力の大きさで省略時は editor.json の resolution/*、--view はパスのラベルで省略時は final。一覧は views）', timeoutMs: 60000 },
+	profile: { usage: 'profile [--time <秒> | --frame <フレーム>] [--frames <コマ数>]', description: 'フレームの CPU の時間（工程ごと）とパスごとの GPU の時間を、--frames フレーム（既定 60）の平均・最大（ms）で返す。測るのはシーンカメラで見ているビューポート（無ければ先頭）で、ほかのビューは otherViews にまとめる。--time / --frame を渡すと再生を止めてその時刻で測り、終わったら戻す。GPU の時間を測れないバックエンドでは gpu が null', timeoutMs: 60000 },
 	frames: { usage: 'frames <dir> --start <フレーム> --end <フレーム> [--step <コマ>] [--camera <entity> | --from x,y,z --to x,y,z] [--size <幅>x<高さ>] [--view <final|パス名>] [--cols <列>]', description: '連続したコマを撮る。start から end まで 1/60 秒ずつ進めて描き、step コマおきに <dir>/frame-<番号>.png と番号入りで並べた sheet.png を書く（--size の省略時は幅 480）。隣り合うコマの差（typicalDiff・largest）と、急に変わった箇所（jumps。ちらつき・ループの継ぎ目）、一色のコマ（flat）を返す', timeoutMs: 300000 },
 	views: { usage: 'views', description: 'shot の --view に渡せるパスのラベルの一覧（今の時刻でシーンカメラのビューを1回描いて集める）', timeoutMs: 30000 },
 	// 書き込みを含むかは中身で決まる（index.ts）

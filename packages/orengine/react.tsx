@@ -28,7 +28,7 @@ export * from './editor/features/OREditor/features/Timeline';
 export * from './editor/features/OREditor/features/Timeline/hooks/useTimeline';
 export * from './editor/features/OREditor/features/SceneControl';
 export * from './editor/features/OREditor/features/ExportControl';
-export * from './editor/features/OREditor/features/GPUTimer';
+export * from './editor/features/OREditor/features/Profiler';
 export * from './editor/features/OREditor/features/RendererSettings';
 export * from './editor/features/OREditor/features/EditorSettings';
 export * from './editor/features/OREditor/features/EditorSettings/hooks/useUISetting';

@@ -2,11 +2,10 @@ import * as GLP from 'glpower';
 import * as MTP from 'mathpower';
 
 import { Blending, DrawType } from '../../Material';
+import { GLTimer } from '../GLTimer';
 
 // フォーマット・フィルタ等のGL定数を型名で修飾せずに参照するための別名
 export const GL = WebGL2RenderingContext;
-
-export type TimerQueryResult = { name: string, duration: number };
 
 // WebGLのリソース生成・描画コマンド発行・ステート管理を担うバックエンド。
 // Rendererはパス編成に専念し、生のgl呼び出しはここへ集約する。
@@ -16,32 +15,22 @@ export class GLBackend {
 	public readonly canvas: HTMLCanvasElement;
 
 	private _stateCache: { [key: number]: boolean };
-	private _extDisJointTimerQuery: any;
-	private _queryList: WebGLQuery[];
-	private _queryListQueued: { name: string, query: WebGLQuery }[];
+	// パスごとの GPU の時間の計測。DEV のときだけ作る（player では宣言だけで値を持たない）
+	public timer?: GLTimer;
 
 	constructor( gl: WebGL2RenderingContext ) {
 
 		this.gl = gl;
 		this.canvas = gl.canvas as HTMLCanvasElement;
 		this._stateCache = {};
-		this._queryList = [];
-		this._queryListQueued = [];
 
 		gl.getExtension( "EXT_color_buffer_float" );
 		gl.getExtension( "EXT_color_buffer_half_float" );
 		gl.getExtension( "OES_texture_float_linear" );
 
-		// GPU のタイマー計測は DEV でしか使わない
 		if ( import.meta.env.DEV ) {
 
-			this._extDisJointTimerQuery = gl.getExtension( "EXT_disjoint_timer_query_webgl2" );
-
-			if ( ! this._extDisJointTimerQuery ) {
-
-				console.warn( "[Renderer] EXT_disjoint_timer_query_webgl2 extension is not supported. GPU timing features will be disabled." );
-
-			}
+			this.timer = new GLTimer( gl );
 
 		}
 
@@ -275,7 +264,7 @@ export class GLBackend {
 	-------------------------------*/
 
 	// programとVAOで1回の描画コマンドを発行する
-	public draw( program: GLP.GLPowerProgram, glVao: GLP.GLPowerVAO, drawType: DrawType, blending: Blending, queryName?: string ) {
+	public draw( program: GLP.GLPowerProgram, glVao: GLP.GLPowerVAO, drawType: DrawType, blending: Blending ) {
 
 		program.use( ( program ) => {
 
@@ -309,30 +298,6 @@ export class GLBackend {
 
 			const mode = this.gl[ drawType ];
 
-			// query ------------------------
-
-			let query: WebGLQuery | null = null;
-
-			if ( import.meta.env.DEV && this._extDisJointTimerQuery ) {
-
-				query = this._queryList.pop() || null;
-
-				if ( query == null ) {
-
-					query = this.gl.createQuery();
-
-				}
-
-				if ( query ) {
-
-					this.gl.beginQuery( this._extDisJointTimerQuery.TIME_ELAPSED_EXT, query );
-
-				}
-
-			}
-
-			// -----------------------------
-
 			if ( glVao.instanceCount > 0 ) {
 
 				if ( indexBuffer ) {
@@ -359,84 +324,9 @@ export class GLBackend {
 
 			}
 
-			// query ------------------------
-
-			if ( import.meta.env.DEV && this._extDisJointTimerQuery ) {
-
-				if ( query ) {
-
-					this.gl.endQuery( this._extDisJointTimerQuery.TIME_ELAPSED_EXT );
-
-					this._queryListQueued.push( {
-						name: queryName || "_",
-						query: query
-					} );
-
-				}
-
-			}
-
-			// ----------------------------
-
 			this.gl.bindVertexArray( null );
 
 		} );
-
-	}
-
-	/*-------------------------------
-		Timer Query
-	-------------------------------*/
-
-	// 完了したGPUタイマークエリの結果を回収する。拡張が無い場合とdisjoint時はnull
-	public collectTimerQueries(): TimerQueryResult[] | null {
-
-		if ( ! this._extDisJointTimerQuery ) return null;
-
-		const disjoint = this.gl.getParameter( this._extDisJointTimerQuery.GPU_DISJOINT_EXT );
-
-		if ( disjoint ) {
-
-			this._queryList.forEach( q => this.gl.deleteQuery( q ) );
-
-			this._queryList.length = 0;
-
-			return null;
-
-		}
-
-		const updatedList: TimerQueryResult[] = [];
-
-		if ( this._queryListQueued.length > 0 ) {
-
-			const l = this._queryListQueued.length;
-
-			for ( let i = l - 1; i >= 0; i -- ) {
-
-				const q = this._queryListQueued[ i ];
-
-				const resultAvailable = this.gl.getQueryParameter( q.query, this.gl.QUERY_RESULT_AVAILABLE );
-
-				if ( resultAvailable ) {
-
-					const result = this.gl.getQueryParameter( q.query, this.gl.QUERY_RESULT );
-
-					updatedList.push( {
-						name: q.name,
-						duration: result / 1000 / 1000
-					} );
-
-					this._queryList.push( q.query );
-
-					this._queryListQueued.splice( i, 1 );
-
-				}
-
-			}
-
-		}
-
-		return updatedList;
 
 	}
 

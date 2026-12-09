@@ -57,6 +57,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 軽量レンダラー（`rendererType: "lite"`） | `packages/maxpower/webgl/LiteRenderer/CLAUDE.md` |
 | editor の React 層（components / features）・未保存の確認 | `packages/orengine/editor/CLAUDE.md` |
 | WGSL のファイル・include・HMR | `packages/maxpower/webgpu/CLAUDE.md` |
+| プロファイラー（Profiler パネル・`profile`・`GLTimer` / `GPUTimer`） | `packages/orengine/editor/lib/Profiler/CLAUDE.md` |
 | scene-shots / render-correctness | `tests/scene-shots/CLAUDE.md` / `tests/render-correctness/CLAUDE.md` |
 | CI・GitHub Pages | `.github/CLAUDE.md` |
 

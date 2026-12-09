@@ -38,46 +38,17 @@
 	}
 }
 
-.controls {
-	display: flex;
-	gap: 0.4em;
-	padding: 0.3em 0;
-	border-bottom: 1px solid var(--or-bg-active);
-	margin-bottom: 0.4em;
-	flex-wrap: wrap;
-	font-size: 0.9em;
-}
-
-.control {
-	display: flex;
-	align-items: center;
-	gap: 0.2em;
-}
-
-.controlLabel {
+.note {
 	opacity: 0.6;
 	font-size: 0.9em;
+	padding: 0.2em 0;
 }
 
-.select {
-	background-color: var(--or-bg-surface);
-	color: var(--or-text-muted);
-	border: 1px solid var(--or-bg-active);
-	padding: 0.1em 0.3em;
-	border-radius: 2px;
-	font-size: 0.9em;
-	cursor: pointer;
-	max-width: 5em;
-}
-
-.input {
-	background-color: var(--or-bg-surface);
-	color: var(--or-text-muted);
-	border: 1px solid var(--or-bg-active);
-	padding: 0.1em 0.3em;
-	border-radius: 2px;
-	width: 2.5em;
-	font-size: 0.9em;
+.sectionTitle {
+	font-weight: bold;
+	padding: 0.3em 0 0.1em;
+	border-bottom: 1px solid var(--or-bg-active);
+	margin-bottom: 0.2em;
 }
 
 .group {
@@ -86,6 +57,10 @@
 
 .item {
 	padding: 0.15em 0;
+
+	&.indent {
+		padding-left: 1em;
+	}
 
 	&.clickable {
 		cursor: pointer;
@@ -108,6 +83,12 @@
 	text-overflow: ellipsis;
 	white-space: nowrap;
 	min-width: 0;
+}
+
+.fold {
+	display: inline-block;
+	width: 1em;
+	opacity: 0.6;
 }
 
 .itemTime {

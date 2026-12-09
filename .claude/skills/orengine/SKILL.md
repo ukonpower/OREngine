@@ -309,7 +309,10 @@ npx orengine-cli shot tmp/shot/f58.png --frame 58                          # フ
 npx orengine-cli shot tmp/shot/gbuf.png --view gBuffer_1                   # パスの出力（ラベルはバックエンドごとに違う。一覧は views）
 npx orengine-cli frames tmp/shot/seq --start 0 --end 120 --step 2          # 連続したコマ。tmp/shot/seq/sheet.png に番号入りで並ぶ
 npx orengine-cli img diff tmp/shot/a.png tmp/shot/b.png --out tmp/shot/d.png   # 2枚の差（crop / pixel / stats / sheet もある）
+npx orengine-cli profile --time 2                                          # 重さ: CPU の工程ごと・GPU のパスごとの時間（60 フレームの平均・最大。ms）
 ```
+
+- **重さは `profile` で測る**。直す前と後で同じ `--time` で測って比べる。`interval` はフレームの間隔、`gpu.passes` は時間の長い順。WebGL は測っている間 GPU を待つので、`interval` は普段より長くなる（`cpu` からは待った分を除いている）
 
 - **動き・ループ・ちらつきは静止画を何枚か撮るだけで判断しない**。`frames` で連続したコマを撮り、`sheet.png` を見て、`jumps`（隣のコマとの差が急に大きい箇所）と `largest` を確かめる。ループの継ぎ目は尺をまたいで撮る（尺 600 なら `--start 596 --end 603`）。「継ぎ目なくつながる」と報告する前に `jumps` が空であることを確かめる
 - 画像の比較・切り抜き・1画素の色は `img` で行う（magick・sips・PIL を使わない）

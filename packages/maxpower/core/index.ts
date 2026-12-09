@@ -32,6 +32,7 @@ export * from './Serializable';
 export * from './utils/Curve';
 export * from './utils/DevName';
 export * from './utils/EntityClone';
+export * from './utils/GPUWait';
 export * from './utils/Hot';
 export * from './utils/Ray';
 export * from './utils/Raycaster';

@@ -16,6 +16,29 @@ export interface FramePlay {
 	playing: boolean,
 }
 
+// 1フレーム分の CPU の時間（DEV のプロファイラー用。ms）。render はビューごと。
+// Engine は DEV のとき、次のフレームの step の頭で "cpuTime" イベント（引数は CPUFrameTime）で出す
+export type CPUFrameTime = {
+	update: number;
+	matrix: number;
+	prepareRender: number;
+	prepareScene: number;
+	render: { view: MXP.RenderViewContract, ms: number }[];
+};
+
+type CPUStage = 'update' | 'matrix' | 'prepareRender' | 'prepareScene';
+
+// from からの経過を cpu の stage に入れ、今の時刻を返す（DEV のプロファイラー用）。時計は GPU を待った分を除いたもの
+const lapCPUTime = ( cpu: CPUFrameTime, stage: CPUStage, from: number ) => {
+
+	const now = MXP.cpuClock();
+
+	cpu[ stage ] = now - from;
+
+	return now;
+
+};
+
 // scene.json に timeline が無いときの値。init でもここへ戻る
 const DEFAULT_FRAME_SETTING: OREngineProjectFrame = {
 	duration: 600,
@@ -36,6 +59,8 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 	private _frameSetting: OREngineProjectFrame;
 	private _disposed: boolean;
 	private _frameEvent: MXP.EntityUpdateEvent | null;
+	// 今のフレームの CPU の時間。DEV のときだけ持つ
+	private _cpuTime?: CPUFrameTime;
 
 	constructor( createRenderer: ( engine: MXP.EngineContract ) => MXP.Renderer ) {
 
@@ -293,14 +318,36 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 	// _time / _frame には触れないので、再生状態を変えずに任意の時刻の event で呼べる（エディタの shot が使う）
 	public step( event: MXP.EntityUpdateEvent ) {
 
+		let cpu: CPUFrameTime | null = null;
+		let t = 0;
+
+		if ( import.meta.env.DEV ) {
+
+			if ( this._cpuTime ) this.emit( "cpuTime", [ this._cpuTime ] );
+
+			cpu = this._cpuTime = { update: 0, matrix: 0, prepareRender: 0, prepareScene: 0, render: [] };
+			t = MXP.cpuClock();
+
+		}
+
 		this._root.commitFrame( event );
 
 		this._root.update( event );
 		this._root.postUpdate( event );
+
+		if ( cpu ) t = lapCPUTime( cpu, "update", t );
+
 		this._root.updateMatrixRecursive();
+
+		if ( cpu ) t = lapCPUTime( cpu, "matrix", t );
+
 		this._root.prepareRender( event );
 
+		if ( cpu ) t = lapCPUTime( cpu, "prepareRender", t );
+
 		this._renderer.prepareScene( this._root, event );
+
+		if ( cpu ) lapCPUTime( cpu, "prepareScene", t );
 
 		this._frameEvent = event;
 
@@ -314,6 +361,18 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 	public render( view: MXP.RenderViewContract ) {
 
 		if ( ! this._frameEvent ) return;
+
+		if ( import.meta.env.DEV && this._cpuTime ) {
+
+			const t = MXP.cpuClock();
+
+			this._renderer.render( view, this._frameEvent );
+
+			this._cpuTime.render.push( { view, ms: MXP.cpuClock() - t } );
+
+			return;
+
+		}
 
 		this._renderer.render( view, this._frameEvent );
 
