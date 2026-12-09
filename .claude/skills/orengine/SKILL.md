@@ -65,7 +65,9 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 | 生成テクスチャ（`.tex`） | `references/texture-schema.md` |
 | 動かない・表示されない | `references/troubleshooting.md` |
 
-## 鉄則: 操作前に状態を確認
+## 操作の前に状態を見る
+
+推測で `set` すると、名前パス・コンポーネント名・フィールドの path の食い違いで失敗したり、本人が画面で変えた値を上書きしたりするので、先に CLI で今の状態を見る。
 
 ```bash
 npx orengine-cli status       # 接続先・シーン名・選択・再生時刻（フレームと秒）・コードの版（code.upToDate）・未保存（unsaved）・本人が画面で変えた値の数（userChanges）
