@@ -1,6 +1,7 @@
 import * as BSP from 'basepower';
 import * as MTP from 'mathpower';
 
+import { TONE_MAP_TYPES } from '../../../core/Contracts/RenderViewContract';
 import { PostProcessChain, PostProcessPass } from '../../PostProcess';
 
 import {
@@ -19,11 +20,13 @@ import dofBlurWgsl from './shaders/dofBlur.wgsl';
 import dofBokehWgsl from './shaders/dofBokeh.wgsl';
 import dofCocWgsl from './shaders/dofCoc.wgsl';
 import dofCompositeWgsl from './shaders/dofComposite.wgsl';
+import exposureWgsl from './shaders/exposure.wgsl';
 import fxaaWgsl from './shaders/fxaa.wgsl';
 import lightShaftWgsl from './shaders/lightShaft.wgsl';
 import motionBlurNeighborWgsl from './shaders/motionBlurNeighbor.wgsl';
 import ssrWgsl from './shaders/ssr.wgsl';
 import ssrTemporalWgsl from './shaders/ssrTemporal.wgsl';
+
 
 import type { Camera } from '../../../core/Components/Camera';
 import type { PipelineConfig } from '../../../core/Contracts/RenderViewContract';
@@ -38,7 +41,7 @@ type PassCallback = ( pass: PostProcessPass ) => void;
 
 	シェーディングの前に走る系統（lightShaft・SSAO・SSR）と、
 	シェーディングとforwardの間に走る SSS と、
-	forwardのあとに走る系統（DoF・モーションブラー・ブルーム・トーンマップ・FXAA）に分かれる。
+	forwardのあとに走る系統（露出・DoF・モーションブラー・ブルーム・トーンマップ・FXAA）に分かれる。
 	SSR はシェーディングが環境マップの鏡面反射と混ぜるので前に置き、前フレームのシーンを引く。
 	作風の処理（レンズ歪み・色収差など）は持たず、プロジェクトがカメラの PostProcessPipeline で足す。
 
@@ -112,6 +115,7 @@ export class PipelinePostProcess {
 	private _motionBlurNeighbor: PostProcessPass;
 	private _motionBlur: PostProcessPass;
 
+	private _exposure: PostProcessPass;
 	private _colorCollection: PostProcessPass;
 	private _bright: PostProcessPass;
 	private _bloomLevels: PostProcessPass[];
@@ -258,8 +262,18 @@ export class PipelinePostProcess {
 		] );
 
 		/*-------------------------------
-			スクリーンスペース（DoF / モーションブラー）
+			スクリーンスペース（露出 / DoF / モーションブラー）
 		-------------------------------*/
+
+		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、forward のあとの先頭で書く
+		this._exposure = pass( {
+			name: 'exposure',
+			wgsl: exposureWgsl,
+			inputs: [],
+			uniforms: { uExposure: { value: 1, type: '1f' } },
+			fixedSize: [ 1, 1 ],
+			passThrough: true,
+		} );
 
 		const dofUniforms: BSP.Uniforms = { uParams: { value: this._dofParams, type: '4fv' } };
 
@@ -319,6 +333,7 @@ export class PipelinePostProcess {
 		} );
 
 		this._screenChain = new PostProcessChain( device, frameLayout, [
+			this._exposure,
 			this._dofCoc,
 			this._dofBokeh,
 			this._dofBlur,
@@ -336,10 +351,10 @@ export class PipelinePostProcess {
 		this._bright = pass( {
 			name: 'bloom/bright',
 			wgsl: bloomBrightWgsl,
-			inputs: [ 'uSceneHdr' ],
+			inputs: [ 'uSceneHdr', 'uExposureTex' ],
 			uniforms: {
 				uThreshold: { value: 1.0, type: '1f' },
-				uBrightness: { value: 1.0, type: '1f' },
+				uBrightness: { value: 0.1, type: '1f' },
 			},
 			resolutionRatio: 0.5,
 		} );
@@ -386,11 +401,12 @@ export class PipelinePostProcess {
 			inputs: [ 'uBackBuffer0', ...this._bloomLevels.map( ( _, i ) => `uBloom${i}` ) ],
 		} );
 
-		// トーンマップを切っても linear→sRGB は掛けるので、パスは常に走らせて uToneMap で切り替える
+		// トーンマップを切っても露出と linear→sRGB は掛けるので、パスは常に走らせて uToneMapType で式を切り替える
 		this._colorCollection = pass( {
 			name: 'colorCollection',
 			wgsl: colorCollectionWgsl,
-			uniforms: { uToneMap: { value: 1, type: '1f' }, uExposure: { value: 1, type: '1f' } },
+			inputs: [ 'uBackBuffer0', 'uExposureTex' ],
+			uniforms: { uToneMapType: { value: 1, type: '1f' } },
 		} );
 
 		// webgl側 PipelinePostProcess の末尾と同じ並び。ブルーム合成までが HDR で、FXAA は sRGB の LDR に掛ける
@@ -423,6 +439,9 @@ export class PipelinePostProcess {
 		this._dofBlur.setInput( 'uBokeTex', this._dofBokeh.targetView! );
 		this._dofComposite.setInput( 'uBokeTex', this._dofBlur.targetView! );
 		this._motionBlur.setInput( 'uVelNeighborTex', this._motionBlurNeighbor.targetView! );
+
+		this._bright.setInput( 'uExposureTex', this._exposure.targetView! );
+		this._colorCollection.setInput( 'uExposureTex', this._exposure.targetView! );
 
 	}
 
@@ -515,18 +534,23 @@ export class PipelinePostProcess {
 	// DoF / モーションブラーはチェーンを素通りさせるだけでよい
 	public applyPipelineConfig( config: PipelineConfig ) {
 
-		if ( config.toneMap !== undefined ) {
-
-			this._colorCollection.uniforms.uToneMap.value = config.toneMap ? 1 : 0;
-
-		}
-
-		// EV をトーンマップ前に掛ける倍率 2^exposure にする
+		// EV をブルームの抽出とトーンマップの前に掛ける倍率 2^exposure にする
 		if ( config.exposure !== undefined ) {
 
-			this._colorCollection.uniforms.uExposure.value = Math.pow( 2, config.exposure );
+			this._exposure.uniforms.uExposure.value = Math.pow( 2, config.exposure );
 
 		}
+
+		// 式の番号（colorCollection.wgsl の pp.uToneMapType）。文字列の表を引くと player の改名で壊れるので、配列の位置で決める
+		let toneMapType = 0;
+
+		if ( config.toneMap ?? true ) {
+
+			toneMapType = TONE_MAP_TYPES.indexOf( config.toneMapType ?? 'aces' ) + 1;
+
+		}
+
+		this._colorCollection.uniforms.uToneMapType.value = toneMapType;
 
 		// 輝度抽出・ぼかしを止めても合成が古い結果を足さないよう、合成も一緒に止める
 		if ( config.bloom !== undefined ) {

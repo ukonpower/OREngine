@@ -164,7 +164,6 @@ export class RenderView implements RenderViewContract {
 		} );
 		this.deferredRenderer.setSSSRadius( config.sssRadius ?? 0.05 );
 		this.pipelinePostProcess.setPassEnabled( {
-			toneMap: config.toneMap,
 			motionBlur: config.motionBlur,
 			dof: config.dof,
 			bloom: config.bloom,
@@ -172,7 +171,8 @@ export class RenderView implements RenderViewContract {
 
 		this.pipelinePostProcess.setMotionBlurPower( config.motionBlurPower ?? 1 );
 		this.pipelinePostProcess.setExposure( config.exposure ?? 0 );
-		this.pipelinePostProcess.setBloomParams( config.bloomThreshold ?? 1, config.bloomBrightness ?? 1 );
+		this.pipelinePostProcess.setToneMap( config.toneMap ?? true, config.toneMapType ?? 'aces' );
+		this.pipelinePostProcess.setBloomParams( config.bloomThreshold ?? 1, config.bloomBrightness ?? 0.1 );
 
 	}
 

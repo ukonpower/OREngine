@@ -54,6 +54,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | キーフレーム（Animation・`curves`・KeyEditor・BLidge のカーブ） | `packages/orengine/editor/lib/KeyFrameField/CLAUDE.md` |
 | Cloner | `packages/orengine/builtin/Components/Utility/Cloner/CLAUDE.md` |
 | Music・楽器 / Music パネル・ピアノロール | `packages/orengine/builtin/Components/Utility/Music/CLAUDE.md` / `packages/orengine/editor/features/OREditor/features/Music/CLAUDE.md` |
+| HDR（露出・トーンマップ・ブルーム） | `packages/maxpower/webgl/Renderer/PipelinePostProcess/CLAUDE.md` |
 | 軽量レンダラー（`rendererType: "lite"`） | `packages/maxpower/webgl/LiteRenderer/CLAUDE.md` |
 | editor の React 層（components / features）・未保存の確認 | `packages/orengine/editor/CLAUDE.md` |
 | WGSL のファイル・include・HMR | `packages/maxpower/webgpu/CLAUDE.md` |

@@ -4,16 +4,18 @@ import * as MTP from 'mathpower';
 
 import { Camera } from '../../core/Components/Camera';
 import { Mesh } from '../../core/Components/Mesh';
+import { TONE_MAP_TYPES } from '../../core/Contracts/RenderViewContract';
 import { Entity, EntityUpdateEvent } from '../../core/Entity';
 import { GLBackend } from '../backend/GLBackend';
 import basicFrag from '../Material/shaders/basic.fs';
 import { RenderCore, RenderStack, getMaterial } from '../Renderer/RenderCore';
+import { toneMapDefines } from '../Renderer/ToneMap';
 
 import basicLitFrag from './shaders/basicLit.fs';
 
 import type { EngineContract } from '../../core/Contracts/EngineContract';
 import type { RendererContract } from '../../core/Contracts/RendererContract';
-import type { PipelineConfig, RenderViewContract, RenderViewOptions } from '../../core/Contracts/RenderViewContract';
+import type { PipelineConfig, RenderViewContract, RenderViewOptions, ToneMapType } from '../../core/Contracts/RenderViewContract';
 
 /*-------------------------------
 	軽量レンダラー
@@ -27,6 +29,8 @@ import type { PipelineConfig, RenderViewContract, RenderViewOptions } from '../.
 	- Material の既定のシェーダーは、ライティングを足したもの（shaders/basicLit.fs）に差し替えて描く
 	- 環境光は空の2色（sky/skyColor・sky/groundColor）を向きで混ぜるだけで、環境マップは持たない
 	- forward・ui のマテリアルは Renderer と同じ IS_FORWARD で描く（背後の画像・G バッファのテクスチャは渡らず、トーンマップも掛からない）
+	- トーンマップの式（pipeline/toneMap/type）は forwardLit のプログラムの define で選ぶ（RenderCore の _setForwardLitDefines）
+	- 露出は手動の値（pipeline/exposure/ev）を uniform で受けるだけ。HDR のバッファを持たず明るさを測れないので、Renderer のような 1x1 の露出のパスは無い
 -------------------------------*/
 
 // sky / toneMap の既定値。Renderer の空（Sky）・パイプライン設定の既定値と同じにして、同じシーンのデータを読んだときの見え方を寄せる
@@ -34,6 +38,7 @@ const DEFAULT_SKY_COLOR = [ 1.0, 1.0, 1.0 ];
 const DEFAULT_GROUND_COLOR = [ 0.3, 0.3, 0.3 ];
 const DEFAULT_SKY_INTENSITY = 1.0;
 const DEFAULT_TONE_MAP = true;
+const DEFAULT_TONE_MAP_TYPE: ToneMapType = 'aces';
 const DEFAULT_EXPOSURE = 0;
 
 const byRenderOrder = ( a: Entity, b: Entity ) => getMaterial( a.getComponent( Mesh )! ).renderOrder - getMaterial( b.getComponent( Mesh )! ).renderOrder;
@@ -136,9 +141,12 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 	private _groundColor: MTP.Vector;
 	private _skyIntensity: number;
 	private _toneMap: boolean;
+	private _toneMapType: ToneMapType;
+	// 今の forwardLit の define（変わったときだけ作り直す）
+	private _toneMapKey: string;
 	private _exposure: number;
 
-	// マテリアルへ渡す環境光・トーンマップの uniform（lite_h.part.glsl の宣言と一致させる）
+	// マテリアルへ渡す環境光・露出の uniform（lite_h.part.glsl の宣言と一致させる）
 
 	private _litUniforms: BSP.Uniforms;
 	private _litSkyColor: MTP.Vector;
@@ -157,6 +165,8 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		this._groundColor = new MTP.Vector();
 		this._skyIntensity = DEFAULT_SKY_INTENSITY;
 		this._toneMap = DEFAULT_TONE_MAP;
+		this._toneMapType = DEFAULT_TONE_MAP_TYPE;
+		this._toneMapKey = '';
 		this._exposure = DEFAULT_EXPOSURE;
 		this._resetSettings();
 
@@ -166,7 +176,6 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		this._litUniforms = {
 			uLiteSkyColor: { value: this._litSkyColor, type: '3fv' },
 			uLiteGroundColor: { value: this._litGroundColor, type: '3fv' },
-			uLiteToneMap: { value: 1, type: '1f' },
 			uLiteExposure: { value: 1, type: '1f' },
 		};
 
@@ -204,19 +213,29 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 			{ step: 0.1 }
 		);
 
-		const toneMapDir = this.fieldDir( "pipeline" ).dir( "toneMap" );
+		const pipeline = this.fieldDir( "pipeline" );
 
-		toneMapDir.field( "enabled", () => this._toneMap, ( v: boolean ) => {
-
-			this._toneMap = v;
-
-		} );
-
-		toneMapDir.field( "exposure", () => this._exposure, ( v: number ) => {
+		pipeline.dir( "exposure" ).field( "ev", () => this._exposure, ( v: number ) => {
 
 			this._exposure = v;
 
 		}, { step: 0.1 } );
+
+		const toneMapDir = pipeline.dir( "toneMap" );
+
+		toneMapDir.field( "enabled", () => this._toneMap, ( v: boolean ) => {
+
+			this._toneMap = v;
+			this._applyToneMap();
+
+		} );
+
+		toneMapDir.field( "type", () => this._toneMapType, ( v: ToneMapType ) => {
+
+			this._toneMapType = v;
+			this._applyToneMap();
+
+		}, { format: { type: "select", list: [ ...TONE_MAP_TYPES ] } } );
 
 	}
 
@@ -301,11 +320,10 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		}
 
-		// 環境光・トーンマップの uniform
+		// 環境光・露出の uniform
 
 		this._litSkyColor.copy( this._skyColor ).multiply( this._skyIntensity );
 		this._litGroundColor.copy( this._groundColor ).multiply( this._skyIntensity );
-		this._litUniforms.uLiteToneMap.value = this._toneMap ? 1 : 0;
 		// 露出を EV で受け、トーンマップ前に掛ける倍率 2^exposure にする（PipelinePostProcess の setExposure と同じ）
 		this._litUniforms.uLiteExposure.value = Math.pow( 2, this._exposure );
 
@@ -401,6 +419,18 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 	}
 
+	// トーンマップの式を forwardLit の define にする。変わったときだけ、マテリアルのプログラムを作り直させる
+	private _applyToneMap() {
+
+		const key = this._toneMap + this._toneMapType;
+
+		if ( key === this._toneMapKey ) return;
+
+		this._toneMapKey = key;
+		this._setForwardLitDefines( toneMapDefines( this._toneMap, this._toneMapType ) );
+
+	}
+
 	public resize( resolution: MTP.Vector ) {
 
 		this.resolution.copy( resolution );
@@ -413,7 +443,9 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		this._groundColor.set( DEFAULT_GROUND_COLOR[ 0 ], DEFAULT_GROUND_COLOR[ 1 ], DEFAULT_GROUND_COLOR[ 2 ] );
 		this._skyIntensity = DEFAULT_SKY_INTENSITY;
 		this._toneMap = DEFAULT_TONE_MAP;
+		this._toneMapType = DEFAULT_TONE_MAP_TYPE;
 		this._exposure = DEFAULT_EXPOSURE;
+		this._applyToneMap();
 
 	}
 

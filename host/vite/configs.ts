@@ -8,6 +8,8 @@ import react from '@vitejs/plugin-react';
 import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, Plugin, UserConfig } from 'vite';
 
+import { TONE_MAP_TYPES } from '../../packages/maxpower/core/Contracts/RenderViewContract';
+
 import { AgentBridge } from './plugins/AgentBridge';
 import { PlayerRegistry } from './plugins/PlayerRegistry';
 import { ProjectWatchReload } from './plugins/ProjectWatchReload';
@@ -282,6 +284,16 @@ export const createPlayerConfig = ( opts: PlayerConfigOptions ): UserConfig => {
 	if ( ! playerLite ) {
 
 		playerUndefinedNames.push( 'IS_FORWARD_LIT' );
+
+	}
+
+	// トーンマップの式（tonemap.module.glsl の TONEMAP_<式>）は、シーンが選んだもの以外を落とす。
+	// シーンが toneMap を切っていても選んだ式は残す（実行時に toneMap を入れ直してもシェーダーが組めるように）
+	const playerToneMapType = sceneJson.renderer?.[ 'pipeline/toneMap/type' ] ?? 'aces';
+
+	for ( const type of TONE_MAP_TYPES ) {
+
+		if ( type !== playerToneMapType ) playerUndefinedNames.push( 'TONEMAP_' + type.toUpperCase() );
 
 	}
 

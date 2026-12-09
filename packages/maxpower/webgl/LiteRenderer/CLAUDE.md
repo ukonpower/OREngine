@@ -15,6 +15,7 @@ deferred のマテリアル（phase に `deferred` を含む）を、`IS_FORWARD
 - GLTFLoader のシェーダー（`Loaders/GLTFLoader/shaders/gltf.fs`）も lite_h / lite_out を入れているので、GLB はそのままライティングされる。GLTFLoader は軽量のエントリからも export している
 - くぼみの暗がりは SSAO の代わりに、シェーダーが自分で計算して `outOcclusion`（1 で暗がりなし）へ入れる
 - 環境光は `sky/skyColor`・`sky/groundColor`・`sky/intensity` の 2 色を向きで混ぜるだけ（式は `defaultSky.fs` と同じ）。背景に空は描かれない（黒でクリアする）
+- トーンマップの式は `RenderCore` の `_setForwardLitDefines` で forwardLit のプログラムの define にする。変えると、版の番号をマテリアルごとに比べて、その時点で描かれていないマテリアルも次に描くときに作り直す。露出は明るさを測れないので、手動の値を uniform（`uLiteExposure`）で受けるだけ
 - forward・ui のマテリアルは `IS_FORWARD` のまま描く。背後の画像（`uDeferredTexture`）・G バッファのテクスチャは渡らず、トーンマップも掛からない
 
 ## ふつうの player に軽量の分を入れない

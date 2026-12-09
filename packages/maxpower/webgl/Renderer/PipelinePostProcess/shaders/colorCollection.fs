@@ -1,8 +1,7 @@
 #include <module:common>
 
 uniform sampler2D uBackBuffer0;
-uniform float uToneMap;
-uniform float uExposure;
+uniform sampler2D uExposureTex;
 
 in vec2 vUv;
 
@@ -12,11 +11,9 @@ layout (location = 0) out vec4 outColor;
 
 void main( void ) {
 
-    vec3 col = texture( uBackBuffer0, vUv ).xyz;
+	vec3 col = texture( uBackBuffer0, vUv ).xyz * texelFetch( uExposureTex, ivec2( 0 ), 0 ).x;
 
-    col = mix( col, ACESFitted( col * uExposure ), uToneMap );
-
-	// WebGL には sRGB の drawingBuffer が無いので、表示用の sRGB へはここで変換する
-	outColor = vec4( linearToSrgb( col ), 1.0 );
+	// WebGL には sRGB の drawingBuffer が無いので、表示の値（sRGB）へはここで変換する（toneMap が変換まで済ませる）
+	outColor = vec4( toneMap( col ), 1.0 );
 
 }

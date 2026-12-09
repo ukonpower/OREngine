@@ -175,6 +175,12 @@ export abstract class RenderCore extends Serializable {
 	private _lightsUpdated: boolean;
 	private _lightInfoCache: Map<Light, LightInfo>;
 
+	// forwardLit のプログラムに足す define（軽量レンダラーのトーンマップの式）。
+	// 変えた時点で描かれていないマテリアルも次に描くときに作り直すよう、版の番号をマテリアルごとに覚えて比べる
+	private _forwardLitDefines: { [ name: string ]: string };
+	private _forwardLitVersion: number;
+	private _forwardLitBuiltVersions: WeakMap<Material, number>;
+
 	// collectRenderStack が見つけた displayOut のカメラ
 
 	protected _sceneCamera: Entity | null;
@@ -226,6 +232,10 @@ export abstract class RenderCore extends Serializable {
 
 		this._lightsUpdated = false;
 		this._lightInfoCache = new Map();
+
+		this._forwardLitDefines = {};
+		this._forwardLitVersion = 0;
+		this._forwardLitBuiltVersions = new WeakMap();
 
 		// quad
 
@@ -628,14 +638,21 @@ export abstract class RenderCore extends Serializable {
 
 		let program = material.programCache[ renderType ];
 
-		if ( ! program || this._lightsUpdated ) {
+		const forwardLitStale = renderType == 'forwardLit' && this._forwardLitBuiltVersions.get( material ) !== this._forwardLitVersion;
 
-			const defines = { ...material.defines };
+		if ( ! program || this._lightsUpdated || forwardLitStale ) {
+
+			let defines = { ...material.defines };
 
 			if ( renderType == 'deferred' ) defines.IS_DEFERRED = "";
 			else if ( renderType == 'forward' || renderType == 'envMap' ) defines.IS_FORWARD = "";
 			else if ( renderType == 'shadowMap' ) defines.IS_DEPTH = "";
-			else if ( renderType == 'forwardLit' ) defines.IS_FORWARD_LIT = "";
+			else if ( renderType == 'forwardLit' ) {
+
+				defines = { ...defines, ...this._forwardLitDefines, IS_FORWARD_LIT: "" };
+				this._forwardLitBuiltVersions.set( material, this._forwardLitVersion );
+
+			}
 
 			// 不透明の forward の先描きは、forward のシェーダーを IS_FORWARD の分岐ごと位置・法線・速度の出力に差し替えてコンパイルする
 			if ( renderType == 'forwardPrepass' ) {
@@ -919,6 +936,14 @@ export abstract class RenderCore extends Serializable {
 
 	// view の視点でシーンを描く。prepareScene の後に呼ぶ
 	public abstract render( view: RenderViewContract, event: EntityUpdateEvent ): void;
+
+	// forwardLit のプログラムに足す define を差し替える。forwardLit のプログラムは、次に描くときにすべて作り直される
+	protected _setForwardLitDefines( defines: { [ name: string ]: string } ) {
+
+		this._forwardLitDefines = defines;
+		this._forwardLitVersion ++;
+
+	}
 
 	/*-------------------------------
 		Reset
