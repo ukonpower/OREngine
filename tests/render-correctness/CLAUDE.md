@@ -1,5 +1,11 @@
 # 描画の正しさのテスト（render-correctness）
 
+光の計算がエンジンの式どおりか、forward と deferred が混ざっても正しく描かれるかを、画素の値で確かめるテスト。
+
+- `npm run render-correctness`。バックエンドごとに dev サーバー（webgl 3320 / webgpu 3330 から空きを探す）と headless Chromium を立て、エディタは開かずに Engine だけで `correctness-*` のシーンを描き、終わったら閉じる。約 30 秒。ローカルの Mac 専用
+- 素の値の読み方: `readRenderImage( renderer, view, 'lit', rect )`（`maxpower/webgl` と `maxpower/webgpu` の `Renderer/ImageReadback`）が、光の計算を終えてトーンマップ・後処理に入る前の絵（`lit`）を float のまま返す。player に入れないよう Renderer のメソッドにせず独立した関数にしている
+- 答えはエンジンの式の書き写し（`answer.ts`）。`light.module.glsl` / `lighting.wgsl` / `lighting_env.part.glsl` の式を変えたら、ここも変える
+
 ## 作り
 - `renderCorrectness.spec.ts`: バックエンドごとに dev サーバーと headless Chromium を立て、`page/blank.html`（素のページ）を開いて `page/harness.ts` を import する。エディタは起動しない（.tsx を読むので React Refresh の前置きだけをページに入れる）
 - `page/harness.ts`（ブラウザ側）: player と同じく Engine だけを立ててシーンを読み、shot の `--time --frames` と同じ進め方（時刻を飛ばして始め、1/60 秒ずつ）で描き、`readRenderImage` で `lit` を読む。カメラ・平行光・Shape のメッシュ（GPU に渡した頂点）も返す

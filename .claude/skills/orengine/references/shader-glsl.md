@@ -53,6 +53,30 @@ void main( void ) {
 - 独自の varying は `out` / `in` で自分で宣言する（`demo-webgl` の `OREngineCube/shaders/main.vs` の `vNoise`）
 - 同じシェーダーが `phase` のパスごとに `IS_DEFERRED` / `IS_FORWARD`（forward と envMap）/ `IS_DEPTH`（shadowMap）を define してコンパイルされる。不透明の forward（`transparent` でない）は gBuffer の段でも `IS_FORWARD` と `IS_PREPASS` を define して描かれ、位置・法線・速度だけが書かれる。`frag_out` がパスに合わせて書き分けるので、ふつうは意識しなくてよい
 
+### 軽量レンダラー（`rendererType: "lite"`）で光を当てる
+
+シーンの `rendererType` が `"lite"`（webgl のみ）のとき、deferred のマテリアルはシェーダーの中でライティングして直接描かれる。光を当てるには `lite_h` / `lite_out` を入れる。入れていないシェーダーは `outColor` がそのまま出る（ふつうのレンダラーでは何もしない）。
+
+```glsl
+#include <part:frag_h>
+#include <module:common>
+#include <part:lite_h>
+
+void main( void ) {
+
+	#include <part:frag_in>
+
+	// outColor 等を書き換える。くぼみの暗がりは SSAO の代わりに outOcclusion（1 で暗がりなし）へ入れる
+
+	#include <part:lite_out>
+	#include <part:frag_out>
+
+}
+```
+
+- `frag_h` を module より前に include する。minifier が uniform を引数に渡す関数呼び出しを uniform の直接参照に置き換えるので、uniform の宣言が module より後ろにあるとコンパイルに失敗する
+- 仕様（環境光・forward の扱い・player に入るもの）は `packages/maxpower/webgl/LiteRenderer/CLAUDE.md`
+
 ## 書き換える変数
 
 `<part:vert_in>`（`packages/maxpower/webgl/backend/ShaderParser/shaderParts/vert_in.part.glsl`）:

@@ -7,6 +7,6 @@
 - フィールド: `layout`（並べ方）/ `params/<名前>`（並べ方の数値。並べ方を切り替えるとフィールドごと入れ替わる）/ `delay/order`（layout / index / center / x / y / z / random）/ `delay/spread`（最初と最後の複製の遅れの差、秒）/ `delay/loop` / `jitter/position` / `jitter/rotation` / `jitter/scale` / `jitter/seed`。計算は `Cloner/slots.ts` の `computeSlots`（純関数）
 - テンプレートの同期: テンプレート配下の user のエンティティ・コンポーネントの `fields/update` を、対応する複製へ `setField` で写す。テンプレートの Animation がリンクしているフィールドは写さない（複製の Animation が遅れた時刻で入れる）。子・コンポーネントの増減は複製を作り直す。ほかの Cloner のテンプレートの中にある Cloner は複製を作らない（コピーされた側が作る）
 - 並べ方: `ClonerLayout`（`Cloner/layout.ts`。型は `orengine/builtin` から import する）= `{ params, count( params ), place( index, count, params ) → { position, rotation?, scale?, order? } }`。ライブラリの種類 `ClonerLayouts` として、builtin は `packages/orengine/builtin/Library/ClonerLayouts/<名前>/index.ts`（Grid / Line / Circle / Sphere / Random）、プロジェクトは `<projectDir>/Resources/Library/ClonerLayouts/<名前>/index.ts` に `export default` で置く（同名はプロジェクトが上書き）。`order` を返すと `delay/order: layout` でその順に動き出す（返さなければ番号順）
-- player ビルドは、シーンの Cloner が使う並べ方だけを焼き込む（`Cloner/player.ts` がライブラリの参照を返す。ルートの CLAUDE.md の「ライブラリ」の節）
+- player ビルドは、シーンの Cloner が使う並べ方だけを焼き込む（`Cloner/player.ts` がライブラリの参照を返す。`packages/orengine/builtin/Library/CLAUDE.md`）
 - エディタ: 複製はヒエラルキー・ルートからの走査（`Entity.traverseEditable`）・シーン CLI に出ない。ビューポートで複製をクリックすると `cloneSource` を選ぶ
 - 数の目安は数百まで（複製は普通のエンティティなので1個ずつ描画される）。それ以上はコンポーネント内のインスタンシングで作る

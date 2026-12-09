@@ -1,4 +1,4 @@
-# editor の React 層構造
+# editor（packages/orengine/editor）
 
 ## editor の React 層構造（components / features）
 `packages/orengine/editor` の React 層は vibecoding-template-next の feature 設計に合わせる。
@@ -32,3 +32,10 @@ editor/
 - Context は「定義を `contexts/`、Provider 実装を `providers/`」に分離する。Context 値の生成ロジックは `hooks/useXxxContext.ts` に置く
 - 外部への公開面は `packages/orengine/react.tsx` に個別 export で集約する（`features/index.ts` のような中継バレルは作らない）
 - scss から共有 partial を参照するときは相対パスではなく `@use 'styles' as *` を使う（uipower の `styles/` が解決先。vite の sass `loadPaths` と `npm run typecheck` の `--load-path` で解決するので、両者は一致させること）
+
+## 未保存の確認
+- 判定は `Editor.unsaved`: コマンド履歴の変化（undo / redo も含む）で true、`editor.save()` とシーンの読み込み（`engine` の `loaded`）で false。`save()` は書き出した時点で外す（書き込みの完了は待たない）。シーン CLI の `scene-open` の可否（`AgentCommandContext.unsaved`）も同じ値を読む
+- リロード・タブを閉じる・別 URL への遷移: `installUnsavedGuard`（`lib/UnsavedGuard`）が `beforeunload` でブラウザの確認を出す。`OREditorProvider` が `onSave` を渡されたページ（`EditorPage`）でだけ付ける（`EditorPageStatic` は保存先が無いので出さない）。`?agent-headless` のページでは付けない
+  - vite の `full-reload`（`ProjectWatchReload` の外部編集の検知・AgentBridge の保存元以外へのリロード・コードの変更）も `location.reload()` なので、未保存なら同じ確認が出る。そこで「このページにとどまる」を選ぶとタブはファイルより古い内容のままになり、保存すると外からの変更を上書きする
+- Scenes ウィンドウでの切り替え・新規作成: 未保存ならフッターに `Discard unsaved changes …?` を出し、Discard で開く（新規作成は確認の後で作る）。開いているシーンの削除は確認しない（シーンごと消す操作なので）
+- シーンの切り替えは `engine.load()` の差し替えで、未保存の変更は捨てられる。エディタは editor.local.json の `scene` キー（最後に開いたシーン）か一覧の先頭を開く
