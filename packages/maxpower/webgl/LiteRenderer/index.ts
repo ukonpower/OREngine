@@ -261,13 +261,9 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		if ( import.meta.env.DEV ) {
 
-			const timerResults = this.backend.collectTimerQueries();
+			const times = this.backend.timer!.beginFrame( !! this.profiling );
 
-			if ( timerResults ) {
-
-				this.emit( "timer", [ timerResults ] );
-
-			}
+			if ( times ) this.emit( "gpuTimes", [ times ] );
 
 		}
 
@@ -313,6 +309,12 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		// 露出を EV で受け、トーンマップ前に掛ける倍率 2^exposure にする（PipelinePostProcess の setExposure と同じ）
 		this._litUniforms.uLiteExposure.value = Math.pow( 2, this._exposure );
 
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = undefined;
+
+		}
+
 	}
 
 	/*-------------------------------
@@ -340,6 +342,12 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		const stack = this._stack;
 		let output: GLP.GLPowerFrameBuffer | null = null;
+
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = view;
+
+		}
 
 		if ( view.renderTarget ) {
 
@@ -384,6 +392,12 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		}
 
 		this.backend.setBlendEnabled( false );
+
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = undefined;
+
+		}
 
 	}
 

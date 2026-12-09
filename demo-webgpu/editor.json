@@ -50,9 +50,9 @@
 											"type": "pane",
 											"id": "f4e5b474-718c-4e7c-a1b3-b133012fc884",
 											"tabs": [
-												"timer"
+												"profiler"
 											],
-											"active": "timer"
+											"active": "profiler"
 										}
 									}
 								]

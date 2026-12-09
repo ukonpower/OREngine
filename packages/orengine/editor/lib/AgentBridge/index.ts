@@ -7,6 +7,7 @@ import { AgentCommandError, errorMessage } from './Command';
 import { installErrorCollector } from './ErrorCollector';
 import { keyFrameObserveCommands, keyFrameWriteCommands } from './KeyFrameCommands';
 import { observeCommands } from './ObserveCommands';
+import { profileCommands } from './ProfileCommand';
 import { AGENT_EVENT, AGENT_HEADLESS_KEEP, AGENT_HEADLESS_PARAM, RESPONSE_CHUNK_SIZE } from './Protocol';
 import { sceneCommands } from './SceneCommands';
 import { settingObserveCommands, settingWriteCommands } from './SettingCommands';
@@ -36,6 +37,7 @@ const commands: AgentCommandTable = {
 	...keyFrameObserveCommands,
 	...mutatingCommands,
 	...shotCommands,
+	...profileCommands,
 };
 
 export type AgentBridgeOptions = {

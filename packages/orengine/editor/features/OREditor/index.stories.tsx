@@ -39,7 +39,7 @@ export const SavedLayout = fullscreen( undefined, {
 			{ ratio: 0.55, node: { type: "pane", id: "center", tabs: [ "viewport:main", "scene" ], active: "viewport:main" } },
 			{ ratio: 0.25, node: { type: "split", id: "right", direction: "vertical", children: [
 				{ ratio: 0.6, node: { type: "pane", id: "rightTop", tabs: [ "property", "textures" ], active: "textures" } },
-				{ ratio: 0.4, node: { type: "pane", id: "rightBottom", tabs: [ "timer" ], active: "timer" } },
+				{ ratio: 0.4, node: { type: "pane", id: "rightBottom", tabs: [ "profiler" ], active: "profiler" } },
 			] } },
 		],
 	},

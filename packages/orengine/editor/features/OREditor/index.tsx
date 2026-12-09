@@ -9,11 +9,11 @@ import { EditorSettings } from './features/EditorSettings';
 import { EntityAdd } from './features/EntityAdd';
 import { EntityProperty } from './features/EntityProperty';
 import { ExportControl } from './features/ExportControl';
-import { Timer } from './features/GPUTimer';
 import { Hierarchy } from './features/Hierarchy';
 import { KeyFrame } from './features/KeyFrame';
 import { Music } from './features/Music';
 import { PanelLayout } from './features/PanelLayout';
+import { Profiler } from './features/Profiler';
 import { RendererSettings } from './features/RendererSettings';
 import { SceneControl } from './features/SceneControl';
 import { Screen, VIEWPORT_PANEL_ID } from './features/Screen';
@@ -33,7 +33,7 @@ export type { FieldUIDefinition } from './lib/fieldUI';
 // レンダーごとに identity が変わると PanelLayout の派生計算が空回りするのでモジュールスコープに置く
 const builtinPanels: PanelDefinition[] = [
 	{ id: "hierarchy", title: "Hierarchy", category: "General", content: <Panel><Hierarchy /></Panel> },
-	{ id: "timer", title: "Timer", category: "Rendering", content: <Panel noPadding><Timer /></Panel> },
+	{ id: "profiler", title: "Profiler", category: "Rendering", content: <Panel noPadding><Profiler /></Panel> },
 	{ id: VIEWPORT_PANEL_ID, title: "Screen", category: "General", multiple: true, content: ( viewportId ) => <Screen viewportId={viewportId} /> },
 	{ id: "property", title: "Property", category: "General", content: <Panel><EntityProperty /></Panel> },
 	{ id: "textures", title: "Textures", category: "Rendering", content: <Panel noPadding><Textures /></Panel> },

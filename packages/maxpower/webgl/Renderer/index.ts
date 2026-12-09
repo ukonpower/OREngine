@@ -289,13 +289,9 @@ export class Renderer extends RenderCore implements RendererContract {
 
 		if ( import.meta.env.DEV ) {
 
-			const timerResults = this.backend.collectTimerQueries();
+			const times = this.backend.timer!.beginFrame( !! this.profiling );
 
-			if ( timerResults ) {
-
-				this.emit( "timer", [ timerResults ] );
-
-			}
+			if ( times ) this.emit( "gpuTimes", [ times ] );
 
 		}
 
@@ -355,9 +351,28 @@ export class Renderer extends RenderCore implements RendererContract {
 
 		}
 
+		// PMREM の段は名前を持たない（player に名前を入れないため）ので、まとめて1つの区間で測る
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.beginPass( "pmrem" );
+
+		}
+
 		this.renderPostProcess( this._pmremRender.postprocess, undefined, this._pmremRender.resolution );
 
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.endPass();
+
+		}
+
 		this._pmremRender.swap();
+
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = undefined;
+
+		}
 
 	}
 
@@ -386,6 +401,12 @@ export class Renderer extends RenderCore implements RendererContract {
 
 		const stack = this._stack;
 		const rt = view.renderTarget;
+
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = view;
+
+		}
 
 		this.backend.setBlendEnabled( false );
 
@@ -561,6 +582,12 @@ export class Renderer extends RenderCore implements RendererContract {
 		} );
 
 		this.backend.setBlendEnabled( false );
+
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.view = undefined;
+
+		}
 
 	}
 

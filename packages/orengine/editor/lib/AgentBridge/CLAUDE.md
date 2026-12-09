@@ -49,6 +49,7 @@ npx orengine-cli shot tmp/shot/d.png --frame 58                   # フレーム
 npx orengine-cli views                                            # --view に渡せるパスのラベルの一覧
 npx orengine-cli frames tmp/seq --start 0 --end 120 --step 2      # 連続したコマ（frame-<番号>.png と番号入りの sheet.png）と、急に変わった箇所（jumps）
 npx orengine-cli img diff a.png b.png --out tmp/diff.png          # 手元の PNG の差（dev サーバーを使わない。crop / pixel / stats / sheet も）
+npx orengine-cli profile --time 2 --frames 60                     # CPU の工程ごとと GPU のパスごとの時間（60 フレームの平均・最大。ms）
 
 npx orengine-cli batch <<'EOF'                                    # 1行1コマンド。途中で失敗したら全部取り消し、成功したら undo 1回・保存1回
 add-entity root --name Box
@@ -57,7 +58,7 @@ set root/Box MyBox size 2
 EOF
 ```
 
-- 観測: `status` / `tree` / `get <entity>` / `components` / `errors` / `settings` / `changes` / `shot` / `frames` / `views` / `curves` / `curve-get`。手元の PNG: `img`。書き込み: `add-entity` / `remove-entity` / `reparent` / `add-component` / `remove-component` / `set` / `set-setting` / `undo` / `redo` / `scene-create` / `scene-delete` / `scene-open` / `key-insert` / `key-delete` / `curve-set` / `curve-paste` / `curve-unlink` / `curve-link-settings`
+- 観測: `status` / `tree` / `get <entity>` / `components` / `errors` / `settings` / `changes` / `shot` / `frames` / `views` / `profile` / `curves` / `curve-get`。手元の PNG: `img`。書き込み: `add-entity` / `remove-entity` / `reparent` / `add-component` / `remove-component` / `set` / `set-setting` / `undo` / `redo` / `scene-create` / `scene-delete` / `scene-open` / `key-insert` / `key-delete` / `curve-set` / `curve-paste` / `curve-unlink` / `curve-link-settings`
 - シーン管理: `scenes` / `scene-get` はファイルを読むだけなので CLI が dev サーバーの REST（`host/server/routes/scene.ts`）を直接叩き、タブも headless も使わない。`scene-create` / `scene-delete` / `scene-open` はタブ経由で、EditorPage の createScene / deleteScene / openScene（Scene パネルと同じ窓口 `SceneSelection`）を `attachAgentBridge` の `getScenes` から呼ぶので、Scene パネルの一覧・表示と食い違わない。作成・削除はその場でファイルに反映され、undo 履歴には載らない。未保存の変更があるタブへの `scene-open`（`scene-create --open`）と、開いているシーンの `scene-delete` はエラー。`--from` の複製は uuid を振り直さない（シーンは1つずつ読み込まれ、uuid で他シーンを引く仕組みが無いため）
 - **`status`** は1回で今の状態を返す: 接続先（`server`・立っている全部の `servers`）・`connection`・`scene`・`unsaved`・`selection`（アクティブと選択中の名前パス）・`time`（`frame` と `seconds`、尺、`fps`）・`code`（`upToDate` = dev サーバーが送ったコードの更新・リロードをタブが反映し終えているか。CLI が dev サーバーの `GET /__agent` から足す）・`userChanges`（下の `changes` の件数）。タブを待っても準備が終わらなければ、失敗にせず `problem` に理由を入れて返す
   - **フレームは timeline/fps によらず 秒 × 60 で数える**（`Engine` の `frame.current = time.code * 60`。`timeline/duration` も同じ数え方）。`fps` はキーを揃えるコマと再生の刻みだけに効く
@@ -115,5 +116,10 @@ EOF
   - `img diff <a> <b> [--out <差の画像>]`: 平均・最大・差のある画素（RGB のどれかが 8 より大きい）の割合と範囲。差の画像は元の絵を暗くして差を赤で重ねる
   - `img crop <in> <x> <y> <幅> <高さ> <out>` / `img pixel <in> <x> <y>`（0〜255 と 0〜1）/ `img stats <in>...`（平均の色・明るさの幅・一色か）/ `img sheet <out> <in>... [--cols <列>]`（同じ大きさの絵を番号付きで並べる）
 実装は `packages/orengine/editor/lib/AgentBridge/ShotCommand`
+- **`profile [--time <秒> | --frame <フレーム>] [--frames <コマ数>]`**（タブ側は `ProfileCommand`。集計は `editor/lib/Profiler` で、Profiler パネルと同じもの）: タブの描画ループのフレームを `--frames`（既定 60・上限 600）だけ測り、`interval`（フレームの間隔）・`cpu`（`update` / `matrix` / `prepareRender` / `prepareScene` / `render` と合計）・`gpu`（パスごとと合計。時間の長い順）の平均・最大（ms）と、測ったビューの `resolution` を返す。初めの 5 フレームは捨てる
+  - 測るのはシーンカメラで見ているビューポート（無ければ先頭）。ほかのビューの分は `otherViews` にまとめる。ビューに依らないパス（影・環境マップ）は合計に入る。エディタの重ね描き（グリッド・ギズモなど）は測らない
+  - `--time` / `--frame` を渡すと再生を止めてその時刻で測り、終わったら時刻と再生状態を戻す。省略時は今の時刻・再生状態のまま
+  - タブが裏にあるとフレームが進まないので、30 秒のうちに揃わなければエラーになる。GPU の時間を測れないとき（WebGPU で `timestamp-query` が無い・headless レンダラー）は `gpu` が null
+  - 測り方の違い（WebGL は GPU を待って測る・WebGPU はタイムスタンプ）は、ルートの CLAUDE.md の「プロファイラー」の節
 - 呼び方は bin の `orengine-cli` だけ（`scripts/cli/bin.js` が tsx を読み込んで `scripts/cli/index.ts` を実行する）。npm scripts には載せない（外部プロジェクトから同じ形で呼べるように）
 - コマンド一覧は `npx orengine-cli help`（一覧の正は `scripts/cli/commands.ts`）

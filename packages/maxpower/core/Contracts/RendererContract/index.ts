@@ -5,6 +5,10 @@ import type { TexProceduralContract, TexProceduralParam } from '../TexProcedural
 import type * as BSP from 'basepower';
 import type * as MTP from 'mathpower';
 
+// 1パス分の GPU の時間（DEV のプロファイラー用）。view はそのパスを描いたビューで、ビューに依らないパス（影・環境マップなど）は null。
+// レンダラーは DEV のとき、1フレーム分ずつ "gpuTimes" イベント（引数は GPUPassTime[]）で出す。GPU の読み戻しを待つので数フレーム遅れて届く
+export type GPUPassTime = { name: string, ms: number, view: RenderViewContract | null };
+
 // バックエンドごとのRendererが満たす口。EntityUpdateEvent.renderer としてComponentも触る
 export interface RendererContract extends Serializable {
 
@@ -16,6 +20,10 @@ export interface RendererContract extends Serializable {
 	// シーンカメラで描いたビューの直近値で、非同期リードバックのため数フレーム遅れる。
 	// 未対応バックエンドは undefined、中心に何も描かれていないフレームは null
 	readonly centerDepth?: number | null;
+
+	// DEV のプロファイラーが測っている数。0 より大きい間だけ、パスごとの GPU の時間を測って "gpuTimes" を出す
+	// （WebGL はパスごとに GPU を待つので、測っている間は描画が遅くなる）
+	profiling?: number;
 
 	createView( opt?: RenderViewOptions ): RenderViewContract;
 

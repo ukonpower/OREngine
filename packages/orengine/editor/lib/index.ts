@@ -6,6 +6,7 @@ export { applyHandleOffsets, decodeCurve, deleteKeys, distributeKeys, KEYFRAME_H
 export { countCurveUses, getBLidgeLinks, getCurveLinkInfo, getKeyFrameElementCount, getKeyFrameState, getLinks, getSharedCurves, isBLidgeCurve, isKeyFrameField, keyFrameKindOf, keyFrameTime, snapKeyFrameTime } from './KeyFrameField';
 export { BoxSelectWait, boxSelection, isAllSelected, pressSelection } from './PointSelection';
 export { PointTransformModal } from './PointTransformModal';
+export { Profiler } from './Profiler';
 export { installUnsavedGuard } from './UnsavedGuard';
 
 export type { AgentSceneControl } from './AgentBridge/Command';
@@ -16,5 +17,6 @@ export type { CurveLinkInfo, CurveLinkSettings, CurvePasteMode, KeyFrameElementR
 export type { ModalTransformMode } from './ModalTransformHandler';
 export type { PointSelection, PressSelectionResult } from './PointSelection';
 export type { PointScreenMapping, PointTransform, PointTransformAxes } from './PointTransformModal';
+export type { ProfilePass, ProfileResult, ProfileStat } from './Profiler';
 export type { SceneExporterOption, SceneExporterProgress } from './SceneExporter';
 export type { Viewport } from './Viewport';

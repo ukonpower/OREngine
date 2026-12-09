@@ -66,7 +66,7 @@ export function defaultLayout(): LayoutNode {
 		{ ratio: 881 / 1076, node: split( "horizontal", [
 			{ ratio: 300 / 1912, node: split( "vertical", [
 				{ ratio: 661 / 877, node: pane( [ "hierarchy", "scene" ] ) },
-				{ ratio: 216 / 877, node: pane( [ "timer" ] ) },
+				{ ratio: 216 / 877, node: pane( [ "profiler" ] ) },
 			] ) },
 			{ ratio: 1312 / 1912, node: pane( [ "viewport:main" ] ) },
 			{ ratio: 300 / 1912, node: pane( [ "property", "textures", "renderer", "editor-settings" ] ) },

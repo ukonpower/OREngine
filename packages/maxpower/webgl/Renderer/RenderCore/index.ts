@@ -75,8 +75,6 @@ export interface CameraParam {
 }
 
 export interface DrawParam extends CameraParam {
-	// DEV のタイマー計測（GLBackend の queryName）で描画を見分ける名前。player では入れない
-	label?: string;
 	modelMatrixWorld?: MTP.Matrix;
 	modelMatrixWorldPrev?: MTP.Matrix;
 	renderTarget?: GLP.GLPowerFrameBuffer | null;
@@ -163,6 +161,8 @@ export abstract class RenderCore extends Serializable {
 	public resolution: MTP.Vector;
 	public programManager: ProgramManager;
 	public globalUniforms: BSP.Uniforms;
+	// DEV のプロファイラーが測っている数（RendererContract の profiling）。宣言だけなので player には出ない
+	public profiling?: number;
 
 	// geometry
 
@@ -449,6 +449,12 @@ export abstract class RenderCore extends Serializable {
 
 		drawParam.uniformOverride.uResolution = this._tmpResolutionUniform;
 
+		if ( import.meta.env.DEV ) {
+
+			this.backend.timer!.beginPass( renderType == "shadowMap" ? "shadowMap/" + cameraEntity.name : renderType );
+
+		}
+
 		// clear
 
 		if ( ! renderOption.disableClear ) {
@@ -472,18 +478,13 @@ export abstract class RenderCore extends Serializable {
 			drawParam.modelMatrixWorld = entity.matrixWorld;
 			drawParam.modelMatrixWorldPrev = entity.matrixWorldPrev;
 
-			if ( import.meta.env.DEV ) {
-
-				drawParam.label = `cam[${camera.uuid}]/${entity.name || material.name || "-"}`;
-
-			}
-
 			this.draw( entity.uuid, renderType, geometry, material, drawParam );
 
 		}
 
 		if ( import.meta.env.DEV ) {
 
+			this.backend.timer!.endPass();
 			this.emit( "drawPass", [ renderTarget, "camera/" + renderType ] );
 
 		}
@@ -558,6 +559,12 @@ export abstract class RenderCore extends Serializable {
 
 			this.backend.bindRenderTarget( renderTarget, pass.viewPort, canvasSize );
 
+			if ( import.meta.env.DEV ) {
+
+				this.backend.timer!.beginPass( pass.name || "postprocess" );
+
+			}
+
 			// clear
 
 			this.backend.clear( pass.clearColor, pass.clearDepth );
@@ -579,12 +586,6 @@ export abstract class RenderCore extends Serializable {
 
 			const opt: DrawParam = renderOption && renderOption.cameraOverride || {};
 
-			if ( import.meta.env.DEV ) {
-
-				opt.label = pass.name;
-
-			}
-
 			opt.renderTarget = renderTarget;
 			opt.uniformOverride = renderOption && renderOption.uniformOverride;
 
@@ -600,6 +601,7 @@ export abstract class RenderCore extends Serializable {
 
 			if ( import.meta.env.DEV ) {
 
+				this.backend.timer!.endPass();
 				this.emit( "drawPass", [ pass.renderTarget, pass.name ] );
 
 			}
@@ -849,14 +851,6 @@ export abstract class RenderCore extends Serializable {
 
 			}
 
-			let queryName: string | undefined = undefined;
-
-			if ( import.meta.env.DEV ) {
-
-				queryName = `${renderType}/${param && param.label || "_"}/ [${drawId}]`;
-
-			}
-
 			// 書くアタッチメントを絞る。forwardPrepass は gBuffer の位置・法線・速度だけ。
 			// forward は不透明（gBuffer の段で書き終えている）と、writeGBuffer を切った透明が色だけを書く
 			const renderTarget = param && param.renderTarget;
@@ -874,7 +868,7 @@ export abstract class RenderCore extends Serializable {
 
 			if ( renderTarget && drawBuffers ) this.backend.setDrawBuffers( renderTarget, drawBuffers );
 
-			this.backend.draw( program, vao, material.drawType, material.blending, queryName );
+			this.backend.draw( program, vao, material.drawType, material.blending );
 
 			if ( renderTarget && drawBuffers ) this.backend.setDrawBuffers( renderTarget, null );
 
