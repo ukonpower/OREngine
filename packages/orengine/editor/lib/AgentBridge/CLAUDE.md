@@ -69,11 +69,11 @@ EOF
   - シーン CLI の書き込み（`scene-*` 以外。`batch` も）は、その前後で変わった値だけを基準に足す（`trackWrite`）。書き込みは本人の未保存の変更も一緒に保存するが、基準ごと今にすると本人の変更が見えなくなるため
   - `shot` の応答にも `userChanges` を入れ、1件以上なら CLI が stderr で知らせる（撮った絵が急に変わったとき、本人が値を動かしたせいかを見分けるため）
   - キーフレーム（Blender のものも）で動いているフィールドは比べない（`KeyFrameCommands` の `animatedFieldKeys`）。再生時刻で Animation が値を書き換えるので、撮るたびに「変わった」と出てしまうため
-- 設定: `settings [renderer|timeline|editor]`（editor は `resolution/*` が editor.json、それ以外が editor.local.json に保存される。ルートの CLAUDE.md の「エディタの設定ファイル」） / `set-setting <renderer|timeline|editor> <path> <value>`。対象は `engine.renderer`（シーンの `renderer`）/ `engine` の `timeline/*` / `editor`（editor.json の `resolution/*` / `viewports/<id>/resolutionScale`（Screen パネルごとの解像度スケール。エディタカメラで見ている間はパネルの画素数（CSS の大きさ × devicePixelRatio）に、カメラビュー（シーンカメラ・Camera Render）では `resolution/*` のアスペクト比のままパネルの画素数に収めた大きさ（`resolution/*` が上限）に掛かる）/ `frameLoop/*` のみ。選択・カメラ等の UI 状態は触らせない）。書き込みは `set` と同じく `editor.api.setField( …, { merge: false } )` で undo 1回ぶん。出力の `file` が保存先。実装は `packages/orengine/editor/lib/AgentBridge/SceneCommands` / `SettingCommands`
+- 設定: `settings [renderer|timeline|editor]`（editor は `resolution/*` が editor.json、それ以外が editor.local.json に保存される。`host/server/CLAUDE.md`） / `set-setting <renderer|timeline|editor> <path> <value>`。対象は `engine.renderer`（シーンの `renderer`）/ `engine` の `timeline/*` / `editor`（editor.json の `resolution/*` / `viewports/<id>/resolutionScale`（Screen パネルごとの解像度スケール。エディタカメラで見ている間はパネルの画素数（CSS の大きさ × devicePixelRatio）に、カメラビュー（シーンカメラ・Camera Render）では `resolution/*` のアスペクト比のままパネルの画素数に収めた大きさ（`resolution/*` が上限）に掛かる）/ `frameLoop/*` のみ。選択・カメラ等の UI 状態は触らせない）。書き込みは `set` と同じく `editor.api.setField( …, { merge: false } )` で undo 1回ぶん。出力の `file` が保存先。実装は `packages/orengine/editor/lib/AgentBridge/SceneCommands` / `SettingCommands`
 - `<entity>` は uuid か `root/...` の名前パス。存在しないエンティティ・コンポーネント名・フィールド path はエラーになり、候補が返る
 - 書き込みはすべて `EditorAPI` を通るので、GUI の Ctrl+Z / `undo` で戻せる（undo 履歴は GUI と共有）
 - **書き込み系コマンドは接続先（本人のタブ / headless / 自分用）によらず、そのたびに `editor.save()` でファイルへ保存する**。タブのままだと Ctrl+S せずに閉じたとき黙って消えるため。タブに CLI 以前の未保存の変更があれば一緒に保存される。応答は保存の POST が終わってから返る（完了は `EditorPage` の `onSave` が返す Promise で待つ）。保存に失敗したらエラーを返す
-  - 保存し終えたタブは HMR 経路で `orengine:agent:saved` を送り、dev サーバーは**それ以外のエディタタブ（ユーザーのタブ・headless とも）へ `full-reload` を送る**。API 経由の保存は `ProjectWatchReload` のリロードを `recentWrites` でタブを区別せず抑制するので、保存元以外への通知は AgentBridge が個別に行う。リロードされるタブに未保存の変更があれば、ブラウザの離脱の確認が出る（外部からファイルを編集したときと同じ。ルートの CLAUDE.md の「未保存の確認」の節）
+  - 保存し終えたタブは HMR 経路で `orengine:agent:saved` を送り、dev サーバーは**それ以外のエディタタブ（ユーザーのタブ・headless とも）へ `full-reload` を送る**。API 経由の保存は `ProjectWatchReload` のリロードを `recentWrites` でタブを区別せず抑制するので、保存元以外への通知は AgentBridge が個別に行う。リロードされるタブに未保存の変更があれば、ブラウザの離脱の確認が出る（外部からファイルを編集したときと同じ。`packages/orengine/editor/CLAUDE.md` の「未保存の確認」）
 - **接続先の dev サーバー**（`scripts/cli/servers.ts`）: dev サーバーは起動時に登録簿 `<OREngine>/tmp/dev-servers/<port>.json`（`host/devServerRegistry`。プロジェクト・レンダラー・pid・持ち主 `user` / `cli`）に自分を書き、閉じるときに消す。CLI は全部を読み、pid が居ないものは消して stderr で知らせ、残りに `GET /__agent`（タブの一覧と状態）を聞いて選ぶ
   - 選び方: 本人のタブがある本人の dev サーバーのうち、タブが最後にフォーカスされたもの（本人が今見ているもの）> 本人の dev サーバーの新しいもの > 自分用の dev サーバーの新しいもの。`--project <ディレクトリか名前>` で絞れる。`--url` / `ORENGINE_DEV_URL` で直接指定でき、繋がらなければエラー
   - どれに繋いだかを毎回 stderr の1行（`[orengine-cli] 接続先: <url>（<project> / <renderer> / 本人の dev サーバー|自分用の dev サーバー） ほかに立っている dev サーバー: …`）で出す。`status` の `server` / `servers` にも出る
@@ -120,6 +120,6 @@ EOF
   - 測るのはシーンカメラで見ているビューポート（無ければ先頭）。ほかのビューの分は `otherViews` にまとめる。ビューに依らないパス（影・環境マップ）は合計に入る。エディタの重ね描き（グリッド・ギズモなど）は測らない
   - `--time` / `--frame` を渡すと再生を止めてその時刻で測り、終わったら時刻と再生状態を戻す。省略時は今の時刻・再生状態のまま
   - タブが裏にあるとフレームが進まないので、30 秒のうちに揃わなければエラーになる。GPU の時間を測れないとき（WebGPU で `timestamp-query` が無い・headless レンダラー）は `gpu` が null
-  - 測り方の違い（WebGL は GPU を待って測る・WebGPU はタイムスタンプ）は、ルートの CLAUDE.md の「プロファイラー」の節
+  - 測り方の違い（WebGL は GPU を待って測る・WebGPU はタイムスタンプ）は、`packages/orengine/editor/lib/Profiler/CLAUDE.md`
 - 呼び方は bin の `orengine-cli` だけ（`scripts/cli/bin.js` が tsx を読み込んで `scripts/cli/index.ts` を実行する）。npm scripts には載せない（外部プロジェクトから同じ形で呼べるように）
 - コマンド一覧は `npx orengine-cli help`（一覧の正は `scripts/cli/commands.ts`）

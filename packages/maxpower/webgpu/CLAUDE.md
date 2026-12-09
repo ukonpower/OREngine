@@ -1,5 +1,6 @@
 # WGSL のファイル・include・HMR
 
+- `import xxxWgsl from './xxx.wgsl'` で読む。ローダーは `host/vite/plugins/WgslLoader` で、GLSL の ShaderBuilder とは別系統（shader_minifier は GLSL 専用なので WGSL は minify しない）
 - 置き場所は、使う側と同じディレクトリの `shaders/`。1シェーダー1ファイル
 - include は2形式（同じファイルは1回だけ展開される）: 近くのファイルへの分割は `#include "./相対パス.wgsl"`、共有モジュールは `#include <module:名前>`（`<projectDir>/Resources/shaders/名前.wgsl` → エンジンの `packages/maxpower/webgpu/shaderModules/名前.wgsl` の順に解決。探し先は `host/vite/configs.ts` の `wgslModuleDirs`。ファイルを置くだけで登録は不要）
 - 束縛の宣言（`@group ... var<uniform>` や uniform struct）と、パス生成時に値が決まる定数（ぼかし重み・カーネル等）はTS側が完成形の先頭に前置する。WGSLファイル側は、外から与えられる名前を冒頭コメントに書いておく
