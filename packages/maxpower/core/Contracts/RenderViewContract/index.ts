@@ -1,6 +1,11 @@
 import type { Entity } from '../../Entity';
 import type * as MTP from 'mathpower';
 
+// トーンマップの式。aces は ACES のフィット（Stephen Hill）、agx は Blender の AgX の近似、neutral は Khronos PBR Neutral
+export const TONE_MAP_TYPES = [ 'aces', 'agx', 'neutral' ] as const;
+
+export type ToneMapType = typeof TONE_MAP_TYPES[ number ];
+
 // ポストエフェクトの有効/無効。シーン設定（Renderer）と、ビューが一時的に被せる上書き（RenderView）で同じ型を使う
 export type PipelineConfig = {
 	motionBlur?: boolean;
@@ -9,11 +14,14 @@ export type PipelineConfig = {
 	ssao?: boolean;
 	lightShaft?: boolean;
 	dof?: boolean;
-	// ACES トーンマップ。オフだとシェーダーで書いた色がそのまま画面へ出る
-	toneMap?: boolean;
-	// 露出（EV）。トーンマップの直前で色に 2^exposure を掛ける（Blender の Color Management > Exposure と同じ意味）。toneMap がオフだと掛からない
+	// 露出（EV）。ブルームの抽出とトーンマップの前に、色へ 2^exposure を掛ける（Blender の Color Management > Exposure と同じ意味）。
+	// 倍率はビューごとの 1x1 のバッファに書いてから各パスが読む（GPU で明るさを測って決める自動露出を同じ口へ入れられるように）
 	exposure?: number;
-	// ブルームの輝度抽出はトーンマップ前の HDR から行うので、しきい値は HDR の値で指定する
+	// トーンマップ。オフだと露出を掛けた色を sRGB にしてそのまま出す
+	toneMap?: boolean;
+	// player はシーンが指定した式だけをシェーダーに入れる
+	toneMapType?: ToneMapType;
+	// ブルームは露出を掛けた後の HDR から抽出するので、しきい値は露出後の値で指定する
 	bloom?: boolean;
 	bloomThreshold?: number;
 	bloomBrightness?: number;

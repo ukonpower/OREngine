@@ -240,6 +240,12 @@ public updateMatrix() {
 ## editor の React 層構造（components / features）
 `packages/orengine/editor` の React 層（components / features / hooks / contexts / lib）の置き方と依存方向は `packages/orengine/editor/CLAUDE.md`
 
+### HDR（露出・トーンマップ・ブルーム）
+- 後処理の流れはどちらのバックエンドも同じ: 露出（1x1）→ DoF / モーションブラー → ブルーム合成 → 露出 + トーンマップ + linear→sRGB（colorCollection）→ FXAA。トーンマップより前は HDR のまま
+- 露出: ビューごとに後処理の先頭の露出のパス（webgl `PipelinePostProcess/shaders/exposure.fs` / webgpu `exposure.wgsl`）が倍率 2^EV を 1x1 のバッファに書き、ブルームの抽出と colorCollection はそこから読む（`uExposureTex`）。自動露出は、このパスに明るさを測って慣らす処理を足せば他のパスを変えずに済むようにしてある。フィールドは `pipeline/exposure/ev`（`PipelineConfig.exposure`）で、トーンマップを切っても掛かる
+- トーンマップ: `pipeline/toneMap/type` で `aces`（既定）/ `agx` / `neutral` を選ぶ（`TONE_MAP_TYPES`）。webgl は `tonemap.module.glsl` の `toneMap()` を `TONEMAP_<式>` の define で選び（`Renderer/ToneMap` の `toneMapDefines`）、player はシーンが選んだ式以外の分岐を落とす（`host/vite/configs.ts` の `playerUndefinedNames`）。webgpu の `colorCollection.wgsl` は3つとも持ち、`pp.uToneMapType`（0 = なし、1〜 = `TONE_MAP_TYPES` の順）で選ぶ
+- ブルーム: 露出を掛けた後の明るさを `pipeline/bloom/threshold` と比べ、超えた分に `brightness`（既定 0.1）を掛ける
+
 ### 軽量レンダラー（LiteRenderer。webgl のみ）
 - deferred を通らず、マテリアルのシェーダーの中でライト・影・環境光・トーンマップまで済ませて直接描くレンダラー（`packages/maxpower/webgl/LiteRenderer`）。G バッファ・SSAO・SSR・環境マップ（PMREM）・後処理・空のメッシュを持たない。重い端末向けと、player に deferred のコードを入れたくないプロジェクト向け
 - `Renderer` と `LiteRenderer` は共通の親 `RenderCore`（`webgl/Renderer/RenderCore`）を継承する。描画対象の振り分け・ライトの収集・シャドウマップ・1回分の描画（プログラム・uniform・VAO）は `RenderCore` にあり、どのパスをどの順で描くかだけを各レンダラーが持つ。`RenderCore` と `LiteRenderer` から deferred・後処理・環境マップに繋がるモジュール（`DeferredRenderer`・`PipelinePostProcess`・`PMREMRender`・`Sky`・`RenderView`）を import しない（軽量だけのバンドルに入ってしまう）
@@ -252,6 +258,7 @@ public updateMatrix() {
   - GLTFLoader のシェーダー（`Loaders/GLTFLoader/shaders/gltf.fs`）も lite_h / lite_out を入れているので、GLB はそのまま軽量レンダラーでライティングされる。GLTFLoader は軽量のエントリからも export している
   - くぼみの暗がりは SSAO の代わりに、シェーダーが自分で計算して `outOcclusion`（1 で暗がりなし）へ入れる
   - 環境光は `sky/skyColor`・`sky/groundColor`・`sky/intensity` の 2 色を向きで混ぜるだけ（式は `defaultSky.fs` と同じ）。背景に空は描かれない（黒でクリアする）
+  - トーンマップの式は `RenderCore` の `_setForwardLitDefines` で forwardLit のプログラムの define にする。変えると、版の番号をマテリアルごとに比べて、その時点で描かれていないマテリアルも次に描くときに作り直す。露出は明るさを測れないので、手動の値を uniform（`uLiteExposure`）で受けるだけ
   - forward・ui のマテリアルは `IS_FORWARD` のまま描く。背後の画像（`uDeferredTexture`）・G バッファのテクスチャは渡らず、トーンマップも掛からない
 - ふつうの player には軽量レンダラーの分を入れない: `IS_FORWARD_LIT` の分岐は、`lite` でないシーンの player ビルドでシェーダーから落とす（ShaderBuilder の `undefinedNames`）。`basic.fs` に直接ライティングを足さず `basicLit.fs` に分けているのも同じ理由
 - エディタでは canvas の MSAA を切っている（offscreen のビューを canvas へ blit するため。MSAA の canvas へは blit できない）。アプリ側（`createLiteRenderer` の既定）は MSAA が効くので、輪郭の滑らかさはエディタと少し違う

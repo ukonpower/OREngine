@@ -9,8 +9,8 @@
 	// 空と地面の色（LiteRenderer が sky/intensity を掛けて渡す）
 	uniform vec3 uLiteSkyColor;
 	uniform vec3 uLiteGroundColor;
-	// トーンマップを掛けるか（0 / 1）と、その前に掛ける露出の倍率。colorCollection.fs の uToneMap / uExposure と同じ意味
-	uniform float uLiteToneMap;
+	// トーンマップの前に掛ける露出の倍率（2^EV）。トーンマップの式は LiteRenderer が define で選ぶ。
+	// 軽量レンダラーは HDR のバッファを持たず明るさを測れないので、露出は手動の値だけを uniform で受ける
 	uniform float uLiteExposure;
 
 	// くぼみの暗がり。1 で暗がりなし、0 で真っ暗。SSAO が無いので、シェーダーが自分で計算した値を lite_out の前に入れる

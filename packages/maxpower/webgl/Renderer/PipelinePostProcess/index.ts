@@ -4,6 +4,7 @@ import * as MXP from 'maxpower';
 
 import { devName } from '../../../core/utils/DevName';
 import { GL, GLBackend } from '../../backend/GLBackend';
+import { toneMapDefines } from '../ToneMap';
 
 import bloomBrightFrag from './shaders/bloomBright.fs';
 import bloomCompositeFrag from './shaders/bloomComposite.fs';
@@ -12,15 +13,17 @@ import dofBlurFrag from './shaders/dofBlur.fs';
 import dofBokehFrag from './shaders/dofBokeh.fs';
 import dofCocFrag from './shaders/dofCoc.fs';
 import dofCompositeFrag from './shaders/dofComposite.fs';
+import exposureFrag from './shaders/exposure.fs';
 import fxaaFrag from './shaders/fxaa.fs';
 import gaussBlurFrag from './shaders/gaussBlur.fs';
 import motionBlurFrag from './shaders/motionBlur.fs';
 import motionBlurNeighborFrag from './shaders/motionBlurNeighbor.fs';
 import motionBlurTileFrag from './shaders/motionBlurTile.fs';
 
+import type { ToneMapType } from '../../../core/Contracts/RenderViewContract';
+
 
 export type PipelinePostProcessPassConfig = {
-	toneMap?: boolean;
 	motionBlur?: boolean;
 	dof?: boolean;
 	bloom?: boolean;
@@ -53,25 +56,41 @@ export class PipelinePostProcess {
 	private _motionBlur: MXP.PostProcessPass;
 	private _motionBlurTile: MXP.PostProcessPass;
 	private _motionBlurNeighbor: MXP.PostProcessPass;
+	private _exposure: MXP.PostProcessPass;
 	private _colorCollection: MXP.PostProcessPass;
+	// 今の colorCollection の define（変わったときだけ作り直す）
+	private _toneMapKey: string;
 	private _bloomBright: MXP.PostProcessPass;
 	private _bloomPasses: MXP.PostProcessPass[];
 
 	// 描画元の G-Buffer はビュー固有なので、生成時に一度だけ繋ぐ
 	constructor( backend: GLBackend, renderTarget: MXP.RenderCameraTarget ) {
 
-		// トーンマップを切っても linear→sRGB は掛けるので、パスは常に走らせて uToneMap で切り替える
+		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、チェーンの先頭で書く
+		const exposure = new MXP.PostProcessPass( backend, {
+			name: devName( 'exposure' ),
+			frag: exposureFrag,
+			uniforms: {
+				uExposure: {
+					value: 1,
+					type: '1f'
+				},
+			},
+			renderTarget: createHdrTarget( backend ),
+			fixedResotluion: new MTP.Vector( 1, 1 ),
+			passThrough: true,
+		} );
+
+		const exposureTexture = exposure.renderTarget!.textures[ 0 ];
+
+		// トーンマップを切っても露出と linear→sRGB は掛けるので、パスは常に走らせて define で式を切り替える
 		const colorCollection = new MXP.PostProcessPass( backend, {
 			name: devName( 'collection' ),
 			frag: colorCollectionFrag,
 			uniforms: {
-				uToneMap: {
-					value: 1,
-					type: '1f'
-				},
-				uExposure: {
-					value: 1,
-					type: '1f'
+				uExposureTex: {
+					value: exposureTexture,
+					type: '1i'
 				},
 			},
 		} );
@@ -233,6 +252,10 @@ export class PipelinePostProcess {
 					value: renderTarget.shadingBuffer.textures[ 0 ],
 					type: '1i'
 				},
+				uExposureTex: {
+					value: exposureTexture,
+					type: '1i'
+				},
 				uThreshold: {
 					value: 1.0,
 					type: '1f'
@@ -329,9 +352,10 @@ export class PipelinePostProcess {
 
 		// Postprocess
 
-		// 並びは webgpu 側と同じ（DoF / モーションブラー → ブルーム合成 → トーンマップ + linear→sRGB → FXAA）。
+		// 並びは webgpu 側と同じ（露出 → DoF / モーションブラー → ブルーム合成 → 露出 + トーンマップ + linear→sRGB → FXAA）。
 		// トーンマップより前は HDR のまま処理し、FXAA は sRGB の LDR に掛ける
 		this.postprocess = new MXP.PostProcess( { passes: [
+			exposure,
 			dofCoc,
 			dofBokeh,
 			dofBlur,
@@ -351,7 +375,9 @@ export class PipelinePostProcess {
 		this._motionBlur = motionBlur;
 		this._motionBlurTile = motionBlurTile;
 		this._motionBlurNeighbor = motionBlurNeighbor;
+		this._exposure = exposure;
 		this._colorCollection = colorCollection;
+		this._toneMapKey = '';
 		this._bloomBright = bloomBright;
 		this._bloomPasses = bloomPasses;
 		this._dofParams = dofParams;
@@ -397,12 +423,6 @@ export class PipelinePostProcess {
 	}
 
 	public setPassEnabled( config: PipelinePostProcessPassConfig ): void {
-
-		if ( config.toneMap !== undefined ) {
-
-			this._colorCollection.uniforms.uToneMap.value = config.toneMap ? 1 : 0;
-
-		}
 
 		if ( config.bloom !== undefined ) {
 
@@ -454,10 +474,23 @@ export class PipelinePostProcess {
 
 	}
 
-	// 露出を EV で受け、トーンマップ前に掛ける倍率 2^exposure にする
+	// 露出を EV で受け、ブルームの抽出とトーンマップの前に掛ける倍率 2^exposure にする
 	public setExposure( exposure: number ): void {
 
-		this._colorCollection.uniforms.uExposure.value = Math.pow( 2, exposure );
+		this._exposure.uniforms.uExposure.value = Math.pow( 2, exposure );
+
+	}
+
+	// トーンマップの式を選ぶ。define が変わるのでシェーダーを作り直す
+	public setToneMap( enabled: boolean, type: ToneMapType ): void {
+
+		const key = enabled + type;
+
+		if ( key === this._toneMapKey ) return;
+
+		this._toneMapKey = key;
+		this._colorCollection.defines = toneMapDefines( enabled, type );
+		this._colorCollection.requestUpdate();
 
 	}
 

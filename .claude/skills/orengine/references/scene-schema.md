@@ -26,10 +26,12 @@
 		"pipeline/ssao/enabled": true,
 		"pipeline/dof/enabled": true,
 		"pipeline/lightShaft/enabled": true,
+		"pipeline/exposure/ev": 0,
 		"pipeline/toneMap/enabled": true,
+		"pipeline/toneMap/type": "aces",
 		"pipeline/bloom/enabled": true,
 		"pipeline/bloom/threshold": 1,
-		"pipeline/bloom/brightness": 1,
+		"pipeline/bloom/brightness": 0.1,
 		"pipeline/sss/enabled": false,
 		"pipeline/sss/radius": 0.05
 	},
@@ -41,6 +43,9 @@
 - 1ファイル = 1シーンで自己完結している。シーン名はファイル名（`name` はエンジンの表示名で、シーン名とは別）
 - `scene`: ルートエンティティ。uuid は常に `"0"`
 - `renderer`: レンダラーの field（空の色・ポストエフェクトの on/off 等）。キーはバックエンドで違う（`demo-webgpu/scenes/main.json` には `pipeline/lightShaft/intensity` 等が増えている）。CLI の `settings renderer` / `set-setting renderer <path> <value>` で読み書きする
+  - `pipeline/exposure/ev`: 露出（EV）。ブルームの抽出とトーンマップの前に色へ 2^EV を掛ける。トーンマップを切っても掛かる
+  - `pipeline/toneMap/type`: トーンマップの式。`aces`（既定。ACES のフィット）/ `agx`（Blender の AgX の近似）/ `neutral`（Khronos PBR Neutral）。player にはシーンが選んだ式だけが入る
+  - `pipeline/bloom/threshold` / `brightness`: 露出を掛けた後の明るさがしきい値を超えた分に brightness を掛けて足す
 - `timeline/duration` / `timeline/fps`: タイムラインの長さ（フレーム数）と fps。`set-setting timeline timeline/duration <値>` で変える
 - `curves`: キーフレームのカーブ（カーブ ID → `{ name?, k, h? }`）。`k` は BLidge v2 形式で、時刻は秒×60 の差分。読むときは CLI の `curves` / `curve-get`（時刻を秒の絶対値に開いた JSON）を使う。フィールドとのリンクはエンティティの `Animation` コンポーネントの `links`。キーフレームがなければ無い。Blender（BLidge）のアニメーションは実行時に `blidge:` で始まる ID のカーブとして表に入るが、保存されない（CLI の `curves` では `readOnly: true`。Blender 側で編集する）
 

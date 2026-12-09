@@ -5,6 +5,7 @@ import * as MTP from 'mathpower';
 import { Camera } from '../../core/Components/Camera';
 import { Light } from '../../core/Components/Light';
 import { Mesh } from '../../core/Components/Mesh';
+import { TONE_MAP_TYPES } from '../../core/Contracts/RenderViewContract';
 import { Entity, EntityUpdateEvent } from '../../core/Entity';
 import { isOfflineTimeJump } from '../../core/utils/TimeJump';
 import { GL, GLBackend } from '../backend/GLBackend';
@@ -18,7 +19,7 @@ import { Sky } from './Sky';
 
 import type { EngineContract } from '../../core/Contracts/EngineContract';
 import type { RendererContract } from '../../core/Contracts/RendererContract';
-import type { PipelineConfig, RenderViewContract, RenderViewOptions } from '../../core/Contracts/RenderViewContract';
+import type { PipelineConfig, RenderViewContract, RenderViewOptions, ToneMapType } from '../../core/Contracts/RenderViewContract';
 
 export { TextureUnitCounter, setUniforms } from './RenderCore';
 export type { CollectedLights, RenderStack } from './RenderCore';
@@ -38,11 +39,12 @@ const createDefaultPipelineConfig = (): PipelineConfig => ( {
 	ssao: true,
 	lightShaft: true,
 	dof: true,
-	toneMap: true,
 	exposure: 0,
+	toneMap: true,
+	toneMapType: 'aces',
 	bloom: true,
 	bloomThreshold: 1.0,
-	bloomBrightness: 1.0,
+	bloomBrightness: 0.1,
 	sss: false,
 	sssRadius: 0.05,
 } );
@@ -186,6 +188,13 @@ export class Renderer extends RenderCore implements RendererContract {
 
 		const pipeline = this.fieldDir( "pipeline" );
 
+		// 露出はトーンマップを切っても掛かるので、トーンマップとは別のフォルダに置く
+		pipeline.dir( "exposure" ).field( "ev", () => this._pipelineConfig.exposure ?? 0, ( v: number ) => {
+
+			this.applyPipelineConfig( { exposure: v } );
+
+		}, { step: 0.1 } );
+
 		( [ "motionBlur", "ssr", "ssao", "dof", "lightShaft", "toneMap", "bloom" ] as const ).forEach( ( key ) => {
 
 			const dir = pipeline.dir( key );
@@ -208,11 +217,11 @@ export class Renderer extends RenderCore implements RendererContract {
 
 			if ( key === "toneMap" ) {
 
-				dir.field( "exposure", () => this._pipelineConfig.exposure ?? 0, ( v: number ) => {
+				dir.field( "type", () => this._pipelineConfig.toneMapType ?? 'aces', ( v: ToneMapType ) => {
 
-					this.applyPipelineConfig( { exposure: v } );
+					this.applyPipelineConfig( { toneMapType: v } );
 
-				}, { step: 0.1 } );
+				}, { format: { type: "select", list: [ ...TONE_MAP_TYPES ] } } );
 
 			}
 
@@ -224,11 +233,11 @@ export class Renderer extends RenderCore implements RendererContract {
 
 				}, { step: 0.1 } );
 
-				dir.field( "brightness", () => this._pipelineConfig.bloomBrightness ?? 1, ( v: number ) => {
+				dir.field( "brightness", () => this._pipelineConfig.bloomBrightness ?? 0.1, ( v: number ) => {
 
 					this.applyPipelineConfig( { bloomBrightness: v } );
 
-				}, { step: 0.1 } );
+				}, { step: 0.01 } );
 
 			}
 

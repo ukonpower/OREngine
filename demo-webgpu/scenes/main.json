@@ -95,10 +95,10 @@
 		"pipeline/dof/enabled": true,
 		"pipeline/lightShaft/enabled": true,
 		"pipeline/toneMap/enabled": true,
-		"pipeline/toneMap/exposure": 0,
+		"pipeline/exposure/ev": 0,
 		"pipeline/bloom/enabled": true,
 		"pipeline/bloom/threshold": 1,
-		"pipeline/bloom/brightness": 1,
+		"pipeline/bloom/brightness": 0.1,
 		"pipeline/sss/enabled": false,
 		"pipeline/sss/radius": 0.05
 	},

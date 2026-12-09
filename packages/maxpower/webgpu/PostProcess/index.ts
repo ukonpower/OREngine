@@ -58,6 +58,8 @@ export type PostProcessPassParam = {
 	uniforms?: BSP.Uniforms;
 	format?: GPUTextureFormat;
 	resolutionRatio?: number;
+	// 指定すると、描画先を解像度によらずこの大きさにする（resolutionRatio より優先。露出の 1x1 など）
+	fixedSize?: [ number, number ];
 	// 自分の出力を次のパスへ流さない（別の入力として名指しで使われるパス）
 	passThrough?: boolean;
 	// 指定すると描画先を2枚持ち、前フレームの結果をこの名前の入力として受け取る
@@ -73,6 +75,7 @@ export class PostProcessPass {
 	public readonly uniforms: BSP.Uniforms;
 	public readonly passThrough: boolean;
 	public readonly resolutionRatio: number;
+	public readonly fixedSize: [ number, number ] | null;
 	public enabled: boolean;
 
 	public targetView: GPUTextureView | null;
@@ -106,6 +109,7 @@ export class PostProcessPass {
 		this.uniforms = param.uniforms || {};
 		this.passThrough = param.passThrough || false;
 		this.resolutionRatio = param.resolutionRatio !== undefined ? param.resolutionRatio : 1.0;
+		this.fixedSize = param.fixedSize || null;
 		this.enabled = param.enabled !== undefined ? param.enabled : true;
 
 		this._wgsl = param.wgsl;
@@ -227,8 +231,16 @@ export class PostProcessPass {
 
 	public setSize( device: GPUDevice, width: number, height: number ) {
 
-		const w = Math.max( Math.ceil( width * this.resolutionRatio ), 1 );
-		const h = Math.max( Math.ceil( height * this.resolutionRatio ), 1 );
+		let w = Math.max( Math.ceil( width * this.resolutionRatio ), 1 );
+		let h = Math.max( Math.ceil( height * this.resolutionRatio ), 1 );
+
+		if ( this.fixedSize ) {
+
+			w = this.fixedSize[ 0 ];
+			h = this.fixedSize[ 1 ];
+
+		}
+
 		const count = this._pingPong ? 2 : 1;
 
 		for ( let i = 0; i < count; i ++ ) {

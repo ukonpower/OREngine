@@ -24,9 +24,7 @@
 
 	vec3 liteColor = max( vec3( 0.0 ), ( diffuse + specular ) * outOcclusion + mat.emission );
 
-	liteColor = mix( liteColor, ACESFitted( liteColor * uLiteExposure ), uLiteToneMap );
-
-	// canvas へ直接描くので、表示用の sRGB へもここで変換する
-	outColor = vec4( linearToSrgb( liteColor ), 1.0 );
+	// canvas へ直接描くので、表示の値（sRGB）へもここで変換する（toneMap が変換まで済ませる）
+	outColor = vec4( toneMap( liteColor * uLiteExposure ), 1.0 );
 
 #endif
