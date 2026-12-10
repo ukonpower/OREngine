@@ -32,6 +32,8 @@ export interface OREngineDataEntity {
 export interface OREngineProjectData {
 	name: string;
 	scene: OREngineDataEntity | null;
+	"resolution/width"?: number;
+	"resolution/height"?: number;
 	"timeline/duration"?: number;
 	"timeline/fps"?: number;
 	curves?: MXP.CurveTable;

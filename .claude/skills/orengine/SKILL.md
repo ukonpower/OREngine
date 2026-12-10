@@ -34,7 +34,7 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 - OREngine の中で作業しているとき: そのまま（`packages/maxpower/...`）
 - 外部プロジェクト（OREngine を `orengine/` に submodule で取り込んだ構成。例: ORShorts）: 先頭に `orengine/` を付けて読む（`orengine/packages/maxpower/...`）
 - シーン CLI はどちらでも `npx orengine-cli`（OREngine の package.json の bin。外部プロジェクトは自分の package.json に `"bin": { "orengine-cli": "orengine/scripts/cli/bin.js" }` を書く）
-- `<projectDir>` はプロジェクトディレクトリ（`Resources/` / `scenes/` / `editor.json` があるところ）。OREngine 内なら `demo-webgl/` / `demo-webgpu/`、ORShorts なら `project/`
+- `<projectDir>` はプロジェクトディレクトリ（`orengine.json` / `Resources/` / `scenes/` / `editor.json` があるところ）。OREngine 内なら `demo-webgl/` / `demo-webgpu/`、ORShorts なら `project/`
 
 ### バックエンドの判定
 
@@ -44,7 +44,7 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 |---|---|---|
 | 既存コンポーネントの import | `import * as MXP from 'maxpower'` | `import * as MXP from 'maxpower/webgpu'` |
 | シェーダーファイル | `.vs` / `.fs`（GLSL） | `.wgsl` |
-| プロジェクトの npm scripts / 起動時の環境変数 | `ORENGINE_RENDERER` 無し or `webgl` | `ORENGINE_RENDERER=webgpu`（OREngine の `npm run wgpu`、ORShorts の `npm run dev`） |
+| `<projectDir>/orengine.json` の `backend` | `"webgl"` | `"webgpu"` |
 
 - 既存コンポーネントがあるなら、その import が一番確か（プロジェクトのバックエンドは1つ。ORShorts は WebGPU のみ）
 - **該当するほうだけ読む**。WebGL なら `references/shader-glsl.md`、WebGPU なら `references/shader-wgsl.md`。`references/component-development.md` も該当するほうのサンプルだけ見ればよい
@@ -157,18 +157,19 @@ npx orengine-cli unknown-fields        # 開いているシーンの、定義に
 npx orengine-cli drop-unknown-fields   # それを消して保存する（undo では戻らない）
 ```
 
-### 設定（renderer / timeline / editor）
+### 設定（renderer / scene / editor）
 
 ```bash
 npx orengine-cli settings                                       # 全部。settings renderer のように絞れる
-npx orengine-cli set-setting timeline timeline/duration 300     # フレーム数
+npx orengine-cli set-setting scene timeline/duration 300        # フレーム数
+npx orengine-cli set-setting scene resolution/width 1080        # 出力の解像度（シーンごと）
 npx orengine-cli set-setting renderer pipeline/ssao/enabled false
-npx orengine-cli set-setting editor resolution/width 1080       # editor.json（全シーン共通。コミットする）
 ```
 
-- `renderer`（空の色・ポストエフェクト等）と `timeline`（`timeline/duration` / `timeline/fps`）は開いているシーンのファイルに、`editor`（`resolution/*` / `viewports/<id>/resolutionScale` / `frameLoop/*`）は `editor.json` に入る。出力の `file` が保存先
+- `renderer`（空の色・ポストエフェクト等）と `scene`（`timeline/duration` / `timeline/fps` / `resolution/width` / `resolution/height`）は開いているシーンのファイルに、`editor`（`viewports/<id>/resolutionScale` / `frameLoop/*`）は gitignore の `editor.local.json` に入る。出力の `file` が保存先
 - path は `settings` の `fields` で確かめる。renderer の path はバックエンドで違う。値の解釈・undo・保存の扱いは `set` と同じ
-- 解像度は editor.json にあり全シーン共通（エディタのほかの状態は gitignore の editor.local.json）。縦長・横長のシーンを行き来するときは切り替えのたびに書き換える
+- 解像度はシーンごとに持つ（既定 1920x1080）。縦長の版は、シーンを複製して `resolution/*` を変える
+- 描画方式（`backend`）と player のタイトル（`title`）は `<projectDir>/orengine.json` にある。CLI では変えられない。`backend` を書き換えたら dev サーバーの立て直しが要る（本人の dev サーバーなら本人に頼む）
 
 ### キーフレーム
 
@@ -319,7 +320,7 @@ npx orengine-cli profile --time 2                                          # 重
 - 撮った絵が一色（真っ黒など）なら CLI が stderr で知らせ、出力が `flat: true` になる。シェーダーを疑う前に、カメラ・読み込み・`errors` を見る
 
 - `shot` はタブの再生時刻・再生状態・選択・エディタカメラを変えない。観測のためにカメラエンティティを `set` で動かさず、`--from` / `--to` を使う
-- 画像サイズは editor.json の `resolution/*`（最終出力の解像度）で決まり、指定はできない。Screen パネルの大きさには依存しない
+- 画像サイズはシーンの `resolution/*`（最終出力の解像度）で決まる。`--size <幅>x<高さ>` で別の大きさにできる（シーンの解像度は変わらない）。Screen パネルの大きさには依存しない
 - `--time T` は「時刻 T-1/60 → T の2ステップだけ進めて描いた状態」で、「T まで再生した状態」ではない。時刻で決まるもの（BLidge のアニメーション・`uTime` を使うシェーダー）と前ステップとの差で決まるもの（モーションブラー）は正しく出るが、GPUCompute やシミュレーションのように経過を積み上げるものは出ない。省略時はタブの今の時刻で1ステップ進める
 - `--view` は `final`（省略時。本番と同じ）かパスのラベル。WebGL は `camera/deferred_1`、WebGPU は `gBuffer_1` のような生の名前で、一致しなければエラーの `candidates` に一覧が出る
 - stdout には `path` / `width` / `height` / `view` / `time` / `frame` / `camera` / `userChanges` / `flat` が出る。PNG は出力先にだけ書かれる

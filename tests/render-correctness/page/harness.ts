@@ -91,12 +91,14 @@ export const setupScene = async ( sceneData: OREngineProjectData, width: number,
 
 	const engine = new Engine( MXP.createRenderer );
 	initResourceInstances( engine );
-	engine.setSize( new MTP.Vector( width, height ) );
 
 	// offscreen にして canvas へは出さない（読むのはシーンのバッファ）
 	const view = engine.createView( { offscreen: true } ) as MXP.RenderView;
 
 	await engine.load( sceneData );
+
+	// load はシーンの resolution/* で setSize するので、その後でテストの大きさにする
+	engine.setSize( new MTP.Vector( width, height ) );
 	await waitRendererReady( engine.renderer );
 
 	harness = { engine, view, width, height };

@@ -19,14 +19,14 @@ export const panelEmptyScene: OREditorFixture = {
 	editorData: storyEditorData,
 };
 
-// Resolution フィールドに既定値以外が入った状態
+// シーンの Resolution フィールドに既定値以外が入った状態
 export const panelResolution720p: OREditorFixture = {
-	scene: storyScene,
-	editorData: {
-		...storyEditorData,
+	scene: {
+		...storyScene,
 		'resolution/width': 1280,
 		'resolution/height': 720,
 	},
+	editorData: storyEditorData,
 };
 
 export const panelCubeSelected: OREditorFixture = {

@@ -24,7 +24,7 @@
   },
   "scripts": {
     "dev": "tsx scripts/run.ts dev",
-    "wgpu": "ORENGINE_RENDERER=webgpu ORENGINE_PROJECT=${ORENGINE_PROJECT:-demo-webgpu} npm run dev",
+    "wgpu": "ORENGINE_PROJECT=${ORENGINE_PROJECT:-demo-webgpu} npm run dev",
     "player:build": "tsx scripts/run.ts player:build",
     "editor:build": "tsx scripts/run.ts editor:build",
     "uipower:build": "tsc -p packages/uipower && vite build -c packages/uipower/vite.config.ts",

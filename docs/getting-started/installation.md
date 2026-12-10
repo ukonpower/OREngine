@@ -63,18 +63,20 @@ npm run dev
 your-repo/
 ├─ orengine/                  # OREngine（submodule）
 ├─ project/
+│  ├─ orengine.json           # 描画方式と player のタイトル
 │  ├─ scenes/main.json        # シーン
 │  ├─ Resources/
 │  │  ├─ Components/          # コンポーネント。サンプルの SampleCube があります
 │  │  ├─ Geometries/
 │  │  └─ Textures/
 │  ├─ public/
-│  └─ editor.json             # エディタの設定（出力の解像度）
+│  └─ editor.json             # エディタの初期の配置
 ├─ tsconfig.json              # import のパスを orengine/ に向けた TypeScript の設定
 └─ package.json               # scripts に dev / player:build / editor:build を追加
 ```
 
 - `project/` と `tsconfig.json` がすでにあるときは、作成しません。
+- `project/orengine.json` は必須です。無いと、`npm run dev` とビルドがエラーで止まります。
 - `package.json` には、同じ名前の script が無いときだけ追加します。devDependencies には、scripts の実行に使う `tsx` を追加します。
 
 | script | 内容 |
@@ -116,10 +118,17 @@ ORENGINE_SHADER_MINIFIER="mono ~/Documents/application/shader_minifier/shader_mi
 
 ### WebGPU で起動する
 
-環境変数 `ORENGINE_RENDERER` に `webgpu` を指定します。
+`project/orengine.json` の `backend` を `webgpu` にします。`title` は player のタイトルです。
 
-```bash
-ORENGINE_RENDERER=webgpu npm run dev
+```json
+{
+	"title": "my-intro",
+	"backend": "webgpu"
+}
 ```
+
+開発サーバーの起動中に `backend` を書き換えたときは、開発サーバーを止めて起動し直します。書き換えるとターミナルにメッセージが表示されます。
+
+一時的に別の描画方式で起動するときは、環境変数 `ORENGINE_RENDERER` に `webgl` か `webgpu` を指定します。`orengine.json` より優先されます。
 
 WebGPU のときは、開発サーバーが自己署名の証明書を使って HTTPS で起動します。ブラウザに証明書の警告が表示されたら、そのページへ進みます。

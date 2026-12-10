@@ -134,7 +134,7 @@ const parseFrames = ( options: AgentOptions ) => {
 
 };
 
-// "960x540" を描画解像度にする。省略時は null（renderer の解像度 = editor.json の resolution/* で描く）
+// "960x540" を描画解像度にする。省略時は null（シーンの出力の解像度 = engine の resolution/* で描く）
 const parseSize = ( options: AgentOptions ) => {
 
 	const raw = options.size;
@@ -495,7 +495,7 @@ const shot = async ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 	view.camera = camera.entity;
 
 	// renderer の解像度（ユーザーのタブの Screen・別ウィンドウが使う）は変えず、shot のビューだけをこの大きさで描く
-	let resolution = engine.renderer.resolution;
+	let resolution = engine.resolution;
 
 	if ( size ) {
 
@@ -716,7 +716,7 @@ const views = ( ctx: AgentCommandContext ) => {
 
 	try {
 
-		stepAt( engine, engine.time.code, { resolution: engine.renderer.resolution }, capture );
+		stepAt( engine, engine.time.code, { resolution: engine.resolution }, capture );
 		capture.during( () => engine.render( view ) );
 
 	} finally {
@@ -796,10 +796,10 @@ const frames = async ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 
 	let size = parseSize( options );
 
-	// 省略時は resolution/* の比率のまま幅 SEQUENCE_DEFAULT_WIDTH にする（全部を出力の解像度で返すと重い）
+	// 省略時はシーンの resolution/* の比率のまま幅 SEQUENCE_DEFAULT_WIDTH にする（全部を出力の解像度で返すと重い）
 	if ( ! size ) {
 
-		const base = engine.renderer.resolution;
+		const base = engine.resolution;
 
 		size = new MTP.Vector( SEQUENCE_DEFAULT_WIDTH, Math.max( 1, Math.round( SEQUENCE_DEFAULT_WIDTH * base.y / base.x ) ) );
 
@@ -812,7 +812,7 @@ const frames = async ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 	const view = engine.createView( { offscreen: true } );
 	view.camera = camera.entity;
 
-	let resolution = engine.renderer.resolution;
+	let resolution = engine.resolution;
 
 	if ( size ) {
 

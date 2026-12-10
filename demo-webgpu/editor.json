@@ -1,7 +1,5 @@
 {
 	"enableRender": true,
-	"resolution/width": 1920,
-	"resolution/height": 1080,
 	"viewType": "render",
 	"frameLoop/enabled": false,
 	"frameLoop/start": 0,

@@ -8,11 +8,9 @@ import { isValidSceneName } from '../Project/ProjectData';
 import { markWritten } from '../recentWrites';
 
 
-// エディタの設定のうち、作品としてコミットする editor.json に置くもの。出力の解像度は player・ギャラリーのビルドが読む。
-// それ以外（開いているシーン・選択・パネルの配置・ビューポートのカメラ等、操作のたびに変わる状態）は editor.local.json（gitignore）に置き、
+// editor.json（コミットする）はエディタの初期の配置（公開デモのパネル配置など）で、サーバーは既定値として読むだけ。
+// エディタが保存する状態（開いているシーン・選択・パネルの配置・ビューポートのカメラ等、操作のたびに変わるもの）はすべて editor.local.json（gitignore）に書き、
 // 作品のコミットに毎回 editor.json の差分が乗らないようにする
-const SHARED_EDITOR_KEYS = [ 'resolution/width', 'resolution/height' ];
-
 const EDITOR_FILE = 'editor.json';
 const EDITOR_LOCAL_FILE = 'editor.local.json';
 
@@ -160,38 +158,12 @@ export const createSceneRouter = ( pm: ProjectManager ) => {
 
 	} );
 
-	// SHARED_EDITOR_KEYS は editor.json へ（変わったときだけ書く）、それ以外は editor.local.json へ分けて書く
+	// 全部 editor.local.json に書く（editor.json は書かない）
 	router.post( '/projects/:name/editor', ( req, res ) => {
-
-		const body = req.body as Record<string, unknown>;
-		const sharedFile = path.join( pm.projectDir, EDITOR_FILE );
-		const shared = readJsonObject( sharedFile ) ?? {};
-		const local: Record<string, unknown> = {};
-		let sharedChanged = false;
-
-		for ( const key of Object.keys( body ) ) {
-
-			if ( ! SHARED_EDITOR_KEYS.includes( key ) ) {
-
-				local[ key ] = body[ key ];
-				continue;
-
-			}
-
-			if ( JSON.stringify( shared[ key ] ) !== JSON.stringify( body[ key ] ) ) {
-
-				shared[ key ] = body[ key ];
-				sharedChanged = true;
-
-			}
-
-		}
 
 		try {
 
-			if ( sharedChanged ) writeJson( sharedFile, shared );
-
-			writeJson( path.join( pm.projectDir, EDITOR_LOCAL_FILE ), local );
+			writeJson( path.join( pm.projectDir, EDITOR_LOCAL_FILE ), req.body );
 			res.json( { success: true } );
 
 		} catch ( err ) {

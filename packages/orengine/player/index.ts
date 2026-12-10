@@ -1,5 +1,4 @@
 import { createRenderer } from '@or-renderer';
-import * as MTP from 'mathpower';
 import { Engine, OREngineProjectData } from 'orengine';
 
 
@@ -7,7 +6,6 @@ export interface StartPlayerOptions {
 	sceneData: OREngineProjectData;
 	initResourceInstances: ( engine: Engine ) => void;
 	title?: string;
-	size?: { width: number; height: number };
 	// スタート画面を出さず、コンパイルが終わったら再生を始める（ギャラリー等の埋め込み用）
 	autoPlay?: boolean;
 	// 終端まで行ったら先頭へ戻って再生を続ける
@@ -40,9 +38,6 @@ export const startPlayer = ( opts: StartPlayerOptions ): Engine => {
 	const engine = new Engine( createRenderer );
 	const view = engine.createView();
 	opts.initResourceInstances( engine );
-
-	const size = opts.size ?? { width: 1920, height: 1080 };
-	engine.setSize( new MTP.Vector( size.width, size.height ) );
 
 	// 終了時の文言より奥に出すため先頭に置く。コンパイル中の描画は見せない
 	const canvas = engine.canvas;
@@ -92,6 +87,7 @@ export const startPlayer = ( opts: StartPlayerOptions ): Engine => {
 
 	document.getElementById( 'p' )!.onclick = play;
 
+	// 描く大きさはシーンの resolution/*（load で setSize される）
 	engine.load( opts.sceneData );
 
 	const item = Engine.resources.getComponent( 'BLidgeClient' );

@@ -43,6 +43,7 @@ new Engine( createRenderer: ( engine: MXP.EngineContract ) => MXP.Renderer )
 | `renderer` | `MXP.Renderer` | シーンを描くレンダラーです。読み取り専用です。 |
 | `canvas` | `HTMLCanvasElement` | レンダラーが描く canvas です。読み取り専用です。 |
 | `frame` | `{ current: number, playing: boolean }` | `current` は今のフレーム、`playing` は再生中かどうかです。フレームは1秒を60として数えます。読み取り専用です。 |
+| `resolution` | `MTP.Vector` | シーンの出力の解像度です。シーンファイルの `resolution/width` / `resolution/height` が読み込まれ、既定値は 1920×1080 です。読み込むと `setSize` も呼ばれます。読み取り専用です。 |
 | `frameSetting` | `{ duration: number, fps: number }` | タイムラインの設定です。`duration` はタイムラインの長さ（フレーム。1秒を60として数えます）で、既定値は `600` です。`fps` はエディタでキーフレームの時刻をそろえる単位で、既定値は `30` です。読み取り専用です。 |
 | `time` | `{ code: number, engine: number, delta: number }` | `code` はタイムラインの時刻（秒）、`engine` は `Engine` を作ってからの経過時間（秒）、`delta` は前のフレームからの経過時間（秒）です。`code` は再生中だけ進み、`engine` と `delta` は停止中も進みます。読み取り専用です。 |
 | `disposed` | `boolean` | `dispose` を呼んだ後は `true` です。読み取り専用です。 |
@@ -53,8 +54,8 @@ new Engine( createRenderer: ( engine: MXP.EngineContract ) => MXP.Renderer )
 | --- | --- |
 | `createEntity( params?: { name?: string } ): MXP.Entity` | この `Engine` に属するエンティティを作ります。作ったエンティティは、`add` でシーンのエンティティの子にするまで描かれません。 |
 | `createView( opt?: { offscreen?: boolean } ): MXP.RenderView` | 描く視点を作ります。視点のカメラは、シーンの `Camera` のうち `displayOut` を有効にしたものです。`offscreen` を省くと、`render` の結果が `canvas` に描かれます。 |
-| `load( project: OREngineProjectData ): Promise<void>` | シーンの JSON を読み込みます。読み込む前に、今のシーンのエンティティをすべて破棄し、再生を止めて時刻を `0` に戻します。読み込み終えると `loaded` イベントを出します。 |
-| `setSize( resolution: MTP.Vector ): void` | 描画の解像度を設定します。`canvas` の `width` と `height` も、この値になります。 |
+| `load( project: OREngineProjectData ): Promise<void>` | シーンの JSON を読み込みます。読み込む前に、今のシーンのエンティティをすべて破棄し、再生を止めて時刻を `0` に戻します。描画の解像度はシーンの解像度になります。読み込み終えると `loaded` イベントを出します。 |
+| `setSize( resolution: MTP.Vector ): void` | 描画の解像度を設定します。`canvas` の `width` と `height` も、この値になります。シーンの解像度（`resolution`）は変わりません。次に `load` を呼ぶと、シーンの解像度に戻ります。 |
 | `compileShaders( view: MXP.RenderView, onProgress?: ( loaded: number, total: number ) => void ): Promise<void>` | シーンのシェーダーを、`view` で描くときの分だけコンパイルします。`onProgress` には、コンパイルを終えた数と全体の数が渡されます。 |
 | `update(): number` | 時刻を進め、シーンのエンティティとコンポーネントを1フレーム分更新します。前のフレームからの経過時間（秒）を返します。 |
 | `render( view: MXP.RenderView ): void` | 直前の `update` の後の状態を、`view` の視点で描きます。`update` を1回も呼んでいないときは、何も描きません。 |

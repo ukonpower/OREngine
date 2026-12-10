@@ -36,7 +36,7 @@ npm install
 
 `init.ts` が利用側リポジトリに以下を生成します（既存のファイルは上書きしません）。
 
-- `project/` — プロジェクトデータ（`scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）。エディタの操作の状態（開いているシーン・選択・パネルの配置など）は `editor.local.json` に書かれるので、`.gitignore` に入れてください
+- `project/` — プロジェクトデータ（`orengine.json` / `scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）。エディタの操作の状態（開いているシーン・選択・パネルの配置など）は `editor.local.json` に書かれるので、`.gitignore` に入れてください
 - `tsconfig.json` — パスエイリアスを submodule に向けた TypeScript 設定
 - `package.json` — `dev` / `player:build` / `editor:build` の scripts と、実行に必要な `tsx`（依存パッケージはすべて OREngine 側が持ちます）
 
@@ -50,11 +50,19 @@ npm run dev
 
 `project/Resources/Components/<グループ>/<名前>/index.ts` に `MXP.Component` を継承したクラスを export すると、コンポーネントとして自動で認識されます。
 
-レンダラーは環境変数で切り替えられます（デフォルトは webgl）。
+描画方式（WebGL / WebGPU）と player のタイトルは、プロジェクトの `orengine.json` に書きます。このファイルは必須で、無いと dev・ビルドの起動時にエラーで止まります。
 
-```bash
-ORENGINE_RENDERER=webgpu npm run dev
+```json
+{
+	"title": "my-intro",
+	"backend": "webgpu"
+}
 ```
+
+- `title`: player の `document.title`
+- `backend`: `webgl` か `webgpu`。dev サーバーの起動中に書き換えたときは、dev サーバーを立て直すと反映されます
+
+出力の解像度（`resolution/width` / `resolution/height`。既定は 1920x1080）は、`timeline/*` と同じくシーンのファイルに書きます。エディタでは Renderer パネルの Resolution で変えられます。
 
 #### 軽量レンダラー
 
@@ -267,11 +275,11 @@ npm run dev   # WebGL レンダラー + demo-webgl で開発サーバー起動
 npm run wgpu  # WebGPU レンダラー + demo-webgpu で開発サーバー起動
 ```
 
-アクティブなプロジェクトとレンダラーは環境変数で切り替えます。`ORENGINE_PROJECT` に未存在の名前を指定すると、テンプレートから新しいプロジェクトが生成されます。
+アクティブなプロジェクトは環境変数で切り替えます。レンダラーはプロジェクトの `orengine.json` の `backend` で決まり、`ORENGINE_RENDERER` を渡すとそれより優先されます（headless で動かすとき・一時的に試すとき）。`ORENGINE_PROJECT` に未存在の名前を指定すると、テンプレートから新しいプロジェクトが生成されます（`backend` は `ORENGINE_RENDERER` の webgl / webgpu、無ければ webgl）。
 
 ```bash
 ORENGINE_PROJECT=<name> npm run dev                        # デフォルトは demo-webgl
-ORENGINE_RENDERER=<webgl|webgpu|headless> npm run dev      # デフォルトは webgl
+ORENGINE_RENDERER=<webgl|webgpu|headless> npm run dev      # orengine.json の backend を上書きする
 ```
 
 WebGPU の dev サーバーは HTTPS で立ち、証明書は自己署名のものが自動生成されます。mkcert 等で作った証明書を使う場合はパスを環境変数で渡します。

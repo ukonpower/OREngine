@@ -58,8 +58,6 @@ export const storyEmptyScene: OREngineProjectData = {
 export const storyEditorData: MXP.SerializeField = {
 	enableRender: true,
 	'viewports/main/resolutionScale': 0.5,
-	'resolution/width': 1920,
-	'resolution/height': 1080,
 	viewType: 'render',
 	'frameLoop/enabled': false,
 	'frameLoop/start': 0,

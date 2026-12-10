@@ -9,5 +9,5 @@ initResouces();
 startPlayer( {
 	sceneData: SceneData as any,
 	initResourceInstances,
-	title: __OR_PROJECT_NAME__,
+	title: __OR_PROJECT_TITLE__,
 } );
