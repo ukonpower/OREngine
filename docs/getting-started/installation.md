@@ -2,10 +2,6 @@
 
 OREngine は、作品のリポジトリに git submodule として追加して使います。次の手順で submodule を追加し、プロジェクトを作成して、エディタを起動します。
 
-![手順を終えて開いたエディタ](../images/install-editor.png)
-
-*手順を終えて開いた、何も置いていないシーンのエディタ*
-
 ## 必要な環境
 
 - Node.js 24
@@ -34,9 +30,9 @@ git submodule add https://github.com/ukonpower/OREngine.git orengine
 (cd orengine && npm run shader-minifier:setup)
 ```
 
-shader_minifier 1.6.0 は `~/Documents/application/shader_minifier/` に置かれます。mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。
+shader_minifier は `~/Documents/application/shader_minifier/` に置かれます。mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。
 
-OREngine は、開発サーバーでもシェーダーを minify します。minify で壊れるシェーダーに、開発中に気づくためです。shader_minifier を実行できないときは、警告を表示し、minify せずに続けます。このとき、player ビルドの `out.html` は本来の大きさより大きくなります。
+shader_minifier を実行できない環境でも、エディタと player ビルドは動きます。ただし、シェーダーが minify されないので、`out.html` は本来の大きさより大きくなります。
 
 ### 3. プロジェクトを作成する
 
@@ -55,7 +51,9 @@ npm install
 npm run dev
 ```
 
-ターミナルに表示された URL（既定では `http://localhost:3000`）をブラウザで開くと、エディタが表示されます。3000 番のポートが使われているときは、空いている次の番号で起動します。
+ターミナルに表示された URL（既定では `http://localhost:3000`）をブラウザで開くと、次のエディタが表示されます。3000 番のポートが使われているときは、空いている次の番号で起動します。
+
+![何も置いていないシーンを開いたエディタ](../images/install-editor.png)
 
 ## 作成されるファイル
 
@@ -78,7 +76,6 @@ your-repo/
 
 - `project/` と `tsconfig.json` がすでにあるときは、作成しません。
 - `package.json` には、同じ名前の script が無いときだけ追加します。devDependencies には、scripts の実行に使う `tsx` を追加します。
-- OREngine の依存パッケージは、すべて `orengine/` 側にインストールされます。
 
 | script | 内容 |
 | --- | --- |

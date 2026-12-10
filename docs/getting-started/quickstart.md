@@ -4,8 +4,6 @@
 
 ![speed を 2 にした Spin を付けた立方体のシーン](../images/quickstart-field.png)
 
-*このページの手順で作るシーン*
-
 ## 1. 立方体・ライト・カメラを置く
 
 Hierarchy パネルの `Root` を右クリックし、**Add Entity** から次の3つを追加します。
@@ -18,9 +16,7 @@ Hierarchy パネルの `Root` を右クリックし、**Add Entity** から次�
 
 ![Root の右クリックメニュー](../images/quickstart-add-entity.png)
 
-*Root の右クリックメニューの Add Entity › Samples*
-
-`SampleCube` は、`init.ts` が作成したサンプルのコンポーネントです。`SampleCube` を付けたエンティティには、立方体の `Mesh` が付きます。
+`SampleCube` は、立方体の `Mesh` を付けるサンプルのコンポーネントです。`init.ts` が作成します。
 
 追加したエンティティは、どれも原点に置かれます。Hierarchy パネルで `Camera` と `Light` を選び、Property パネルの `position` を次の値にします。数値の欄をクリックすると、値を入力できます。
 
@@ -29,15 +25,13 @@ Hierarchy パネルの `Root` を右クリックし、**Add Entity** から次�
 | `Camera` | 0, 0, 5 |
 | `Light` | 2, 3, 4 |
 
-`Camera` は -Z の方向を向いているので、z を 5 にすると原点の立方体が正面に映ります。`Light` の種類は、既定ではスポットライトです。
+`Camera` は -Z の方向を向いているので、z を 5 にすると原点の立方体が正面に映ります。
 
 ビューポートにポインタを置いて Esc キーを押すと、エディタのカメラが `Camera` の位置と向きに合います。
 
 Ctrl+S（macOS では Cmd+S）でシーンを保存します。シーンは `project/scenes/main.json` に保存されます。
 
 ![Camera の位置から見たシーン](../images/quickstart-scene.png)
-
-*`Camera` の位置から見た立方体*
 
 ## 2. 立方体を回すコンポーネントを書く
 
@@ -66,8 +60,6 @@ export class Spin extends MXP.Component {
 ファイルを保存すると、エディタが読み込み直されます。Hierarchy パネルで `SampleCube` を選び、Property パネルの **Add Component** から **Objects › Spin** を選びます。メニューの区分は、`Components/` の下のディレクトリ名です。
 
 ![Add Component のメニュー](../images/quickstart-add-component.png)
-
-*Add Component のメニューの Objects › Spin*
 
 Timeline パネルの ▶ を押すと、タイムラインが再生され、立方体が回ります。Ctrl+S でシーンを保存します。
 
@@ -134,8 +126,6 @@ python3 -m http.server --directory project/dist/player 8080
 ブラウザで `http://localhost:8080/out.html` を開き、**Play** を押すと再生が始まります。**Full Screen** を押すと、全画面に切り替わります。
 
 ![out.html を開いたときの画面](../images/quickstart-player-start.png)
-
-*`out.html` を開いたときの、Full Screen と Play のボタン*
 
 ## 次に読むページ
 

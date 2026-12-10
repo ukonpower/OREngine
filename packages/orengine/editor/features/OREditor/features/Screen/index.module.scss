@@ -117,7 +117,7 @@
 	left: 8px;
 	z-index: var(--or-z-content);
 	padding: 2px 6px;
-	font-family: monospace;
+	font-family: var(--or-font-family-mono);
 	font-size: var(--or-font-sm);
 	color: var(--or-text);
 	background: var(--or-bg-float);

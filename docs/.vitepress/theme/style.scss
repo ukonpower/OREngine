@@ -1,14 +1,13 @@
 // 色は uipower のトークン（--or-*）をそのまま使う。値はここに書き写さない
-@use '../../../packages/uipower/styles/tokens';
+@use 'uipower/styles/tokens';
 
 :root {
 	// uipower に無いのは強調（リンクのホバー・主ボタン・選択中の項目）の明るいグレーだけ
 	--or-docs-accent: #e8e8e8;
 	--or-docs-accent-ink: var(--or-bg-base);
-	--or-docs-mono: ui-monospace, Menlo, monospace;
 
-	--vp-font-family-base: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-	--vp-font-family-mono: var(--or-docs-mono);
+	--vp-font-family-base: var(--or-font-family);
+	--vp-font-family-mono: var(--or-font-family-mono);
 
 	--vp-c-bg: var(--or-bg-base);
 	--vp-c-bg-alt: var(--or-bg-panel);
@@ -112,23 +111,34 @@ body {
 	font-size: 14px;
 
 	&__version {
-		font-family: var(--or-docs-mono);
+		font-family: var(--or-font-family-mono);
 		font-size: 12px;
 		color: var(--or-text-dim);
 	}
 
 	&__link {
+		display: flex;
 		color: var(--or-text-muted);
-		text-decoration: none;
 
 		&:hover {
 			color: var(--or-docs-accent);
+		}
+
+		.or-icon {
+			width: 20px;
+			height: 20px;
 		}
 	}
 
 	@media (max-width: 767px) {
 		display: none;
 	}
+}
+
+.or-icon {
+	flex: none;
+	width: 16px;
+	height: 16px;
 }
 
 /*-------------------------------
@@ -290,27 +300,6 @@ body {
 
 	figure {
 		margin: 24px 0;
-	}
-
-	figcaption,
-	.or-caption {
-		margin-top: 8px;
-		font-size: 13px;
-		line-height: 1.6;
-		color: var(--or-text-dim);
-	}
-
-	// 画像の直後の斜体の段落をキャプションとして扱う（Markdown の ![...](...) + *...*）
-	p:has(> img) {
-		margin-bottom: 8px;
-	}
-
-	p:has(> img) + p > em:only-child {
-		display: block;
-		font-style: normal;
-		font-size: 13px;
-		line-height: 1.6;
-		color: var(--or-text-dim);
 	}
 
 	table {
@@ -540,18 +529,26 @@ body {
 	}
 
 	&__links {
-		margin: 0;
-		padding: 0;
-		list-style: none;
 		display: flex;
-		flex-direction: column;
-		gap: 4px;
+		flex-wrap: wrap;
+		gap: 8px 28px;
 		font-size: 14px;
-		color: var(--or-text-dim);
+	}
+
+	a.or-home__link {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		color: var(--or-text-muted);
+		text-decoration: none;
+
+		&:hover {
+			color: var(--or-docs-accent);
+		}
 	}
 
 	&__version {
-		font-family: var(--or-docs-mono);
+		font-family: var(--or-font-family-mono);
 		color: var(--or-text);
 	}
 
@@ -559,9 +556,6 @@ body {
 		flex: 1 1 520px;
 		min-width: 0;
 		margin: 0;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
 
 		img {
 			width: 100%;
@@ -569,11 +563,6 @@ body {
 			object-fit: cover;
 			border-radius: var(--or-radius);
 			background-color: var(--or-bg-panel);
-		}
-
-		figcaption {
-			font-size: 13px;
-			color: var(--or-text-dim);
 		}
 	}
 

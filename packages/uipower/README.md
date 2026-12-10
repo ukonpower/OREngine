@@ -52,7 +52,9 @@ export const App = () => {
 
 ## トークン
 
-色・文字サイズ・余白・角丸・寸法・重なり順は、すべて `styles/_tokens.scss` の CSS 変数 `--or-*` で決めている。各部品は `var(--or-*)` で参照するので、利用側で同じ変数を上書きすれば見た目が変わる。
+色・書体・文字サイズ・余白・角丸・寸法・重なり順は、すべて `styles/_tokens.scss` の CSS 変数 `--or-*` で決めている。各部品は `var(--or-*)` で参照するので、利用側で同じ変数を上書きすれば見た目が変わる。
+
+書体は Inter（`fonts/Inter/`。ラテン文字のサブセットで、ライセンスは同じディレクトリの `LICENSE`）を `_tokens.scss` の `@font-face` で読む。和文は `--or-font-family` の後ろに並べた OS のフォントで描く。
 
 SP（幅 900px 以下）では、寸法のトークンが指で触れる大きさへ切り替わる。scss から使う場合は、`@use '<uipower へのパス>/styles' as *` で `sp` / `pc` のメディアクエリと `input-frame` の mixin が使える。
 

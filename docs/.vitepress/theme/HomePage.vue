@@ -9,6 +9,8 @@ import postSsao from '@scene-shots/post-ssao-webgl.png';
 import postSsr from '@scene-shots/post-ssr-webgl.png';
 import rendererLite from '@scene-shots/renderer-lite-webgl.png';
 
+import GitHubIcon from './GitHubIcon.vue';
+
 import type { OREngineThemeConfig } from '../config';
 
 const { theme } = useData<OREngineThemeConfig>();
@@ -55,14 +57,21 @@ const examples = [
 					<a class="or-button or-button--primary" :href="withBase( '/getting-started/installation' )">インストール手順を見る</a>
 					<a class="or-button" :href="theme.editorDemoUrl" target="_blank" rel="noreferrer">エディタのデモを開く ↗</a>
 				</div>
-				<ul class="or-home__links">
-					<li>最新バージョン: <span class="or-home__version">v{{ theme.version }}</span>（<a :href="`${theme.releasesUrl}/tag/v${theme.version}`" target="_blank" rel="noreferrer">リリースノートを見る ↗</a>）</li>
-					<li><a :href="theme.githubUrl" target="_blank" rel="noreferrer">GitHub でソースを見る ↗</a></li>
-				</ul>
+				<div class="or-home__links">
+					<a class="or-home__link" :href="theme.githubUrl" target="_blank" rel="noreferrer">
+						<GitHubIcon />
+						<span>GitHub でソースを見る</span>
+					</a>
+					<a class="or-home__link" :href="`${theme.releasesUrl}/tag/v${theme.version}`" target="_blank" rel="noreferrer">
+						<svg class="or-icon" viewBox="0 0 16 16" aria-hidden="true">
+							<path fill="currentColor" d="M1 7.775V2.75C1 1.784 1.784 1 2.75 1h5.025c.464 0 .91.184 1.238.513l6.25 6.25a1.75 1.75 0 0 1 0 2.474l-5.026 5.026a1.75 1.75 0 0 1-2.474 0l-6.25-6.25A1.752 1.752 0 0 1 1 7.775Zm1.5 0c0 .066.026.13.073.177l6.25 6.25a.25.25 0 0 0 .354 0l5.025-5.025a.25.25 0 0 0 0-.354l-6.25-6.25a.25.25 0 0 0-.177-.073H2.75a.25.25 0 0 0-.25.25ZM6 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2Z" />
+						</svg>
+						<span><span class="or-home__version">v{{ theme.version }}</span> のリリースノートを見る</span>
+					</a>
+				</div>
 			</div>
 			<figure class="or-home__figure">
-				<img :src="mainScene" alt="demo-webgl の main シーン">
-				<figcaption>demo-webgl の main シーン</figcaption>
+				<img :src="mainScene" alt="OREngine で描画したシーン">
 			</figure>
 		</section>
 

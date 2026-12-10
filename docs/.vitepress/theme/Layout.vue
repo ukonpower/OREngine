@@ -3,6 +3,8 @@ import { computed } from 'vue';
 import { useData } from 'vitepress';
 import DefaultTheme from 'vitepress/theme-without-fonts';
 
+import GitHubIcon from './GitHubIcon.vue';
+
 import type { OREngineThemeConfig } from '../config';
 
 const { theme, page } = useData<OREngineThemeConfig>();
@@ -34,7 +36,9 @@ const breadcrumb = computed( () => {
 		<template #nav-bar-content-after>
 			<div class="or-nav-extra">
 				<span class="or-nav-extra__version">v{{ theme.version }}</span>
-				<a class="or-nav-extra__link" :href="theme.githubUrl" target="_blank" rel="noreferrer">GitHub ↗</a>
+				<a class="or-nav-extra__link" :href="theme.githubUrl" target="_blank" rel="noreferrer" aria-label="GitHub">
+					<GitHubIcon />
+				</a>
 			</div>
 		</template>
 		<template #doc-before>

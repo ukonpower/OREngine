@@ -70,6 +70,8 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 			alias: {
 				// 例の画像は tests/scene-shots の PNG をそのまま使う
 				'@scene-shots': path.join( repoRoot, 'tests/scene-shots' ),
+				// vite の解決を通して読むと、トークンの @font-face の url() が uipower の位置から解決される
+				uipower: path.join( repoRoot, 'packages/uipower' ),
 			},
 		},
 	},

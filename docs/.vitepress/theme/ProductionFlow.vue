@@ -29,6 +29,5 @@
 				<p class="or-flow__note">自己解凍する HTML ファイル1つ</p>
 			</div>
 		</div>
-		<figcaption>エディタとコードエディタで <code>project/</code> のファイルを編集し、<code>npm run player:build</code> で <code>out.html</code> に出力する流れ</figcaption>
 	</figure>
 </template>
