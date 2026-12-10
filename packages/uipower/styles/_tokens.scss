@@ -1,15 +1,5 @@
 @use './mixin' as *;
 
-// Blender（4.x）の UI と同じ Inter。ラテン文字のサブセットだけを同梱し、和文は font-family の後ろのフォントで描く
-@font-face {
-	font-family: "Inter";
-	font-style: normal;
-	font-display: swap;
-	font-weight: 100 900;
-	src: url("../fonts/Inter/inter-latin-wght-normal.woff2") format("woff2-variations");
-	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
 // エディタのデザイントークン。色・文字サイズ・余白・角丸・寸法はすべてここで定義し、
 // 各コンポーネントは var(--or-*) で参照する。ドキュメントサイト（docs/）もこのファイルだけを読んで色を合わせる
 :root {
@@ -37,9 +27,9 @@
 	--or-drop-zone: color-mix(in srgb, var(--or-focus) 15%, transparent);
 	--or-drop-zone-border: color-mix(in srgb, var(--or-focus) 60%, transparent);
 
-	// 書体。等幅の Menlo は Blender の等幅（DejaVu Sans Mono）と同じ系統
-	--or-font-family: "Inter", "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
-	--or-font-family-mono: ui-monospace, Menlo, "DejaVu Sans Mono", monospace;
+	// 書体。フォントの実体は fonts.css で読む。欧文は Blender（4.x）の UI と同じ Inter、和文は Inter と字面の近い Noto Sans JP。等幅の中の和文も Noto Sans JP で描く
+	--or-font-family: "Inter Variable", "Noto Sans JP Variable", sans-serif;
+	--or-font-family-mono: "JetBrains Mono Variable", "Noto Sans JP Variable", monospace;
 
 	// 文字サイズ
 	--or-font-xs: 10px;

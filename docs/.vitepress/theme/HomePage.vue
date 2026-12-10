@@ -9,6 +9,7 @@ import postSsao from '@scene-shots/post-ssao-webgl.png';
 import postSsr from '@scene-shots/post-ssr-webgl.png';
 import rendererLite from '@scene-shots/renderer-lite-webgl.png';
 
+import { editorSceneUrl } from './editorScene';
 import GitHubIcon from './GitHubIcon.vue';
 
 import type { OREngineThemeConfig } from '../config';
@@ -34,14 +35,14 @@ const features = [
 	},
 ];
 
-// tests/scene-shots の、描画の機能ごとのシーン（WebGL）
+// tests/scene-shots の、描画の機能ごとのシーン（WebGL）。押すとそのシーンをエディタのデモで開く
 const examples = [
-	{ src: materialPbr, caption: 'PBR マテリアル' },
-	{ src: lightMulti, caption: '複数のスポットライトと影' },
-	{ src: postSsr, caption: 'スクリーンスペース反射（SSR）' },
-	{ src: postSsao, caption: 'スクリーンスペースのアンビエントオクルージョン（SSAO）' },
-	{ src: compute, caption: 'GPU で計算したパーティクル（Compute）' },
-	{ src: rendererLite, caption: '軽量レンダラー' },
+	{ src: materialPbr, scene: 'material-pbr', caption: 'PBR マテリアル' },
+	{ src: lightMulti, scene: 'light-multi', caption: '複数のスポットライトと影' },
+	{ src: postSsr, scene: 'post-ssr', caption: 'スクリーンスペース反射（SSR）' },
+	{ src: postSsao, scene: 'post-ssao', caption: 'スクリーンスペースのアンビエントオクルージョン（SSAO）' },
+	{ src: compute, scene: 'compute', caption: 'GPU で計算したパーティクル（Compute）' },
+	{ src: rendererLite, scene: 'renderer-lite', caption: '軽量レンダラー' },
 ];
 </script>
 
@@ -54,8 +55,8 @@ const examples = [
 				<p class="or-home__lead">64KB intro を作るための、WebGL / WebGPU の 3D エンジンとエディタです。</p>
 				<p class="or-home__desc">ブラウザで動くエディタでシーンを作り、コンポーネントを TypeScript で、シェーダーを GLSL / WGSL で書きます。作ったシーンは、自己解凍する HTML ファイル1つに出力できます。</p>
 				<div class="or-home__actions">
-					<a class="or-button or-button--primary" :href="withBase( '/getting-started/installation' )">インストール手順を見る</a>
-					<a class="or-button" :href="theme.editorDemoUrl" target="_blank" rel="noreferrer">エディタのデモを開く ↗</a>
+					<a class="or-button or-button--primary" :href="theme.editorDemoUrl" target="_blank" rel="noreferrer">エディタのデモを開く ↗</a>
+					<a class="or-button" :href="withBase( '/getting-started/installation' )">インストール手順を見る</a>
 				</div>
 				<div class="or-home__links">
 					<a class="or-home__link" :href="theme.githubUrl" target="_blank" rel="noreferrer">
@@ -88,11 +89,13 @@ const examples = [
 		<section class="or-home__section">
 			<h2 class="or-home__heading">描画の例</h2>
 			<div class="or-home__examples">
-				<figure v-for="example in examples" :key="example.caption">
+				<a v-for="example in examples" :key="example.caption" class="or-home__example" :href="editorSceneUrl( theme.editorDemoUrl, example.scene )" target="_blank" rel="noreferrer">
 					<img :src="example.src" :alt="example.caption">
-					<figcaption>{{ example.caption }}</figcaption>
-				</figure>
+					<span class="or-home__example-caption">{{ example.caption }}</span>
+					<span class="or-home__example-open">エディタのデモで開く ↗</span>
+				</a>
 			</div>
+			<p class="or-home__more"><a :href="withBase( '/samples/' )">サンプルの一覧を見る</a></p>
 		</section>
 
 	</div>

@@ -60,6 +60,8 @@ export const sceneFilePath = ( projectDir: string, scene?: string ) => {
 
 const projectAliases = ( projectDir: string, scene?: string ) => [
 	{ find: /^@or-scene$/, replacement: sceneFilePath( projectDir, scene ) },
+	// 全シーンのディレクトリ。static ビルドが import.meta.glob で全シーンを引く
+	{ find: /^@or-scenes\//, replacement: path.join( projectDir, 'scenes' ) + '/' },
 	{ find: /^@or-editor$/, replacement: path.join( projectDir, 'editor.json' ) },
 	{ find: /^@or-resources\/(.*)$/, replacement: path.join( projectDir, 'Resources/$1' ) },
 	// プロジェクトのエディタ拡張（パネル）。player ビルドのエントリからは辿られないので焼き込まれない
@@ -393,6 +395,8 @@ export const createStaticConfig = ( opts: StaticConfigOptions ): UserConfig => {
 		define: {
 			BASE_PATH: defineBasePath( opts.basePath ),
 			__OR_PROJECT_NAME__: JSON.stringify( path.basename( opts.projectDir ) ),
+			// URL で ?scene= を指定しないときに開くシーン
+			__OR_DEFAULT_SCENE__: JSON.stringify( opts.scene ?? DEFAULT_SCENE_NAME ),
 		},
 	} );
 

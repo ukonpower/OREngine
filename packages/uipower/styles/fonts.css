@@ -1,0 +1,5 @@
+/* トークンの --or-font-family / --or-font-family-mono が指す書体。OS のフォントに任せると、和文・等幅が OS ごとに別の書体になって欧文と揃わないため、fontsource で配る。
+   Sass を通すと vite が @import を展開しないので、プレーンな CSS にしておき、利用側が style.scss と並べて読む */
+@import "@fontsource-variable/inter/wght.css";
+@import "@fontsource-variable/noto-sans-jp/wght.css";
+@import "@fontsource-variable/jetbrains-mono/wght.css";

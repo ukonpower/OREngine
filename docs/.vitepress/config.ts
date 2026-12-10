@@ -70,7 +70,7 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 			alias: {
 				// 例の画像は tests/scene-shots の PNG をそのまま使う
 				'@scene-shots': path.join( repoRoot, 'tests/scene-shots' ),
-				// vite の解決を通して読むと、トークンの @font-face の url() が uipower の位置から解決される
+				// トークン（style.scss）とフォント（theme/index.ts）を uipower のパッケージ名で読む
 				uipower: path.join( repoRoot, 'packages/uipower' ),
 			},
 		},
@@ -82,19 +82,54 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 		editorDemoUrl: 'https://ukonpower.github.io/OREngine/',
 		nav: [
 			{ text: 'はじめに', link: '/getting-started/what-is-orengine', activeMatch: '/getting-started/' },
+			{ text: 'ガイド', link: '/guide/', activeMatch: '/guide/' },
+			{ text: 'リファレンス', link: '/reference/', activeMatch: '/reference/' },
+			{ text: 'サンプル', link: '/samples/', activeMatch: '/samples/' },
 			{ text: 'リリース ↗', link: `${GITHUB_URL}/releases` },
 		],
-		sidebar: [
-			{
-				text: 'はじめに',
-				items: [
-					{ text: 'OREngine とは', link: '/getting-started/what-is-orengine' },
-					{ text: 'インストール', link: '/getting-started/installation' },
-					{ text: 'クイックスタート', link: '/getting-started/quickstart' },
-					{ text: 'アップデート', link: '/getting-started/update' },
-				],
-			},
-		],
+		// サンプルはサイドバーを持たない（1ページで、カテゴリはページ内の目次で移る）
+		sidebar: {
+			'/getting-started/': [
+				{
+					text: 'はじめに',
+					items: [
+						{ text: 'OREngine とは', link: '/getting-started/what-is-orengine' },
+						{ text: 'エディタを触る', link: '/getting-started/try-editor' },
+						{ text: 'インストール', link: '/getting-started/installation' },
+						{ text: 'クイックスタート', link: '/getting-started/quickstart' },
+						{ text: 'アップデート', link: '/getting-started/update' },
+					],
+				},
+			],
+			'/guide/': [
+				{
+					text: 'ガイド',
+					items: [
+						{ text: 'ガイドの一覧', link: '/guide/' },
+					],
+				},
+				{
+					text: 'エディタ',
+					items: [
+						{ text: 'キーフレームを打つ', link: '/guide/keyframe' },
+					],
+				},
+			],
+			'/reference/': [
+				{
+					text: 'リファレンス',
+					items: [
+						{ text: 'リファレンスの一覧', link: '/reference/' },
+					],
+				},
+				{
+					text: 'コンポーネント',
+					items: [
+						{ text: 'LookAt', link: '/reference/components/look-at' },
+					],
+				},
+			],
+		},
 		outline: {
 			level: [ 2, 3 ],
 			label: 'このページ',

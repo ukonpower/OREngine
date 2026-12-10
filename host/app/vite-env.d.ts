@@ -2,6 +2,7 @@
 
 declare const BASE_PATH: string;
 declare const __OR_PROJECT_NAME__: string;
+declare const __OR_DEFAULT_SCENE__: string;
 
 declare module '*.fs' {
 	const content: string;

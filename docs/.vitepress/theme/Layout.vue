@@ -6,17 +6,22 @@ import DefaultTheme from 'vitepress/theme-without-fonts';
 import GitHubIcon from './GitHubIcon.vue';
 
 import type { OREngineThemeConfig } from '../config';
+import type { DefaultTheme as DefaultThemeConfig } from 'vitepress';
 
 const { theme, page } = useData<OREngineThemeConfig>();
 
 // サイドバーの区分名と、今のページの題を「はじめに › インストール」の形で返す
 const breadcrumb = computed( () => {
 
-	const sidebar = theme.value.sidebar;
+	// index.md のページは、サイドバーでは /guide/ の形のリンクになる
+	const current = '/' + page.value.relativePath.replace( /\.md$/, '' ).replace( /(^|\/)index$/, '$1' );
+
+	// サイドバーはナビの区分ごとに分けている（/guide/ なら /guide/ のサイドバー）
+	const sidebars = ( theme.value.sidebar ?? {} ) as DefaultThemeConfig.SidebarMulti;
+	const key = Object.keys( sidebars ).find( ( k ) => current.startsWith( k ) );
+	const sidebar = key ? sidebars[ key ] : null;
 
 	if ( ! Array.isArray( sidebar ) ) return null;
-
-	const current = '/' + page.value.relativePath.replace( /\.md$/, '' );
 
 	for ( const group of sidebar ) {
 
