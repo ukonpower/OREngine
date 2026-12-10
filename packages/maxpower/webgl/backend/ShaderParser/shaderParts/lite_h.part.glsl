@@ -16,15 +16,38 @@
 	// くぼみの暗がり。1 で暗がりなし、0 で真っ暗。SSAO が無いので、シェーダーが自分で計算した値を lite_out の前に入れる
 	float outOcclusion = 1.0;
 
-	// dir の向きから届く環境光。空の色の決め方は defaultSky.fs と同じ（地面の色から、空の色の 2 倍へ）。
-	// 環境マップをぼかして引く代わりに、blur（0〜1）が大きいほど上下の差を縮める。
-	// 1 のときの 2/3 は、高さに比例して変わる空を半球で受けたときの明るさに当たる
-	vec3 liteEnvLight( vec3 dir, float blur ) {
+	#ifdef USE_LITE_ENV_MAP
 
-		float t = clamp( dir.y * mix( 1.0, 2.0 / 3.0, blur ) * 0.5 + 0.5, 0.0, 1.0 );
+		#include <module:pmrem>
 
-		return mix( uLiteGroundColor, uLiteSkyColor * 2.0, t );
+		// LiteRenderer に渡された環境マップ。ふつうのレンダラーが焼くものと同じ PMREM アトラスだが、
+		// 1 枚の画像から読むので、8bit に収まるよう平方根で詰めた値が入っている
+		uniform sampler2D uLiteEnvMap;
+		// 詰めるときに割った明るさの上限に、sky/intensity を掛けたもの
+		uniform float uLiteEnvScale;
 
-	}
+		// dir の向きから届く環境光。blur（0〜1）はそのまま粗さとして、ぼかしの段を選ぶのに使う
+		vec3 liteEnvLight( vec3 dir, float blur ) {
+
+			vec3 packed = getPmrem( uLiteEnvMap, dir, blur );
+
+			return packed * packed * uLiteEnvScale;
+
+		}
+
+	#else
+
+		// dir の向きから届く環境光。空の色の決め方は defaultSky.fs と同じ（地面の色から、空の色の 2 倍へ）。
+		// 環境マップをぼかして引く代わりに、blur（0〜1）が大きいほど上下の差を縮める。
+		// 1 のときの 2/3 は、高さに比例して変わる空を半球で受けたときの明るさに当たる
+		vec3 liteEnvLight( vec3 dir, float blur ) {
+
+			float t = clamp( dir.y * mix( 1.0, 2.0 / 3.0, blur ) * 0.5 + 0.5, 0.0, 1.0 );
+
+			return mix( uLiteGroundColor, uLiteSkyColor * 2.0, t );
+
+		}
+
+	#endif
 
 #endif

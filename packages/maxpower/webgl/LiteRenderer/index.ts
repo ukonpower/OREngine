@@ -6,7 +6,7 @@ import { Camera } from '../../core/Components/Camera';
 import { Mesh } from '../../core/Components/Mesh';
 import { TONE_MAP_TYPES } from '../../core/Contracts/RenderViewContract';
 import { Entity, EntityUpdateEvent } from '../../core/Entity';
-import { GLBackend } from '../backend/GLBackend';
+import { GL, GLBackend } from '../backend/GLBackend';
 import basicFrag from '../Material/shaders/basic.fs';
 import { RenderCore, RenderStack, getMaterial } from '../Renderer/RenderCore';
 import { toneMapDefines } from '../Renderer/ToneMap';
@@ -27,7 +27,7 @@ import type { PipelineConfig, RenderViewContract, RenderViewOptions, ToneMapType
 	- deferred のマテリアルは「不透明の forward」として IS_FORWARD_LIT を付けて描く。
 	  シェーダーが lite_h / lite_out の part を入れていればライティングされ、入れていなければ outColor がそのまま出る
 	- Material の既定のシェーダーは、ライティングを足したもの（shaders/basicLit.fs）に差し替えて描く
-	- 環境光は空の2色（sky/skyColor・sky/groundColor）を向きで混ぜるだけで、環境マップは持たない
+	- 環境光は空の2色（sky/skyColor・sky/groundColor）を向きで混ぜるだけ。自分では環境マップを焼かないが、焼いたものを setEnvMap で渡せる
 	- forward・ui のマテリアルは Renderer と同じ IS_FORWARD で描く（背後の画像・G バッファのテクスチャは渡らず、トーンマップも掛からない）
 	- トーンマップの式（pipeline/toneMap/type）は forwardLit のプログラムの define で選ぶ（RenderCore の _setForwardLitDefines）
 	- 露出は手動の値（pipeline/exposure/ev）を uniform で受けるだけ。HDR のバッファを持たず明るさを測れないので、Renderer のような 1x1 の露出のパスは無い
@@ -152,6 +152,11 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 	private _litSkyColor: MTP.Vector;
 	private _litGroundColor: MTP.Vector;
 
+	// envmap（setEnvMap で渡されたときだけ使う。null なら空の2色で塗る）
+
+	private _envMap: GLP.GLPowerTexture | null;
+	private _envMapScale: number;
+
 	constructor( backend: GLBackend, _engine: EngineContract ) {
 
 		super( backend );
@@ -173,10 +178,15 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 		this._litSkyColor = new MTP.Vector();
 		this._litGroundColor = new MTP.Vector();
 
+		this._envMap = null;
+		this._envMapScale = 1.0;
+
 		this._litUniforms = {
 			uLiteSkyColor: { value: this._litSkyColor, type: '3fv' },
 			uLiteGroundColor: { value: this._litGroundColor, type: '3fv' },
 			uLiteExposure: { value: 1, type: '1f' },
+			uLiteEnvMap: { value: null, type: '1i' },
+			uLiteEnvScale: { value: 1, type: '1f' },
 		};
 
 		// フィールド名は Renderer と同じにして、シーンの renderer の設定をそのまま読めるようにする
@@ -236,6 +246,44 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 			this._applyToneMap();
 
 		}, { format: { type: "select", list: [ ...TONE_MAP_TYPES ] } } );
+
+	}
+
+	/*-------------------------------
+		EnvMap
+	-------------------------------*/
+
+	// 環境の映り込みと環境光に使う画像を渡す。ふつうのレンダラーが焼くものと同じ PMREM アトラスを 1 枚の画像にしたもので、
+	// scale は 8bit へ詰めるときに割った明るさの上限。null を渡すと空の2色に戻る
+	public setEnvMap( image: HTMLImageElement | null, scale: number ) {
+
+		if ( image === null ) {
+
+			if ( this._envMap !== null ) {
+
+				this._envMap.dispose();
+				this._envMap = null;
+
+			}
+
+			this._litUniforms.uLiteEnvMap.value = null;
+
+			return;
+
+		}
+
+		if ( this._envMap === null ) {
+
+			// ぼかしの段は画像に焼いてあるので、ミップマップは作らずに読む
+			this._envMap = this.backend.createTexture().setting( { magFilter: GL.LINEAR, minFilter: GL.LINEAR } );
+
+		}
+
+		// シェーダーは左下を原点に読むので、画像の上下を入れ替えて載せる
+		this._envMap.attach( image, true );
+
+		this._envMapScale = scale;
+		this._litUniforms.uLiteEnvMap.value = this._envMap;
 
 	}
 
@@ -307,6 +355,21 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 			}
 
+			// 環境マップの有無でシェーダーの分岐が変わるので、マテリアルの define を今の状態へ合わせる
+			const hasDefine = material.defines.USE_LITE_ENV_MAP !== undefined;
+
+			if ( this._envMap !== null && ! hasDefine ) {
+
+				material.defines.USE_LITE_ENV_MAP = "";
+				material.requestUpdate();
+
+			} else if ( this._envMap === null && hasDefine ) {
+
+				delete material.defines.USE_LITE_ENV_MAP;
+				material.requestUpdate();
+
+			}
+
 		}
 
 		// directional は描くビューのカメラ基準で範囲が変わるので、render でビューごとに描く
@@ -324,6 +387,7 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		this._litSkyColor.copy( this._skyColor ).multiply( this._skyIntensity );
 		this._litGroundColor.copy( this._groundColor ).multiply( this._skyIntensity );
+		this._litUniforms.uLiteEnvScale.value = this._envMapScale * this._skyIntensity;
 		// 露出を EV で受け、トーンマップ前に掛ける倍率 2^exposure にする（PipelinePostProcess の setExposure と同じ）
 		this._litUniforms.uLiteExposure.value = Math.pow( 2, this._exposure );
 
@@ -451,6 +515,7 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 	public reset() {
 
+		this.setEnvMap( null, 1.0 );
 		this._resetSettings();
 		this._resetCaches();
 
