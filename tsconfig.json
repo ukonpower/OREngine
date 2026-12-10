@@ -108,7 +108,9 @@
     "host/vite",
     "host/runner.ts",
     "host/index.ts",
-    "host/devServerRegistry.ts"
+    "host/devServerRegistry.ts",
+    "docs/.vitepress/config.ts",
+    "docs/.vitepress/editorDemo.ts"
   ],
   "references": [
     {

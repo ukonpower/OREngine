@@ -11,9 +11,9 @@
 | `Mesh` | `packages/maxpower/core/Components/Mesh` | 描画する形。CLI や JSON から付けても形は入らない（下記） |
 | `LookAt` | `builtin/Components/Camera/LookAt` | 注視先へ向ける。field は `target`（entity 参照）。コードからは `setTarget()` |
 | `CameraOrbitAnim` | `builtin/Components/Camera/CameraOrbitAnim` | 原点の周りを回るカメラの動き |
-| `ShakeViewer` | `builtin/Components/Camera/CameraShake` | カメラの手ぶれ。**ディレクトリ名は `CameraShake` だが登録名は `ShakeViewer`** |
+| `CameraShake` | `builtin/Components/Camera/CameraShake` | カメラの手ぶれ |
 | `OrbitControls` | `builtin/Components/Camera/OrbitControls` | マウス・キーボードでカメラを動かす |
-| `ObjectRotate` | `builtin/Components/Object/ObjectRotate` | Y 軸まわりに回し続ける。field は無い（速さは固定） |
+| `ObjectRotate` | `builtin/Components/Object/ObjectRotate` | Y 軸まわりに回し続ける。`speed` で速さを変える |
 | `BLidgeClient` | `builtin/Components/Utility/BLidgeClient` | Blender（BLidge）のシーンを読み込む。ふつうは root に1つ |
 
 `builtin/` は `packages/orengine/builtin/` の略。

@@ -17,6 +17,8 @@
     "./host/runner.ts",
     "./host/index.ts",
     "./host/devServerRegistry.ts",
+    "./docs/.vitepress/config.ts",
+    "./docs/.vitepress/editorDemo.ts",
     "./scripts",
     "./tests/scene-shots",
     "./tests/render-correctness/*.ts"

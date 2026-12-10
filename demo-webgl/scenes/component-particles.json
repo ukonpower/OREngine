@@ -1,0 +1,166 @@
+{
+	"name": "component-particles",
+	"scene": {
+		"name": "root",
+		"uuid": "0",
+		"childs": [
+			{
+				"name": "Camera",
+				"uuid": "b00a879f-33ae-4242-b344-3aee1976bc51",
+				"pos": [
+					0,
+					3,
+					14
+				],
+				"rot": [
+					-0.08,
+					0,
+					0
+				],
+				"components": [
+					{
+						"name": "Camera",
+						"uuid": "0cc6d11b-f670-4c62-96c7-3f9a919616ca",
+						"props": {
+							"cameraType": "perspective",
+							"fov": 35,
+							"near": 0.1,
+							"far": 100,
+							"orthHeight": 1,
+							"focus/mode": "manual",
+							"focus/target": null,
+							"focus/distance": 6.1,
+							"focus/speed": 8,
+							"focus/fNumber": 0.3
+						}
+					}
+				]
+			},
+			{
+				"name": "Floor",
+				"uuid": "f207919e-a238-4b09-93e8-ee38bb48d21d",
+				"scale": [
+					40,
+					1,
+					40
+				],
+				"components": [
+					{
+						"name": "Shape",
+						"uuid": "4be9c986-aab5-42cd-ba68-8e8ecc67a5c5",
+						"props": {
+							"shape": "plane",
+							"pass": "deferred",
+							"color": [
+								0.5,
+								0.5,
+								0.5
+							],
+							"roughness": 0.9,
+							"metallic": 0,
+							"emission": 0,
+							"sss": 0,
+							"transmission": 0,
+							"opacity": 1,
+							"renderOrder": 0,
+							"envMap": false
+						}
+					}
+				]
+			},
+			{
+				"name": "Spot",
+				"uuid": "94066b8a-1242-44f3-9d8c-50ede9f37697",
+				"pos": [
+					2.2,
+					3.5,
+					2
+				],
+				"rot": [
+					0.3888,
+					-0.2339,
+					-0.5149
+				],
+				"components": [
+					{
+						"name": "Light",
+						"uuid": "6f0ac9e7-6b0b-4522-bd98-585a338c3a92",
+						"props": {
+							"cameraType": "perspective",
+							"fov": 51.56620156177409,
+							"near": 0.1,
+							"orthHeight": 1,
+							"focus/fNumber": 0.3,
+							"lightType": "spot",
+							"color": [
+								1,
+								1,
+								1
+							],
+							"castShadow": true,
+							"angle": 0.9,
+							"blend": 0.3,
+							"distance": 100,
+							"shadowDistance": 30,
+							"intensity": 600
+						}
+					}
+				]
+			},
+			{
+				"name": "YakiSoba",
+				"uuid": "d6935376-50b1-41ce-873d-f40cc2b48566",
+				"pos": [
+					0,
+					2,
+					0
+				],
+				"components": [
+					{
+						"name": "YakiSoba",
+						"uuid": "ef69c4a2-399b-4f51-bfb4-ade8bdd1595a"
+					}
+				]
+			},
+			{
+				"name": "Dust",
+				"uuid": "2f045950-7759-4321-aa10-bc6e104c9d0d",
+				"components": [
+					{
+						"name": "Dust",
+						"uuid": "c7b9c594-d5d5-4787-a72b-a673d36fd537"
+					}
+				]
+			}
+		]
+	},
+	"renderer": {
+		"sky/skyColor": [
+			0.1,
+			0.1,
+			0.1
+		],
+		"sky/groundColor": [
+			0.03,
+			0.03,
+			0.03
+		],
+		"sky/intensity": 1,
+		"pipeline/motionBlur/enabled": false,
+		"pipeline/ssr/enabled": false,
+		"pipeline/ssao/enabled": false,
+		"pipeline/dof/enabled": false,
+		"pipeline/lightShaft/enabled": false,
+		"pipeline/toneMap/enabled": true,
+		"pipeline/bloom/enabled": false,
+		"pipeline/sss/enabled": false,
+		"pipeline/exposure/ev": 0,
+		"pipeline/motionBlur/power": 1,
+		"pipeline/toneMap/type": "aces",
+		"pipeline/bloom/threshold": 1,
+		"pipeline/bloom/brightness": 0.1,
+		"pipeline/sss/radius": 0.05
+	},
+	"timeline/duration": 600,
+	"timeline/fps": 60
+}

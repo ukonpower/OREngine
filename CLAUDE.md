@@ -98,7 +98,7 @@ npm run player:build # player のビルドと自己解凍 html へのパック�
 npm run editor:build # エディタ込み HTML（GitHub Pages のデモ）
 npm run uipower:build # uipower の単独ビルド
 npm run storybook:dev # Storybook（port 6006）
-npm run docs:dev     # ドキュメントサイト（VitePress。他のホストからも開ける）
+npm run docs:dev     # ドキュメントサイト（VitePress。他のホストからも開ける）。/editor/ で作業中のコードのエディタのデモ（static）も配信し、ドキュメントのリンクはそこを開く
 npm run docs:build   # ドキュメントサイトのビルド（docs/.vitepress/dist）
 npm run vrt          # Storybook の VRT。見た目を変えたら実行し、意図した変更なら vrt:update で基準を更新
 npm run scene-shots  # demo の全シーンを tests/scene-shots へ撮る（ローカル Mac 専用。SCENES=foo,bar で絞る）

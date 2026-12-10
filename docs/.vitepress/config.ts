@@ -5,9 +5,21 @@ import { defineConfigWithTheme, type DefaultTheme } from 'vitepress';
 
 import pkg from '../../package.json';
 
+import { EDITOR_DEMO_DEV_BASE, editorDemoDev } from './editorDemo';
+
 const repoRoot = path.resolve( path.dirname( fileURLToPath( import.meta.url ) ), '../..' );
 
 const GITHUB_URL = 'https://github.com/ukonpower/OREngine';
+
+// GitHub Pages では /OREngine/docs/ に置く（.github/workflows/deploy-pages.yml が BASE_PATH で渡す）
+const base = process.env.BASE_PATH ?? '/';
+
+// vitepress dev docs で起動されたか
+const isDev = process.argv[ 2 ] === 'dev';
+
+// エディタのデモの URL。デプロイではドキュメントの1つ上の階層に、同じコミットのエディタのデモが置かれる。
+// docs:dev では、このサーバーが作業中のコードから配信する（editorDemo.ts）
+const editorDemoUrl = isDev ? EDITOR_DEMO_DEV_BASE : new URL( '../', `https://example.com${base}` ).pathname;
 
 export interface OREngineThemeConfig extends DefaultTheme.Config {
 	// main へのマージはリリースのときだけなので、デプロイされたサイトではこれが最新のリリースの番号になる
@@ -45,8 +57,7 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 	lang: 'ja',
 	title: 'OREngine',
 	description: '64KB intro を作るための、WebGL / WebGPU の 3D エンジンとエディタです。',
-	// GitHub Pages では /OREngine/docs/ に置く（.github/workflows/deploy-pages.yml が BASE_PATH で渡す）
-	base: process.env.BASE_PATH ?? '/',
+	base,
 	srcExclude: [ 'CLAUDE.md' ],
 	// エディタと同じくダークだけにする
 	appearance: 'force-dark',
@@ -61,6 +72,7 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 		},
 	},
 	vite: {
+		plugins: [ editorDemoDev( path.join( repoRoot, 'demo-webgl' ) ) ],
 		css: {
 			preprocessorOptions: {
 				scss: { api: 'modern-compiler' },
@@ -79,7 +91,7 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 		version: pkg.version,
 		githubUrl: GITHUB_URL,
 		releasesUrl: `${GITHUB_URL}/releases`,
-		editorDemoUrl: 'https://ukonpower.github.io/OREngine/',
+		editorDemoUrl,
 		nav: [
 			{ text: 'はじめに', link: '/getting-started/what-is-orengine', activeMatch: '/getting-started/' },
 			{ text: 'ガイド', link: '/guide/', activeMatch: '/guide/' },
@@ -111,21 +123,106 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 				{
 					text: 'エディタ',
 					items: [
+						{ text: 'エディタの画面を使う', link: '/guide/editor' },
+						{ text: 'エンティティを組む', link: '/guide/entity' },
 						{ text: 'キーフレームを打つ', link: '/guide/keyframe' },
+						{ text: 'Blender からシーンを送る', link: '/guide/blidge' },
+					],
+				},
+				{
+					text: 'コード',
+					items: [
+						{ text: 'コンポーネントを作成する', link: '/guide/component' },
+						{ text: 'フィールドを足す', link: '/guide/field' },
+						{ text: 'シェーダーを書く', link: '/guide/shader' },
+						{ text: '曲を作る', link: '/guide/music' },
+					],
+				},
+				{
+					text: '描画',
+					items: [
+						{ text: 'マテリアルとライトを設定する', link: '/guide/material-light' },
+						{ text: 'ポストエフェクトをかける', link: '/guide/post-effect' },
+						{ text: '軽量レンダラーを使う', link: '/guide/lite-renderer' },
+					],
+				},
+				{
+					text: '出力',
+					items: [
+						{ text: 'player ビルドを作る', link: '/guide/player-build' },
+						{ text: 'サイズを減らす', link: '/guide/reduce-size' },
+						{ text: 'シーン CLI で編集する', link: '/guide/scene-cli' },
 					],
 				},
 			],
+			// コンポーネントは、エディタの Add Component のメニューと同じ区分で並べる
 			'/reference/': [
 				{
 					text: 'リファレンス',
 					items: [
-						{ text: 'リファレンスの一覧', link: '/reference/' },
+						{ text: 'コンポーネントの一覧', link: '/reference/' },
+						{ text: 'ランタイム API の一覧', link: '/reference/api/' },
+						{ text: 'Library の一覧', link: '/reference/library/' },
 					],
 				},
 				{
-					text: 'コンポーネント',
+					text: 'Built-in',
 					items: [
+						{ text: 'Camera', link: '/reference/components/camera' },
+						{ text: 'Light', link: '/reference/components/light' },
+						{ text: 'Mesh', link: '/reference/components/mesh' },
+					],
+				},
+				{
+					text: 'Camera',
+					items: [
+						{ text: 'CameraOrbitAnim', link: '/reference/components/camera-orbit-anim' },
+						{ text: 'CameraShake', link: '/reference/components/camera-shake' },
 						{ text: 'LookAt', link: '/reference/components/look-at' },
+						{ text: 'OrbitControls', link: '/reference/components/orbit-controls' },
+					],
+				},
+				{
+					text: 'Object',
+					items: [
+						{ text: 'ObjectRotate', link: '/reference/components/object-rotate' },
+					],
+				},
+				{
+					text: 'Utility',
+					items: [
+						{ text: 'Animation', link: '/reference/components/animation' },
+						{ text: 'BLidgeClient', link: '/reference/components/blidge-client' },
+						{ text: 'Cloner', link: '/reference/components/cloner' },
+						{ text: 'Music', link: '/reference/components/music' },
+					],
+				},
+				{
+					text: 'コードから使うクラス',
+					items: [
+						{ text: 'BLidger', link: '/reference/components/blidger' },
+						{ text: 'GPUCompute', link: '/reference/components/gpu-compute' },
+						{ text: 'GPUComputePass', link: '/reference/components/gpu-compute-pass' },
+						{ text: 'MaterialOverride', link: '/reference/components/material-override' },
+						{ text: 'PostProcessPipeline', link: '/reference/components/post-process-pipeline' },
+					],
+				},
+				{
+					text: 'ランタイム API',
+					items: [
+						{ text: 'Engine', link: '/reference/api/engine' },
+						{ text: 'Entity', link: '/reference/api/entity' },
+						{ text: 'Component', link: '/reference/api/component' },
+						{ text: 'Geometry', link: '/reference/api/geometry' },
+						{ text: 'Material', link: '/reference/api/material' },
+						{ text: 'Resources', link: '/reference/api/resources' },
+					],
+				},
+				{
+					text: 'Library',
+					items: [
+						{ text: 'Cloner の並べ方', link: '/reference/library/cloner-layouts' },
+						{ text: '楽器', link: '/reference/library/instruments' },
 					],
 				},
 			],

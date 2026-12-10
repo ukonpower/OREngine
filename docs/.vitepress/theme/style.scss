@@ -777,7 +777,7 @@ body {
 // 本文の a の下線・色を、ボタンとカードでは打ち消す
 .vp-doc .or-open,
 .vp-doc .or-open-button a,
-.vp-doc .or-samples__card {
+.vp-doc .or-samples__card a {
 	text-decoration: none;
 }
 
@@ -826,7 +826,7 @@ body {
 			object-fit: cover;
 		}
 
-		&:hover img {
+		a:hover img {
 			outline: 1px solid var(--or-text-dim);
 		}
 	}
@@ -837,9 +837,33 @@ body {
 		color: var(--or-text);
 	}
 
+	&__description {
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--or-text-muted);
+	}
+
+	&__related {
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--or-text-dim);
+
+		a {
+			color: var(--or-text-muted);
+
+			&:hover {
+				color: var(--or-text);
+			}
+		}
+	}
+
 	&__open {
 		font-size: 13px;
 		color: var(--or-text-dim);
+
+		&:hover {
+			color: var(--or-text);
+		}
 	}
 
 	@media (max-width: 767px) {

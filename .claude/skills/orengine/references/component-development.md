@@ -329,7 +329,7 @@ WebGPU: `material.wgsl` を差し替えて `MXP.requestShaderReload()` を呼ぶ
 | 1 | `commitFrameImpl` | フレームの冒頭。前フレームの描画が終わったあと | 前フレームの値を「前回値」として確定させる（Camera が前フレームの行列を保存している） |
 | 2 | `updateImpl` | シーンツリーを親から順に。各エンティティで自分のコンポーネント → 自分の行列更新 → 子 | transform の更新・uniform の更新・データ取得。**ふつうはこれだけで足りる** |
 | 3 | `postUpdateImpl` | 全エンティティの update のあと、行列を再計算する前 | 他のエンティティの update 結果に依存して transform を決める（LookAt が注視先の位置を読む） |
-| 4 | `prepareRenderImpl` | 全エンティティの行列（`matrixWorld`）が確定したあと、描画の直前 | 確定したワールド座標を使う計算・描画用の値の最終調整（Camera のビュー行列、ShakeViewer の揺れ） |
+| 4 | `prepareRenderImpl` | 全エンティティの行列（`matrixWorld`）が確定したあと、描画の直前 | 確定したワールド座標を使う計算・描画用の値の最終調整（Camera のビュー行列、CameraShake の揺れ） |
 
 同じエンティティ内のコンポーネントは `order`（小さい順）で呼ばれる。
 
