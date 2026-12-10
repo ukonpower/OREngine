@@ -29,7 +29,8 @@ export interface OREngineThemeConfig extends DefaultTheme.Config {
 	editorDemoUrl: string;
 }
 
-// コードの色。値は uipower のトークン（packages/uipower/styles/_tokens.scss）を CSS 変数のまま参照し、サイトに書き写さない
+// コードの色。白黒だけにし、明るさで役割を分ける（キーワードと記号は暗く、関数と型はいちばん明るく）。
+// 値は uipower のトークン（packages/uipower/styles/_tokens.scss）を CSS 変数のまま参照し、サイトに書き写さない
 const codeTheme = {
 	name: 'orengine',
 	type: 'dark' as const,
@@ -39,16 +40,29 @@ const codeTheme = {
 	},
 	tokenColors: [
 		{
-			scope: [ 'comment', 'punctuation.definition.comment' ],
+			scope: [ 'punctuation', 'meta.brace', 'keyword.operator' ],
 			settings: { foreground: 'var(--or-text-dim)' },
 		},
 		{
-			scope: [ 'keyword', 'storage', 'storage.type', 'storage.modifier', 'variable.language', 'constant.language', 'entity.name.tag' ],
+			// GLSL の型（float・void）は、関数の外では storage.type.glsl、中では C の文法の storage.type.built-in.primitive.c になる
+			scope: [ 'keyword', 'storage', 'storage.type', 'storage.modifier', 'variable.language', 'constant.language', 'keyword.operator.new', 'keyword.operator.expression', 'keyword.control.directive', 'punctuation.definition.directive', 'meta.preprocessor', 'storage.type.glsl', 'storage.type.built-in.primitive.c' ],
+			settings: { foreground: 'var(--or-text-dim)' },
+		},
+		{
+			scope: [ 'string', 'punctuation.definition.string', 'constant.numeric', 'constant.other' ],
 			settings: { foreground: 'var(--or-text)' },
 		},
 		{
-			scope: [ 'string', 'constant.numeric' ],
-			settings: { foreground: 'var(--or-text)' },
+			scope: [ 'entity.name.function', 'support.function', 'variable.function', 'meta.function-call entity.name.function', 'entity.name.type', 'entity.name.class', 'entity.other.inherited-class', 'support.type', 'support.class' ],
+			settings: { foreground: 'var(--or-docs-accent)' },
+		},
+		{
+			scope: [ 'variable.parameter', 'variable.other', 'meta.object-literal.key', 'variable.other.property' ],
+			settings: { foreground: 'var(--or-text-muted)' },
+		},
+		{
+			scope: [ 'comment', 'punctuation.definition.comment' ],
+			settings: { foreground: 'color-mix(in srgb, var(--or-text-dim) 70%, var(--or-bg-panel))', fontStyle: 'italic' },
 		},
 	],
 };
