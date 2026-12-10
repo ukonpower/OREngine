@@ -15,6 +15,8 @@ export class ObjectRotate extends MXP.Component {
 
 		this.rotQuaternion = new MTP.Quaternion();
 
+		this.field( "speed", () => this.speed, ( v: number ) => this.speed = v, { step: 0.1 } );
+
 	}
 
 	protected updateImpl( event: MXP.ComponentUpdateEvent ): void {

@@ -95,7 +95,8 @@
     "**/*.tsx",
     ".storybook/preview.tsx",
     ".storybook/decorators/**/*.tsx",
-    ".storybook/fixtures/**/*.ts"
+    ".storybook/fixtures/**/*.ts",
+    "docs/.vitepress/**/*.ts"
   ],
   "exclude": [
     "node_modules",
@@ -107,7 +108,9 @@
     "host/vite",
     "host/runner.ts",
     "host/index.ts",
-    "host/devServerRegistry.ts"
+    "host/devServerRegistry.ts",
+    "docs/.vitepress/config.ts",
+    "docs/.vitepress/editorDemo.ts"
   ],
   "references": [
     {

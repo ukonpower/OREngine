@@ -31,6 +31,8 @@
     "shader-minifier:setup": "bash scripts/setup-shader-minifier.sh",
     "storybook:dev": "storybook dev -p 6006",
     "storybook:build": "storybook build",
+    "docs:dev": "vitepress dev docs --host",
+    "docs:build": "vitepress build docs",
     "vrt": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts",
     "vrt:update": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts --update-snapshots",
     "scene-shots": "playwright test -c tests/scene-shots/playwright.config.ts",
@@ -39,6 +41,9 @@
     "typecheck": "tsc --noEmit && find packages -name '*.scss' | xargs -I{} sass --load-path=packages/uipower --no-source-map --quiet {} /dev/null"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.1",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/noto-sans-jp": "^5.3.2",
     "@rollup/plugin-terser": "^1.0.0",
     "express": "^5.2.1",
     "mediabunny": "^1.38.1",
@@ -78,7 +83,8 @@
     "terser": "^5.36.0",
     "tsx": "^4.19.0",
     "typescript": "^5.6.3",
-    "vite": "^8.0.10"
+    "vite": "^8.0.10",
+    "vitepress": "^1.6.4"
   },
   "volta": {
     "node": "24.12.0"

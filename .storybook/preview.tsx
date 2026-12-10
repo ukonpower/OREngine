@@ -1,3 +1,4 @@
+import 'uipower/styles/fonts.css';
 import 'uipower/styles/style.scss';
 import 'orengine/editor/styles/tokens.scss';
 

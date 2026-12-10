@@ -1,7 +1,7 @@
 import * as MTP from 'mathpower';
 import * as MXP from 'maxpower';
 
-export class ShakeViewer extends MXP.Component {
+export class CameraShake extends MXP.Component {
 
 	private shakePower: number;
 	private shakeSpeed: number;

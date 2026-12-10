@@ -1,5 +1,6 @@
-# main 向けの PR ごとにエディタデモ + Storybook を gh-pages の pr-preview/pr-<番号>/ へデプロイする
-# （配置は本番と同じミラー構成: ルート = デモ / storybook/ = Storybook）
+# main 向けの PR ごとにエディタデモ + Storybook + ドキュメントサイトを gh-pages の pr-preview/pr-<番号>/ へデプロイする
+# （配置は本番と同じミラー構成: ルート = デモ / storybook/ = Storybook / docs/ = ドキュメントサイト。
+# ドキュメントの「エディタのデモで開く」は1つ上の階層を開くので、同じ PR のデモでシーンが開く）
 # URL は action が PR にコメントで貼り、クローズ/マージで自動削除される
 # fork からの PR は GITHUB_TOKEN に write 権限が無いため対象外
 name: pr-preview
@@ -40,6 +41,11 @@ jobs:
         run: npm run storybook:build
         env:
           SKIP_SHADER_MINIFIER: "true"
+      - name: Build docs
+        if: github.event.action != 'closed'
+        run: npm run docs:build
+        env:
+          BASE_PATH: /OREngine/pr-preview/pr-${{ github.event.pull_request.number }}/docs/
       - name: Assemble site
         if: github.event.action != 'closed'
         run: |
@@ -47,13 +53,14 @@ jobs:
           cp -r demo-webgl/dist/static/. site/
           mv site/static.html site/index.html
           cp -r storybook-static site/storybook
+          cp -r docs/.vitepress/dist site/docs
       - uses: rossjrw/pr-preview-action@v1
         with:
           source-dir: site
           preview-branch: gh-pages
           umbrella-dir: pr-preview
           action: auto
-          # コメントは自前で出す（actionの標準コメントはデモ・Storybookの2リンクを載せられない）
+          # コメントは自前で出す（actionの標準コメントはデモ・Storybook・ドキュメントの3リンクを載せられない）
           comment: "false"
       - name: Comment preview links
         if: github.event.action != 'closed'
@@ -66,6 +73,7 @@ jobs:
             | --- | --- |
             | エディタデモ | https://ukonpower.github.io/OREngine/pr-preview/pr-${{ github.event.pull_request.number }}/ |
             | Storybook | https://ukonpower.github.io/OREngine/pr-preview/pr-${{ github.event.pull_request.number }}/storybook/ |
+            | ドキュメント | https://ukonpower.github.io/OREngine/pr-preview/pr-${{ github.event.pull_request.number }}/docs/ |
       - name: Remove preview links comment
         if: github.event.action == 'closed'
         uses: marocchino/sticky-pull-request-comment@v2
