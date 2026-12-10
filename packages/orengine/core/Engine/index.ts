@@ -45,6 +45,10 @@ const DEFAULT_FRAME_SETTING: OREngineProjectFrame = {
 	fps: 30,
 };
 
+// scene.json に resolution が無いときの出力の解像度。init でもここへ戻る
+const DEFAULT_RESOLUTION_WIDTH = 1920;
+const DEFAULT_RESOLUTION_HEIGHT = 1080;
+
 export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.Renderer> {
 
 	public static resources: Resources;
@@ -57,6 +61,8 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 	private _time: SceneTime;
 	private _frame: FramePlay;
 	private _frameSetting: OREngineProjectFrame;
+	// シーンの出力の解像度（resolution/*）。setSize は書き出し等で一時的に別の大きさにすることがあるので、renderer の解像度とは別に持つ
+	private _resolution: MTP.Vector;
 	private _disposed: boolean;
 	private _frameEvent: MXP.EntityUpdateEvent | null;
 	// 今のフレームの CPU の時間。DEV のときだけ持つ
@@ -103,6 +109,11 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 
 		this._frameSetting = { ...DEFAULT_FRAME_SETTING };
 
+		// resolution
+
+		this._resolution = new MTP.Vector( DEFAULT_RESOLUTION_WIDTH, DEFAULT_RESOLUTION_HEIGHT );
+		this.setSize( this._resolution );
+
 		this._frame = {
 			current: 0,
 			playing: false
@@ -132,6 +143,20 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 			() => this._renderer.serialize( { mode: "export" } ),
 			( v ) => this._renderer.deserialize( v )
 		);
+
+		const resolution = this.fieldDir( "resolution" );
+		resolution.field( "width", () => this._resolution.x, ( v ) => {
+
+			this._resolution.x = v;
+			this.setSize( this._resolution );
+
+		}, { step: 1, int: true, min: 1 } );
+		resolution.field( "height", () => this._resolution.y, ( v ) => {
+
+			this._resolution.y = v;
+			this.setSize( this._resolution );
+
+		}, { step: 1, int: true, min: 1 } );
 
 		const tl = this.fieldDir( "timeline" );
 		tl.field( "duration", () => this._frameSetting.duration, ( v ) => this._frameSetting.duration = v );
@@ -195,6 +220,13 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 
 	}
 
+	// シーンの出力の解像度。変えるときは resolution/* のフィールドを書く
+	public get resolution() {
+
+		return this._resolution;
+
+	}
+
 	public get disposed() {
 
 		return this._disposed;
@@ -245,6 +277,9 @@ export class Engine extends MXP.Serializable implements MXP.EngineContract<MXP.R
 		this._renderer.reset();
 
 		Object.assign( this._frameSetting, DEFAULT_FRAME_SETTING );
+
+		this._resolution.set( DEFAULT_RESOLUTION_WIDTH, DEFAULT_RESOLUTION_HEIGHT );
+		this.setSize( this._resolution );
 
 		this.curves = {};
 

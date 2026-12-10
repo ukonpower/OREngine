@@ -11,8 +11,8 @@ const orengineRoot = path.resolve( fileURLToPath( import.meta.url ), '../..' );
 
 export const DEV_SERVER_REGISTRY_DIR = path.join( orengineRoot, 'tmp/dev-servers' );
 
-// プロジェクトごとに、本人が最後に dev サーバーを立てたときのレンダラー。
-// orengine-cli が自分用の dev サーバーを立てるとき、--renderer が無ければこれを使う（外部プロジェクトのレンダラーは OREngine からは分からないため）
+// 本人が dev サーバーを立てたプロジェクトと、最後に立てた時刻。
+// orengine-cli が自分用の dev サーバーを立てるとき、--project が無ければ最後のものを、名前だけ渡されたらここから探す
 const PROJECT_HISTORY_FILE = path.join( DEV_SERVER_REGISTRY_DIR, 'projects.json' );
 
 // user: 本人が npm run dev 等で立てたもの。cli: orengine-cli が自分用に立てたもの（使われなくなったら自分で閉じる）
@@ -29,7 +29,7 @@ export type DevServerEntry = {
 	startedAt: number;
 };
 
-export type ProjectHistory = { [ projectDir: string ]: { renderer: RendererName; startedAt: number } };
+export type ProjectHistory = { [ projectDir: string ]: { startedAt: number } };
 
 const entryFile = ( port: number ) => path.join( DEV_SERVER_REGISTRY_DIR, `${port}.json` );
 
@@ -43,7 +43,7 @@ export const registerDevServer = ( entry: DevServerEntry ) => {
 	if ( entry.owner !== 'user' ) return;
 
 	const history = readProjectHistory();
-	history[ entry.projectDir ] = { renderer: entry.renderer, startedAt: entry.startedAt };
+	history[ entry.projectDir ] = { startedAt: entry.startedAt };
 	fs.writeFileSync( PROJECT_HISTORY_FILE, JSON.stringify( history, null, '\t' ) );
 
 };

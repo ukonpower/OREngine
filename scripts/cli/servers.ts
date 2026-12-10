@@ -4,6 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DEV_SERVER_REGISTRY_DIR, listDevServers, readProjectHistory } from '../../host/devServerRegistry.ts';
+import { isProjectDir, readProjectConfig } from '../../host/ProjectConfig/index.ts';
 
 import { CliError } from './args.ts';
 import { fetchServerInfo } from './http.ts';
@@ -208,8 +209,6 @@ export const resolveServer = async ( opts: ServerOptions ): Promise<ResolvedServ
 	Own server
 -------------------------------*/
 
-const isProjectDir = ( dir: string ) => fs.existsSync( path.join( dir, 'scenes' ) );
-
 // 自分用の dev サーバーで開くプロジェクト。--project > 本人が最後に dev サーバーを立てたプロジェクト > ORENGINE_PROJECT > demo-webgl
 const resolveOwnProject = ( project: string | null ) => {
 
@@ -228,7 +227,7 @@ const resolveOwnProject = ( project: string | null ) => {
 
 		}
 
-		throw new CliError( `--project のプロジェクトディレクトリ（scenes/ を持つもの）が見つかりません: ${project}` );
+		throw new CliError( `--project のプロジェクトディレクトリ（orengine.json を持つもの）が見つかりません: ${project}` );
 
 	}
 
@@ -256,14 +255,22 @@ const resolveOwnProject = ( project: string | null ) => {
 
 };
 
-// --renderer > 本人がそのプロジェクトで最後に使ったレンダラー > ORENGINE_RENDERER > webgl
+// --renderer > ORENGINE_RENDERER > orengine.json の backend
 const resolveOwnRenderer = ( projectDir: string, renderer: string | null ) => {
 
-	let name = renderer;
+	let backend: string;
 
-	if ( ! name ) name = readProjectHistory()[ projectDir ]?.renderer ?? null;
+	try {
 
-	if ( ! name ) name = process.env.ORENGINE_RENDERER || 'webgl';
+		backend = readProjectConfig( projectDir ).backend;
+
+	} catch ( e ) {
+
+		throw new CliError( ( e as Error ).message );
+
+	}
+
+	const name = renderer || process.env.ORENGINE_RENDERER || backend;
 
 	if ( name !== 'webgl' && name !== 'webgpu' && name !== 'headless' ) {
 

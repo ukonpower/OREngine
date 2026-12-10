@@ -27,8 +27,8 @@ export const COMMANDS: { [ name: string ]: CommandSpec } = {
 	set: { usage: 'set <entity> [<component>] <path> <value>', description: 'フィールドを書き換える。値はフィールドの型で解釈する（数値 / 1,2,3 / true|false / 文字列 / 選択肢）', timeoutMs: 10000, write: true },
 	undo: { usage: 'undo', description: '直前の操作を取り消す（GUI の操作と履歴を共有）', timeoutMs: 5000, write: true },
 	redo: { usage: 'redo', description: '取り消した操作をやり直す', timeoutMs: 5000, write: true },
-	settings: { usage: 'settings [renderer|timeline|editor] [--field <path>] [--all]', description: 'シーン以外の設定（renderer / timeline は開いているシーン、editor は editor.json / editor.local.json）の書き換えられる path と現在値。--field でその値だけ、--all で書式・選択肢も', timeoutMs: 10000 },
-	'set-setting': { usage: 'set-setting <renderer|timeline|editor> <path> <value>', description: '設定を書き換える（undo が効く）。値の解釈は set と同じ', timeoutMs: 10000, write: true },
+	settings: { usage: 'settings [renderer|scene|editor] [--field <path>] [--all]', description: 'エンティティ以外の設定（renderer はシーンの renderer、scene はシーンの timeline/* と resolution/*（どちらも開いているシーンのファイル）、editor は editor.local.json）の書き換えられる path と現在値。--field でその値だけ、--all で書式・選択肢も', timeoutMs: 10000 },
+	'set-setting': { usage: 'set-setting <renderer|scene|editor> <path> <value>', description: '設定を書き換える（undo が効く）。値の解釈は set と同じ', timeoutMs: 10000, write: true },
 	// キーフレーム。<path> は set と同じフィールドの path で、数値配列の要素1つは <path>/<番号>（position/1 = y）。時刻は秒
 	curves: { usage: 'curves', description: 'カーブの一覧（ID・名前・キー数・使用数・使っているエンティティとフィールド）', timeoutMs: 10000 },
 	'curve-get': { usage: 'curve-get <curveId>', description: 'カーブの中身を JSON（{ name?, keys: [ { time, value, interpolation, handleType, left, right } ] }。時刻・ハンドルの x は秒）で返す', timeoutMs: 10000 },
@@ -40,15 +40,15 @@ export const COMMANDS: { [ name: string ]: CommandSpec } = {
 	'curve-link-settings': { usage: 'curve-link-settings <entity> [<component>] <path> [--scale <倍率>] [--offset <足し算>] [--name <カーブ名>]', description: '要素1つのリンクの倍率・足し算と、リンク先のカーブの名前を変える（--name "" で名前を外す）', timeoutMs: 10000, write: true },
 	// 一覧・中身はファイルを読むだけなので、タブを通さず dev サーバーの REST から読む（headless も起動しない）
 	scenes: { usage: 'scenes', description: 'シーン名の一覧・タブが開いているシーン・editor.local.json に残っている最後に開いたシーン', timeoutMs: 5000 },
-	'scene-get': { usage: 'scene-get <name>', description: 'シーンファイルの中身（renderer / timeline 込み）', timeoutMs: 5000 },
+	'scene-get': { usage: 'scene-get <name>', description: 'シーンファイルの中身（renderer / resolution / timeline 込み）', timeoutMs: 5000 },
 	// 作成・削除はその場でファイルに反映される。scene-open はタブのシーンを差し替える（未保存の変更があればエラー）
 	'scene-create': { usage: 'scene-create <name> [--from <scene>] [--open]', description: '空のシーンを作る（--from でそのシーンを複製、--open で作ったシーンを開く）', timeoutMs: 15000, write: true },
 	'scene-delete': { usage: 'scene-delete <name>', description: 'シーンを削除する（開いているシーンは不可）', timeoutMs: 10000, write: true },
 	'scene-open': { usage: 'scene-open <name>', description: 'タブが開くシーンを切り替える（未保存の変更があるときはエラー）', timeoutMs: 15000, write: true },
 	// 描画・GPU からの読み戻し・PNG エンコードを待つ（webgpu の初回はパイプライン生成も入る）
-	shot: { usage: 'shot <out.png> [--camera <entity> | --from x,y,z --to x,y,z] [--time <秒> | --frame <フレーム>] [--frames <コマ数>] [--size <幅>x<高さ>] [--view <final|パス名>]', description: '指定したカメラ・時刻の描画を PNG に書き出す（--frame はフレーム番号で、fps によらず 秒 × 60。--frames は時刻の何コマ前から 1/60 秒ずつ進めて撮るか、--size は出力の大きさで省略時は editor.json の resolution/*、--view はパスのラベルで省略時は final。一覧は views）', timeoutMs: 60000 },
+	shot: { usage: 'shot <out.png> [--camera <entity> | --from x,y,z --to x,y,z] [--time <秒> | --frame <フレーム>] [--frames <コマ数>] [--size <幅>x<高さ>] [--view <final|パス名>]', description: '指定したカメラ・時刻の描画を PNG に書き出す（--frame はフレーム番号で、fps によらず 秒 × 60。--frames は時刻の何コマ前から 1/60 秒ずつ進めて撮るか、--size は出力の大きさで省略時はシーンの resolution/*、--view はパスのラベルで省略時は final。一覧は views）', timeoutMs: 60000 },
 	profile: { usage: 'profile [--time <秒> | --frame <フレーム>] [--frames <コマ数>]', description: 'フレームの CPU の時間（工程ごと）とパスごとの GPU の時間を、--frames フレーム（既定 60）の平均・最大（ms）で返す。測るのはシーンカメラで見ているビューポート（無ければ先頭）で、ほかのビューは otherViews にまとめる。--time / --frame を渡すと再生を止めてその時刻で測り、終わったら戻す。GPU の時間を測れないバックエンドでは gpu が null', timeoutMs: 60000 },
-	frames: { usage: 'frames <dir> --start <フレーム> --end <フレーム> [--step <コマ>] [--camera <entity> | --from x,y,z --to x,y,z] [--size <幅>x<高さ>] [--view <final|パス名>] [--cols <列>]', description: '連続したコマを撮る。start から end まで 1/60 秒ずつ進めて描き、step コマおきに <dir>/frame-<番号>.png と番号入りで並べた sheet.png を書く（--size の省略時は幅 480）。隣り合うコマの差（typicalDiff・largest）と、急に変わった箇所（jumps。ちらつき・ループの継ぎ目）、一色のコマ（flat）を返す', timeoutMs: 300000 },
+	frames: { usage: 'frames <dir> --start <フレーム> --end <フレーム> [--step <コマ>] [--camera <entity> | --from x,y,z --to x,y,z] [--size <幅>x<高さ>] [--view <final|パス名>] [--cols <列>]', description: '連続したコマを撮る。start から end まで 1/60 秒ずつ進めて描き、step コマおきに <dir>/frame-<番号>.png と番号入りで並べた sheet.png を書く（--size の省略時はシーンの resolution/* の比率のまま幅 480）。隣り合うコマの差（typicalDiff・largest）と、急に変わった箇所（jumps。ちらつき・ループの継ぎ目）、一色のコマ（flat）を返す', timeoutMs: 300000 },
 	views: { usage: 'views', description: 'shot の --view に渡せるパスのラベルの一覧（今の時刻でシーンカメラのビューを1回描いて集める）', timeoutMs: 30000 },
 	// 書き込みを含むかは中身で決まる（index.ts）
 	batch: { usage: 'batch [<file>]', description: '1行1コマンド（先頭の orengine-cli は省く。# で始まる行と空行は飛ばす）をまとめて実行する。ファイルを省くと標準入力から読む。途中で失敗したらそれまでの書き込みをすべて取り消し、成功したら undo 1回ぶんにまとめて保存は1回', timeoutMs: 120000 },

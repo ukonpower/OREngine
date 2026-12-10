@@ -47,7 +47,16 @@ python3 -m http.server --directory project/dist/player 8080
 2. コンパイルが終わると、**Full Screen** と **Play** が表示されます。**Full Screen** を押すと全画面に切り替わり、**Play** を押すと再生が始まります。
 3. タイムラインの終わり（Timeline パネルの `duration`）まで再生すると、`Press Esc to exit` が表示されます。
 
-player は、1920×1080 で描画した画面を、ウィンドウに収まる大きさで表示します。縦横の比は変わりません。
+player は、シーンの解像度で描画した画面を、ウィンドウに収まる大きさで表示します。縦横の比は変わりません。ブラウザのタブには、`project/orengine.json` の `title` が表示されます。
+
+## 解像度を変える
+
+解像度はシーンごとに決めます。エディタの Renderer パネルの Resolution で変えると、シーンのファイルに `resolution/width` / `resolution/height` が保存されます。書かれていないシーンは 1920×1080 で描画します。
+
+```json
+"resolution/width": 1080,
+"resolution/height": 1920
+```
 
 ## 焼き込むシーンを選ぶ
 
@@ -59,11 +68,7 @@ ORENGINE_SCENE=intro npm run player:build
 
 ## レンダラーを選ぶ
 
-WebGPU で再生する player を作るときは、環境変数 `ORENGINE_RENDERER` に `webgpu` を指定します。
-
-```bash
-ORENGINE_RENDERER=webgpu npm run player:build
-```
+player は、`project/orengine.json` の `backend` の描画方式（`webgl` か `webgpu`）で作られます。
 
 シーンの `rendererType` が `lite` のときは、軽量レンダラーで再生する player が作られます。指定は要りません。軽量レンダラーは [軽量レンダラーを使う](./lite-renderer)で説明しています。
 

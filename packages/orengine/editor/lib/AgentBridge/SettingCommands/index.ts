@@ -6,7 +6,7 @@ import { parseFieldValue, writablePaths } from '../WriteCommands';
 
 import type { AgentCommandContext, AgentCommandTable } from '../Command';
 
-// エンティティ・コンポーネント以外の設定（renderer / timeline / editor）の読み書き。
+// エンティティ・コンポーネント以外の設定（renderer / scene / editor）の読み書き。
 // 書き込みは set と同じく EditorAPI を通して undo を効かせる
 
 type SettingTarget = {
@@ -17,11 +17,16 @@ type SettingTarget = {
 	accepts: ( path: string ) => boolean;
 };
 
-const SETTING_NAMES = [ 'renderer', 'timeline', 'editor' ];
+const SETTING_NAMES = [ 'renderer', 'scene', 'editor' ];
 
-// editor（editor.json）のうち設定として扱う path。選択状態・エディタのカメラ・パネル配置などは
+// scene（engine 自身の field）のうち設定として扱う path。engine の field には name / scene（エンティティ木）/ curves も並ぶので絞る
+const SCENE_SETTING_PREFIXES = [ 'timeline/', 'resolution/' ];
+
+// editor のうち設定として扱う path。選択状態・エディタのカメラ・パネル配置などは
 // タブの UI 状態なので、CLI からは触らせない（set 等と同じく選択・カメラを変えない方針）
-const EDITOR_SETTING_PREFIXES = [ 'resolution/', 'frameLoop/' ];
+const EDITOR_SETTING_PREFIXES = [ 'frameLoop/' ];
+
+const startsWithAny = ( path: string, prefixes: string[] ) => prefixes.some( ( prefix ) => path.startsWith( prefix ) );
 
 // ビューポートの設定のうち、描画負荷に関わる解像度スケールだけは設定として触らせる
 const VIEWPORT_SETTING_PATTERN = /^viewports\/[^/]+\/resolutionScale$/;
@@ -43,29 +48,18 @@ const resolveSettingTarget = ( ctx: AgentCommandContext, name: string ): Setting
 
 	}
 
-	// engine 自身の field には name / scene（エンティティ木）も並ぶので、timeline/ 配下に絞る
-	if ( name === 'timeline' ) {
+	if ( name === 'scene' ) {
 
-		return { serializable: ctx.engine, file: sceneFile( ctx ), accepts: ( path ) => path.startsWith( 'timeline/' ) };
+		return { serializable: ctx.engine, file: sceneFile( ctx ), accepts: ( path ) => startsWithAny( path, SCENE_SETTING_PREFIXES ) };
 
 	}
 
 	if ( name === 'editor' ) {
 
-		const accepts = ( path: string ) => {
+		const accepts = ( path: string ) => startsWithAny( path, EDITOR_SETTING_PREFIXES ) || VIEWPORT_SETTING_PATTERN.test( path );
 
-			for ( const prefix of EDITOR_SETTING_PREFIXES ) {
-
-				if ( path.startsWith( prefix ) ) return true;
-
-			}
-
-			return VIEWPORT_SETTING_PATTERN.test( path );
-
-		};
-
-		// resolution/* は作品としてコミットする editor.json、それ以外は editor.local.json（host/server/routes/scene.ts の SHARED_EDITOR_KEYS）
-		return { serializable: ctx.editor, file: 'editor.json（resolution/*）/ editor.local.json（それ以外）', accepts };
+		// エディタの状態はすべて editor.local.json に保存される（host/server/routes/scene.ts）
+		return { serializable: ctx.editor, file: 'editor.local.json', accepts };
 
 	}
 
@@ -96,7 +90,7 @@ const settingPaths = ( target: SettingTarget ) => {
 	settings
 -------------------------------*/
 
-const SETTINGS_USAGE = 'settings [renderer|timeline|editor] [--field <path>] [--all]';
+const SETTINGS_USAGE = 'settings [renderer|scene|editor] [--field <path>] [--all]';
 
 // 名前を省くと全部。fields は書き換えられる path だけで、既定は path → 値（--all で書式・選択肢・hidden も）。
 // --field <path> はその値だけ（名前が要る）
@@ -172,7 +166,7 @@ const settings = ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 	set-setting
 -------------------------------*/
 
-const SET_SETTING_USAGE = 'set-setting <renderer|timeline|editor> <path> <value>';
+const SET_SETTING_USAGE = 'set-setting <renderer|scene|editor> <path> <value>';
 
 const setSetting = ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 

@@ -105,8 +105,7 @@ Ctrl+S（macOS では Cmd+S）を押すか、Scene パネルの **Save** を押�
 
 | ファイル | 保存される内容 |
 | --- | --- |
-| `project/scenes/<シーン名>.json` | シーン（エンティティ・コンポーネント・キーフレーム・レンダラーの設定・タイムラインの長さと fps） |
-| `project/editor.json` | 出力の解像度（Renderer パネルの **Resolution**）。player ビルドがこの解像度を使います |
+| `project/scenes/<シーン名>.json` | シーン（エンティティ・コンポーネント・キーフレーム・レンダラーの設定・出力の解像度・タイムラインの長さと fps） |
 | `project/editor.local.json` | エディタの状態（開いているシーン・選択・パネルの配置・ビューポートの視点・ループの範囲など） |
 
 編集は Ctrl+Z で取り消し、Ctrl+Shift+Z でやり直します。macOS では Ctrl の代わりに Cmd も使えます。

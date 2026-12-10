@@ -9,9 +9,11 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, Plugin, UserConfig } from 'vite';
 
 import { TONE_MAP_TYPES } from '../../packages/maxpower/core/Contracts/RenderViewContract';
+import { readProjectConfig } from '../ProjectConfig';
 
 import { AgentBridge } from './plugins/AgentBridge';
 import { PlayerRegistry } from './plugins/PlayerRegistry';
+import { ProjectConfigWatch } from './plugins/ProjectConfigWatch';
 import { ProjectWatchReload } from './plugins/ProjectWatchReload';
 import { ShaderBuilder } from './plugins/ShaderBuilder';
 import { TexLoader } from './plugins/TexLoader';
@@ -34,6 +36,7 @@ export interface OrengineConfigOptions {
 	https?: { cert: Buffer | string; key: Buffer | string };
 	port?: number;
 	apiPort?: number;
+	// 描画方式の明示の上書き（headless で動かすとき・一時的に試すとき）。省略時は orengine.json の backend
 	renderer?: RendererName;
 	// dev 専用。vite の依存の事前バンドルの置き場（省略時は vite の既定 = リポジトリの node_modules/.vite）。
 	// プロジェクトやレンダラーが違う dev サーバーが同じ置き場を使うと、起動した側が作り直して入れ替え、動いている側の配信を壊すため、
@@ -149,7 +152,18 @@ export const sharedCss = () => ( {
 	},
 } );
 
+// 描画方式。明示の上書き > orengine.json の backend。上書きしていても、orengine.json が無い・不正なら投げる
+const resolveRenderer = ( opts: OrengineConfigOptions ): RendererName => {
+
+	const backend = readProjectConfig( opts.projectDir ).backend;
+
+	return opts.renderer ?? backend;
+
+};
+
 export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
+
+	const renderer = resolveRenderer( opts );
 
 	let devServerOwner: DevServerOwner | null = 'user';
 
@@ -184,21 +198,23 @@ export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
 				path.join( appRoot, 'static.html' ),
 			],
 		},
-		resolve: sharedResolve( opts.projectDir, opts.renderer ?? 'webgl', opts.scene ),
+		resolve: sharedResolve( opts.projectDir, renderer, opts.scene ),
 		css: sharedCss(),
 		plugins: [
 			// WebGPUはsecure context必須のため、webgpu起動時はHTTPS（証明書は自動生成・キャッシュ）で立てる。
 			// basic-ssl は server.https の cert/key を自己署名証明書で上書きするため、証明書が渡されたときは入れない
-			...( opts.renderer === 'webgpu' && ! opts.https ? [ basicSsl() ] : [] ),
+			...( renderer === 'webgpu' && ! opts.https ? [ basicSsl() ] : [] ),
 			react(),
 			ShaderBuilder( { scanDirs: [ orengineRoot, opts.projectDir ] } ),
 			TexLoader(),
 			WgslLoader( { moduleDirs: wgslModuleDirs( opts.projectDir ) } ),
 			ProjectWatchReload( opts.projectDir ),
+			// 上書きしているときは orengine.json の backend を使っていないので、書き換わっても知らせない
+			...( opts.renderer ? [] : [ ProjectConfigWatch( opts.projectDir, renderer ) ] ),
 			AgentBridge( {
 				project: path.basename( opts.projectDir ),
 				projectDir: opts.projectDir,
-				renderer: opts.renderer ?? 'webgl',
+				renderer,
 				owner: devServerOwner,
 			} ),
 		],
@@ -274,10 +290,11 @@ export interface PlayerConfigOptions extends OrengineConfigOptions {
 
 export const createPlayerConfig = ( opts: PlayerConfigOptions ): UserConfig => {
 
+	const project = readProjectConfig( opts.projectDir );
 	const sceneJson = JSON.parse( fs.readFileSync( sceneFilePath( opts.projectDir, opts.scene ), 'utf-8' ) );
 
 	const usage = collectSceneUsage( sceneJson );
-	const playerRenderer = opts.renderer ?? 'webgl';
+	const playerRenderer = opts.renderer ?? project.backend;
 	const playerLite = isLiteScene( sceneJson, playerRenderer );
 
 	// 軽量レンダラーを使わない player では IS_FORWARD_LIT が define されないので、その分岐をシェーダーから落とす
@@ -357,7 +374,7 @@ export const createPlayerConfig = ( opts: PlayerConfigOptions ): UserConfig => {
 		],
 		define: {
 			BASE_PATH: defineBasePath( opts.basePath ),
-			__OR_PROJECT_NAME__: JSON.stringify( path.basename( opts.projectDir ) ),
+			__OR_PROJECT_TITLE__: JSON.stringify( project.title ),
 		},
 	} );
 
@@ -384,7 +401,7 @@ export const createStaticConfig = ( opts: StaticConfigOptions ): UserConfig => {
 				input: { main: input },
 			},
 		},
-		resolve: sharedResolve( opts.projectDir, 'webgl', opts.scene ),
+		resolve: sharedResolve( opts.projectDir, resolveRenderer( opts ), opts.scene ),
 		css: sharedCss(),
 		plugins: [
 			react(),

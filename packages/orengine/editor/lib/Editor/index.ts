@@ -91,7 +91,7 @@ type ViewportSettings = {
 	cameraView: "editor" | "camera";
 	preview: boolean;
 	// 描画解像度に掛ける倍率。エディタカメラで見ている間はパネルの画素数に、カメラビュー（シーンカメラ・プレビュー）では
-	// 最終出力の解像度（resolution/*）に掛かる。Screen パネルごとに負荷と画質を選べるようにビューポート単位で持つ
+	// シーンの出力の解像度（engine の resolution/*）に掛かる。Screen パネルごとに負荷と画質を選べるようにビューポート単位で持つ
 	resolutionScale: number;
 	helpers: ViewportHelpers;
 	// null = 未設定（OrbitControls の初期姿勢のまま）
@@ -153,7 +153,6 @@ export class Editor extends MXP.Serializable {
 	private _musicMonitor: MusicMonitor;
 	private _frameLoop: EditorTimelineLoop;
 	private _enableRender: boolean;
-	private _baseResolution: MTP.Vector;
 	// _fitViewports で毎フレーム使う計算用
 	private _viewportResolution: MTP.Vector;
 	private _viewType: "render" | "debug";
@@ -214,7 +213,6 @@ export class Editor extends MXP.Serializable {
 		this._navigateAsset = null;
 		this._propertyTarget = "entity";
 		this._enableRender = true;
-		this._baseResolution = new MTP.Vector( 1920, 1080 );
 		this._viewportResolution = new MTP.Vector();
 		this._externalWindow = null;
 		this._modalStatus = null;
@@ -454,6 +452,11 @@ export class Editor extends MXP.Serializable {
 
 		} );
 
+		// シーンの出力の解像度に、エディタの描画と別ウィンドウを合わせる（シーンの読み込み・resolution/* の変更・undo のどれでも）
+		this._engine.on( "loaded", () => this._resize() );
+		this._engine.on( "fields/update/resolution/width", () => this._resize() );
+		this._engine.on( "fields/update/resolution/height", () => this._resize() );
+
 		// 別シーンへ切り替わったら選択を外す。起動時は editor.json の選択を復元したいので、
 		// 新しいシーンに同じ uuid が居るものは残す
 		this._engine.on( "loaded", () => {
@@ -521,20 +524,6 @@ export class Editor extends MXP.Serializable {
 		-------------------------------*/
 
 		this.field( "enableRender", () => this._enableRender, v => this._enableRender = v );
-
-		const resolutionDir = this.fieldDir( "resolution" );
-		resolutionDir.field( "width", () => this._baseResolution.x, ( v: number ) => {
-
-			this._baseResolution.x = v;
-			this._resize();
-
-		}, { step: 1 } );
-		resolutionDir.field( "height", () => this._baseResolution.y, ( v: number ) => {
-
-			this._baseResolution.y = v;
-			this._resize();
-
-		}, { step: 1 } );
 
 		this.field( "viewType", () => this._viewType, v => {
 
@@ -1236,7 +1225,7 @@ export class Editor extends MXP.Serializable {
 				{
 					fps: this._engine.frameSetting.fps,
 					duration: this._engine.frameSetting.duration,
-					resolution: this._baseResolution.clone(),
+					resolution: this._engine.resolution.clone(),
 				},
 				( progress ) => {
 
@@ -2054,12 +2043,11 @@ export class Editor extends MXP.Serializable {
 		Resize
 	-------------------------------*/
 
-	// renderer・別ウィンドウは基準解像度（最終出力）で描く。ビューポートは _fitViewports が毎フレーム合わせる
+	// エディタの描画・別ウィンドウをシーンの出力の解像度に合わせる（renderer は engine が resolution/* の変更で setSize する）。
+	// ビューポートは _fitViewports が毎フレーム合わせる
 	private _resize() {
 
-		const resolution = this._baseResolution;
-
-		this.engine.setSize( resolution );
+		const resolution = this._engine.resolution;
 
 		this._draw.resize( resolution );
 
@@ -2074,13 +2062,14 @@ export class Editor extends MXP.Serializable {
 	}
 
 	// 各ビューポートの描画解像度を合わせる。エディタカメラで見ている間はパネルの画素数、
-	// カメラビューでは基準解像度のアスペクト比のままパネルの画素数に contain で収めた大きさ（基準解像度が上限）にし、それぞれに倍率を掛ける。
+	// カメラビューではシーンの出力の解像度のアスペクト比のままパネルの画素数に contain で収めた大きさ（出力の解像度が上限）にし、それぞれに倍率を掛ける。
 	// カメラビューはパネルが小さい間は表示に要る画素だけ描き、パネルが十分大きければ最終出力と同じ条件になる。
-	// 画素単位のポストエフェクトの見え方を厳密に見たいときは、パネルを広げるか別ウィンドウ（常に基準解像度）で見る。
+	// 画素単位のポストエフェクトの見え方を厳密に見たいときは、パネルを広げるか別ウィンドウ（常に出力の解像度）で見る。
 	// パネルの大きさ・カメラの切り替え・倍率・devicePixelRatio のどれで変わっても拾えるよう毎フレーム呼ぶ
 	private _fitViewports() {
 
 		let resized = false;
+		const base = this._engine.resolution;
 
 		for ( const viewport of this._viewports ) {
 
@@ -2094,11 +2083,11 @@ export class Editor extends MXP.Serializable {
 			} else {
 
 				// 幅・高さのうち先にパネルに当たる方で縮め率が決まる（object-fit: contain と同じ収め方）
-				const fitX = viewport.displaySize.x * window.devicePixelRatio / this._baseResolution.x;
-				const fitY = viewport.displaySize.y * window.devicePixelRatio / this._baseResolution.y;
+				const fitX = viewport.displaySize.x * window.devicePixelRatio / base.x;
+				const fitY = viewport.displaySize.y * window.devicePixelRatio / base.y;
 				const fit = Math.min( fitX, fitY, 1 );
 
-				resolution.copy( this._baseResolution ).multiply( fit * scale );
+				resolution.copy( base ).multiply( fit * scale );
 
 			}
 
@@ -2111,7 +2100,7 @@ export class Editor extends MXP.Serializable {
 		// エディタ描画のバッファはサイズごとに作り置きされるので、パネルのリサイズ中に古いサイズが溜まらないよう捨て直す
 		if ( resized ) {
 
-			this._draw.resize( this._baseResolution );
+			this._draw.resize( base );
 
 		}
 

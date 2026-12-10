@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { build, createServer, InlineConfig } from 'vite';
 
+import { readProjectConfig } from './ProjectConfig';
 import { startOrengineServer, OrengineServerHandle } from './server/factory';
 import { createDevConfig, createPlayerConfig, createStaticConfig } from './vite/configs';
 
@@ -22,7 +23,7 @@ export interface HostRunOptions {
 	apiPort?: number;
 	basePath?: string;
 	https?: { cert: Buffer | string; key: Buffer | string };
-	// dev / player で有効。static は webgl 固定
+	// 描画方式の明示の上書き（headless で動かすとき・一時的に試すとき）。省略時は orengine.json の backend
 	renderer?: RendererName;
 	// dev 専用。意味は OrengineConfigOptions の同名の項目（host/vite/configs.ts）
 	cacheDir?: string;
@@ -36,6 +37,9 @@ export interface DevHandle {
 }
 
 export const runDev = async ( opts: HostRunOptions ): Promise<DevHandle> => {
+
+	// orengine.json が無い・不正なら、express を立てる前に止める
+	readProjectConfig( opts.projectDir );
 
 	const api = await startOrengineServer( {
 		projectDir: opts.projectDir,

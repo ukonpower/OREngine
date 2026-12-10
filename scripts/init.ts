@@ -53,7 +53,8 @@ const setupProject = () => {
 
 	}
 
-	ensureProjectExists( projectDir, path.basename( consumerRoot ) );
+	// 描画方式は作った後に project/orengine.json の backend で変える
+	ensureProjectExists( projectDir, path.basename( consumerRoot ), 'webgl' );
 	console.log( '[orengine] created: project/' );
 
 };
