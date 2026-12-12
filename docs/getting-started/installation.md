@@ -1,28 +1,43 @@
 # インストール
 
-OREngine は、作品のリポジトリに git submodule として追加して使います。次の手順で submodule を追加し、プロジェクトを作成して、エディタを起動します。
+OREngine は、作品のリポジトリに依存パッケージとして追加して使います。追加の方法は次の2つです。どちらで追加しても、作品のリポジトリのファイル構成と、`npm run dev` などのコマンドは同じです。
+
+| 追加の方法 | 向いている人 |
+| --- | --- |
+| [npm で追加する](#npm-で追加する)（GitHub のリリースのタグを指定します） | 作品を作るだけの人 |
+| [git submodule で追加する](#git-submodule-で追加する) | OREngine のコードを直しながら作品を作る人 |
 
 ## 必要な環境
 
 - Node.js 24
 - Git
-- macOS または Linux。手順 2 の `orengine setup` は、この2つに対応しています。
-- shader_minifier・mono・Playwright の Chromium。手順 2 でインストールします。
+- macOS または Linux。ツールをインストールする `orengine setup` は、この2つに対応しています。
 
-## 手順
+## npm で追加する
 
-コマンドは、すべて作品のリポジトリのルートで実行します。作品のリポジトリは、`git init` 済みのディレクトリです。
+### 1. 作品のリポジトリを作成する
 
-### 1. submodule を追加する
-
-OREngine を `orengine/` に追加し、OREngine の依存パッケージをインストールします。
+`orengine init` で、作品のリポジトリのファイルを作成します。次のコマンドは、`my-intro` ディレクトリを作成し、v0.0.5 の OREngine を使う設定を書き込みます。
 
 ```bash
-git submodule add https://github.com/ukonpower/OREngine.git orengine
-(cd orengine && npm install)
+npx github:ukonpower/OREngine#v0.0.5 init my-intro
+cd my-intro
 ```
 
-### 2. ツールをインストールする
+- `v0.0.5` は使うバージョンです。バージョンの一覧は [GitHub Releases ↗](https://github.com/ukonpower/OREngine/releases) にあります。
+- 作成されるファイルは、[作品のリポジトリのファイル構成](#作品のリポジトリのファイル構成)で説明しています。
+- 今いるディレクトリに作成するときは、`my-intro` を省きます。すでにあるファイルは上書きしません。すでにある `package.json` に足りない scripts があるときは、足す内容が表示されます。
+- `orengine init` は `git init` を実行しません。git で管理するときは、`git init` を実行します。
+
+### 2. 依存パッケージをインストールする
+
+```bash
+npm install
+```
+
+OREngine と、その実行に使うパッケージがインストールされます。インストールの後に、TypeScript の設定 `.orengine/tsconfig.json` が作成されます。
+
+### 3. ツールをインストールする
 
 次の3つをインストールします。
 
@@ -31,7 +46,7 @@ git submodule add https://github.com/ukonpower/OREngine.git orengine
 - [シーン CLI](../guide/scene-cli) がエディタのタブの無いときに使う、Playwright の Chromium
 
 ```bash
-(cd orengine && npx orengine setup)
+npx orengine setup
 ```
 
 mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。すでにインストールされているものは、インストールし直しません。
@@ -45,15 +60,6 @@ shader_minifier は次の場所に置かれます。
 
 shader_minifier を実行できない環境でも、エディタと player ビルドは動きます。ただし、シェーダーが minify されないので、`out.html` は本来の大きさより大きくなります。
 
-### 3. プロジェクトを作成する
-
-`init.ts` でプロジェクトのファイルを作成し、作品のリポジトリの依存パッケージをインストールします。
-
-```bash
-npx tsx orengine/scripts/init.ts
-npm install
-```
-
 ### 4. エディタを起動する
 
 開発サーバーを起動します。
@@ -66,67 +72,185 @@ npm run dev
 
 ![何も置いていないシーンを開いたエディタ](../images/install-editor.png)
 
-## 作成されるファイル
+## git submodule で追加する
 
-`init.ts` は次のファイルを作成し、`package.json` に scripts を追加します。
+OREngine を作品のリポジトリの `orengine/` に submodule として追加し、npm の workspaces で依存パッケージとして使います。`orengine/` のコードを直すと、作品の開発サーバーとビルドにそのまま反映されます。
+
+コマンドは、すべて作品のリポジトリのルートで実行します。作品のリポジトリは、`git init` 済みのディレクトリです。
+
+### 1. submodule を追加する
+
+OREngine を `orengine/` に追加し、使うバージョンのタグに切り替えます。
+
+```bash
+git submodule add https://github.com/ukonpower/OREngine.git orengine
+git -C orengine checkout v0.0.5
+```
+
+### 2. package.json を作成する
+
+作品のリポジトリのルートに、次の `package.json` を作成します。`workspaces` に書いた `orengine/` が、依存パッケージ `orengine` としてインストールされます。
+
+```json
+{
+  "name": "my-intro",
+  "private": true,
+  "workspaces": [ "orengine" ],
+  "scripts": {
+    "dev": "orengine dev",
+    "build": "orengine build",
+    "build:editor": "orengine build --editor",
+    "prepare": "orengine sync"
+  }
+}
+```
+
+`package.json` がすでにあるときは、`workspaces` と `scripts` の4つを追加します。
+
+### 3. 依存パッケージをインストールする
+
+```bash
+npm install
+```
+
+OREngine の依存パッケージも、作品のリポジトリの `node_modules/` にインストールされます。`orengine/` の中で `npm install` を実行する必要はありません。
+
+### 4. プロジェクトを作成する
+
+`orengine init` で、`project/`・`tsconfig.json`・`.gitignore` を作成します。`package.json` はすでにあるので、書き換えません。
+
+```bash
+npx orengine init
+```
+
+### 5. ツールをインストールして、エディタを起動する
+
+npm で追加したときの[手順 3](#_3-ツールをインストールする) と[手順 4](#_4-エディタを起動する) と同じです。
+
+```bash
+npx orengine setup
+npm run dev
+```
+
+### submodule を含めて clone する
+
+submodule で追加した作品のリポジトリを別の場所に clone するときは、`--recurse-submodules` を付けます。clone の後に、ルートで `npm install` を1回実行します。
+
+```bash
+git clone --recurse-submodules <作品のリポジトリの URL> my-intro
+cd my-intro
+npm install
+```
+
+`--recurse-submodules` を付けずに clone したときは、`git submodule update --init` を実行してから `npm install` を実行します。
+
+## 作品のリポジトリのファイル構成
+
+npm で追加したときも、submodule で追加したときも、作品のリポジトリは次の構成になります。
 
 ```text
-your-repo/
-├─ orengine/                  # OREngine（submodule）
-├─ project/
-│  ├─ orengine.json           # 描画方式と player のタイトル
-│  ├─ scenes/main.json        # シーン
+my-intro/
+├─ package.json           # scripts と、OREngine の依存
+├─ package-lock.json
+├─ tsconfig.json          # .orengine/tsconfig.json を extends します
+├─ .gitignore
+├─ project/               # プロジェクト
+│  ├─ orengine.json       # 描画方式と player のタイトル
+│  ├─ scenes/main.json    # シーン
 │  ├─ Resources/
-│  │  ├─ Components/          # コンポーネント。サンプルの SampleCube があります
+│  │  ├─ Components/      # コンポーネント。サンプルの SampleCube があります
 │  │  ├─ Geometries/
 │  │  └─ Textures/
 │  ├─ public/
-│  └─ editor.json             # エディタの初期の配置
-├─ tsconfig.json              # import のパスを orengine/ に向けた TypeScript の設定
-└─ package.json               # scripts に dev / player:build / editor:build を追加
+│  └─ editor.json         # エディタの初期の配置
+├─ .orengine/             # orengine コマンドが作成するファイル
+├─ .env.local             # 自分の環境の設定（任意）
+└─ orengine/              # OREngine（submodule で追加したときだけ）
 ```
 
-- `project/` と `tsconfig.json` がすでにあるときは、作成しません。
-- `project/orengine.json` は必須です。無いと、`npm run dev` とビルドがエラーで止まります。
-- `package.json` には、同じ名前の script が無いときだけ追加します。devDependencies には、scripts の実行に使う `tsx` を追加します。
+| パス | 置くもの |
+| --- | --- |
+| `project/` | シーン・コンポーネント・テクスチャなど、作品のデータ。git で管理します。 |
+| `tsconfig.json` | TypeScript の設定。`.orengine/tsconfig.json` を extends します。自分の設定を足すときは、このファイルに書きます。 |
+| `.orengine/` | `orengine` コマンドが作成するファイルです。TypeScript の設定（`tsconfig.json`）と、開発サーバーの情報が置かれます。手で書き換えません。git で管理しません。 |
+| `.env.local` | 人によって違う設定を、環境変数の形で書きます。git で管理しません。 |
+
+`project/orengine.json` は必須です。無いと、`npm run dev` とビルドがエラーで止まります。
+
+### package.json の scripts
 
 | script | 内容 |
 | --- | --- |
 | `npm run dev` | 開発サーバーを起動し、エディタを開けるようにします |
-| `npm run player:build` | シーンを `project/dist/player/out.html` に出力します |
-| `npm run editor:build` | エディタごとシーンを `project/dist/static/` に出力します |
+| `npm run build` | シーンを [player ビルド](../guide/player-build)にして、`project/dist/player/out.html` に出力します |
+| `npm run build:editor` | エディタごとシーンを `project/dist/static/` に出力します |
+| `prepare` | `npm install` の後に `orengine sync` を実行し、`.orengine/tsconfig.json` を作成し直します |
 
-## .gitignore に追加するもの
+`.orengine/tsconfig.json` には、OREngine のモジュールを import するためのパスが書かれます。`npm install` の後と、`npm run dev`・`npm run build` の起動時に作成し直されるので、OREngine のバージョンを上げても古いままにはなりません。
 
-次のファイルとディレクトリは、エディタとビルドが作成します。作品のリポジトリの `.gitignore` に追加します。
+### .env.local
+
+`npm run dev` とビルドは、起動時に作品のリポジトリのルートの `.env.local` を読みます。次の例は、開発サーバーの HTTPS の証明書を指定します。
+
+```bash
+ORENGINE_HTTPS_CERT=/path/to/server.crt
+ORENGINE_HTTPS_KEY=/path/to/server.key
+```
+
+シェルで指定した環境変数は、`.env.local` の値より優先されます。
+
+### .gitignore
+
+`orengine init` は、次の `.gitignore` を作成します。
 
 ```text
-node_modules/
-project/editor.local.json
-project/dist/
-tmp/
+node_modules
+dist
+.orengine/
+.env.local
+editor.local.json
+tmp
 stats.html
 ```
 
 | パス | 内容 |
 | --- | --- |
-| `project/editor.local.json` | エディタの操作の状態（開いているシーン・選択・パネルの配置など） |
-| `project/dist/` | player ビルドと `editor:build` の出力 |
-| `tmp/` | シェーダーの minify の作業ファイル |
+| `dist` | player ビルドと `build:editor` の出力（`project/dist/`） |
+| `.orengine/` | `orengine` コマンドが作成するファイル |
+| `.env.local` | 自分の環境の設定 |
+| `editor.local.json` | エディタの操作の状態（開いているシーン・選択・パネルの配置など） |
+| `tmp` | シェーダーの minify の作業ファイル |
 | `stats.html` | player ビルドに含まれたコードの内訳 |
+
+## 型チェックする
+
+`tsc` で型チェックします。npm で追加したときは、先に `typescript` をインストールします。submodule で追加したときは、OREngine の依存としてインストール済みです。
+
+```bash
+npm install -D typescript
+npx tsc --noEmit
+```
 
 ## うまくいかないとき
 
-### `ShaderBuilder: minify をスキップしました` と表示される
+### `orengine.json がありません` と表示される
 
-shader_minifier を実行できていません。手順 2 をやり直します。
-
-以前の `npm run shader-minifier:setup` でインストールした shader_minifier は `~/Documents/application/shader_minifier/` にあり、今は使われません。手順 2 の `orengine setup` を実行すると、新しい場所にインストールされます。
-
-shader_minifier を別の場所に置いたときは、実行するコマンドを環境変数 `ORENGINE_SHADER_MINIFIER` で指定します。
+`npm run dev` とビルドは、`project/orengine.json` のあるディレクトリをプロジェクトとして開きます。`project/` が無いときは、`npx orengine init` で作成します。別の場所のプロジェクトを開くときは、`--project` でディレクトリを指定します。
 
 ```bash
-ORENGINE_SHADER_MINIFIER="mono ~/Documents/application/shader_minifier/shader_minifier.exe" npm run dev
+npx orengine dev --project path/to/project
+```
+
+### `ShaderBuilder: minify をスキップしました` と表示される
+
+shader_minifier を実行できていません。`npx orengine setup` をやり直します。
+
+以前の `npm run shader-minifier:setup` でインストールした shader_minifier は `~/Documents/application/shader_minifier/` にあり、今は使われません。`npx orengine setup` を実行すると、新しい場所にインストールされます。
+
+shader_minifier を別の場所に置いたときは、実行するコマンドを環境変数 `ORENGINE_SHADER_MINIFIER` で指定します。次の行を `.env.local` に書きます。
+
+```bash
+ORENGINE_SHADER_MINIFIER="mono /path/to/shader_minifier.exe"
 ```
 
 ### WebGPU で起動する

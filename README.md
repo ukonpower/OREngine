@@ -21,24 +21,58 @@ OREngine (オーアールエンジン) は 64KB Intro 制作のための 3D エ�
 
 ## 自分のリポジトリで使う
 
-OREngine は npm パッケージとしては公開しておらず、git submodule として組み込んで利用します。作品リポジトリ側にはプロジェクトデータ（シーン・コンポーネント）と起動スクリプトだけを置き、開発サーバー・エディタ・ビルドはすべて submodule 側の `orengine/host` が提供します。
+作品のリポジトリに OREngine を依存パッケージとして追加して使います。作品のリポジトリにはプロジェクトデータ（シーン・コンポーネント）と `package.json` の scripts だけを置き、開発サーバー・エディタ・ビルドは bin の `orengine` が提供します。追加の方法は npm（GitHub のリリースのタグを指す git 依存）と git submodule（npm workspaces）の2通りで、どちらでもファイル構成とコマンドは同じです。詳しい手順は[ドキュメントのインストール](https://ukonpower.github.io/OREngine/docs/getting-started/installation.html)にあります。
 
 ### 1. セットアップ
 
-Node.js 24 系で動作します。submodule を追加してセットアップスクリプトを実行するだけです。
+Node.js 24 系で動作します。
+
+npm で追加する場合（作品を作るだけの人向け）:
+
+```bash
+npx github:ukonpower/OREngine#v0.0.5 init my-intro
+cd my-intro
+npm install
+npx orengine setup   # Shader Minifier・Mono・Playwright の Chromium（macOS / Linux。入っていれば何もしない）
+npm run dev
+```
+
+git submodule で追加する場合（OREngine を直しながら作る人向け）: submodule を追加し、作品の `package.json` に `"workspaces": [ "orengine" ]` と下の scripts を書いて、ルートで `npm install` を1回実行します（`orengine/` の中での `npm install` は要りません）。clone するときは `git clone --recurse-submodules` を使い、clone の後にルートで `npm install` を1回実行します。
 
 ```bash
 git submodule add https://github.com/ukonpower/OREngine.git orengine
-(cd orengine && npm install)
-npx tsx orengine/scripts/init.ts
+git -C orengine checkout v0.0.5
+# package.json を書く（下）
 npm install
+npx orengine init    # project/・tsconfig.json・.gitignore を作る（既存の package.json は書き換えない）
+npx orengine setup
+npm run dev
 ```
 
-`init.ts` が利用側リポジトリに以下を生成します（既存のファイルは上書きしません）。
+```json
+{
+  "name": "my-intro",
+  "private": true,
+  "workspaces": [ "orengine" ],
+  "scripts": {
+    "dev": "orengine dev",
+    "build": "orengine build",
+    "build:editor": "orengine build --editor",
+    "prepare": "orengine sync"
+  }
+}
+```
 
-- `project/` — プロジェクトデータ（`orengine.json` / `scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）。エディタの操作の状態（開いているシーン・選択・パネルの配置など）は `editor.local.json` に書かれるので、`.gitignore` に入れてください
-- `tsconfig.json` — パスエイリアスを submodule に向けた TypeScript 設定
-- `package.json` — `dev` / `player:build` / `editor:build` の scripts と、実行に必要な `tsx`（依存パッケージはすべて OREngine 側が持ちます）
+作品のリポジトリの構成は次のとおりです。`orengine init` は既存のファイルを上書きしません。
+
+- `project/` — プロジェクトデータ（`orengine.json` / `scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）
+- `package.json` — `dev` / `build` / `build:editor` と、`npm install` の後に `orengine sync` を実行する `prepare` の scripts。npm で追加した場合は devDependencies に `"orengine": "github:ukonpower/OREngine#v0.0.5"`
+- `tsconfig.json` — `{ "extends": "./.orengine/tsconfig.json" }` だけ
+- `.orengine/`（gitignore）— `orengine sync` が書く `tsconfig.json`（パスエイリアス・型定義の場所。OREngine の置き場所から計算し、`npm install` の後と `dev` / `build` の起動時に作り直す）と、dev サーバーの登録情報・ログ
+- `.env.local`（gitignore。任意）— 証明書のパスなど、人によって違う `ORENGINE_*` の環境変数
+- `.gitignore` — 上の2つと `node_modules` / `dist` / `editor.local.json`（エディタの操作の状態）/ `tmp` / `stats.html`
+
+アップデートは、npm 版は `npm install -D github:ukonpower/OREngine#vX.Y.Z`、submodule 版は submodule の指すコミットを更新してルートで `npm install` です。v0.0.4 以前の submodule の構成からの移り方は[ドキュメントのアップデート](https://ukonpower.github.io/OREngine/docs/getting-started/update.html)にあります。
 
 ### 2. 開発
 
@@ -243,26 +277,26 @@ export const panel = defineComponentPanel( Wave, { id: 'wave', title: 'Wave', ca
 ### 3. ビルド
 
 ```bash
-npm run player:build # 64KB 配布形式の自己解凍 HTML → project/dist/player/out.html
-npm run editor:build # エディタ込み HTML → project/dist/static/
+npm run build        # 64KB 配布形式の自己解凍 HTML → project/dist/player/out.html
+npm run build:editor # エディタ込み HTML → project/dist/static/
 ```
 
-生成された scripts は `orengine/scripts/cli/bin.js`（`orengine dev` / `orengine build`）を呼んでいるだけです。プログラムから制御したい場合は `orengine/host` の `runDev` / `runBuildPlayer` / `runBuildStatic` を import して使えます（`renderer` / `port` / `apiPort` / `basePath` / `https` を指定可能）。
+scripts は bin の `orengine`（`orengine dev` / `orengine build`。`--project <dir>` で `./project` 以外も指せる）を呼んでいるだけです。プログラムから制御したい場合は `orengine/host` の `runDev` / `runBuildPlayer` / `runBuildStatic` を import して使えます（`renderer` / `port` / `apiPort` / `basePath` / `https` を指定可能）。
 
 ### 4. ツールの準備（player ビルドとシーン CLI の headless に必要）
 
 player ビルドのシェーダー圧縮に [Shader Minifier](https://github.com/laurentlb/Shader_Minifier) を、シーン CLI がエディタのタブの無いときに開く headless のブラウザに Playwright の Chromium を使用します。macOS / Linux は `orengine setup` で Shader Minifier（1.6.0）・Mono・Chromium をまとめて導入できます。入っているものは入れ直しません。
 
 ```bash
-(cd orengine && npx orengine setup)
+npx orengine setup
 ```
 
 Shader Minifier はツール用のキャッシュの場所（macOS は `~/Library/Caches/orengine/`、Linux は `$XDG_CACHE_HOME/orengine/`（既定 `~/.cache/orengine/`））に配置されます。以前の `npm run shader-minifier:setup` で `~/Documents/application/shader_minifier/` に入れていた場合は、`orengine setup` を実行し直すか、下の `ORENGINE_SHADER_MINIFIER` で元の場所を指定してください（元のファイルは使わなくなれば消して構いません）。
 
-Windows は shader_minifier.exe を取得し、Path を設定してください。配置場所を変えたい場合は、環境変数 `ORENGINE_SHADER_MINIFIER` に実行コマンド全体を指定します。
+Windows は shader_minifier.exe を取得し、Path を設定してください。配置場所を変えたい場合は、環境変数 `ORENGINE_SHADER_MINIFIER` に実行コマンド全体を指定します（作品のリポジトリのルートの `.env.local` にも書けます）。
 
 ```bash
-ORENGINE_SHADER_MINIFIER="mono /path/to/shader_minifier.exe" npm run player:build
+ORENGINE_SHADER_MINIFIER="mono /path/to/shader_minifier.exe" npm run build
 ```
 
 Shader Minifier が見つからない環境では minify をスキップして生の GLSL にフォールバックします（警告が出ます。packed サイズは本番相当になりません）。
@@ -278,7 +312,7 @@ npm run dev   # WebGL レンダラー + demo-webgl で開発サーバー起動
 npm run wgpu  # WebGPU レンダラー + demo-webgpu で開発サーバー起動
 ```
 
-アクティブなプロジェクトは環境変数で切り替えます。レンダラーはプロジェクトの `orengine.json` の `backend` で決まり、`ORENGINE_RENDERER` を渡すとそれより優先されます（headless で動かすとき・一時的に試すとき）。`ORENGINE_PROJECT` に未存在の名前を指定すると、テンプレートから新しいプロジェクトが生成されます（`backend` は `ORENGINE_RENDERER` の webgl / webgpu、無ければ webgl）。
+アクティブなプロジェクトは環境変数で切り替えます。レンダラーはプロジェクトの `orengine.json` の `backend` で決まり、`ORENGINE_RENDERER` を渡すとそれより優先されます（headless で動かすとき・一時的に試すとき）。`ORENGINE_PROJECT` には `orengine.json` のあるディレクトリの名前を指定します。
 
 ```bash
 ORENGINE_PROJECT=<name> npm run dev                        # デフォルトは demo-webgl

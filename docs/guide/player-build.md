@@ -7,7 +7,7 @@ player ビルドは、シーンを再生する HTML ファイル1つ（`out.html
 作品のリポジトリのルートで、次のコマンドを実行します。
 
 ```bash
-npm run player:build
+npm run build
 ```
 
 `project/scenes/main.json` のシーンが、`project/dist/player/out.html` に出力されます。`project/dist/player/` は、ビルドのたびに中身を消してから作り直されます。
@@ -63,7 +63,7 @@ player は、シーンの解像度で描画した画面を、ウィンドウに�
 player ビルドには、シーンを1つだけ含めます。`main` 以外のシーンを出力するときは、環境変数 `ORENGINE_SCENE` にシーンの名前を指定します。次のコマンドは、`project/scenes/intro.json` を出力します。
 
 ```bash
-ORENGINE_SCENE=intro npm run player:build
+ORENGINE_SCENE=intro npm run build
 ```
 
 ## レンダラーを選ぶ

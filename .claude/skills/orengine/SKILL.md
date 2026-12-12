@@ -32,9 +32,9 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 このスキルのパスとコマンドは **OREngine リポジトリのルートから** 書いている。
 
 - OREngine の中で作業しているとき: そのまま（`packages/maxpower/...`）
-- 外部プロジェクト（OREngine を `orengine/` に submodule で取り込んだ構成。例: ORShorts）: 先頭に `orengine/` を付けて読む（`orengine/packages/maxpower/...`）
-- シーン CLI はどちらでも `npx orengine <command>`（OREngine の package.json の bin。外部プロジェクトは自分の package.json に `"bin": { "orengine": "orengine/scripts/cli/bin.js" }` を書く）。同じ bin の `dev` / `build` は本人の dev サーバー・ビルド用なので、シーンの作業では使わない
-- `<projectDir>` はプロジェクトディレクトリ（`orengine.json` / `Resources/` / `scenes/` / `editor.json` があるところ）。OREngine 内なら `demo-webgl/` / `demo-webgpu/`、ORShorts なら `project/`
+- 外部プロジェクト（作品のリポジトリ。OREngine を依存パッケージとして入れた構成）: OREngine の置き場所を先頭に付けて読む。npm 版は `node_modules/orengine/`（`node_modules/orengine/packages/maxpower/...`）、submodule 版は `orengine/`（`orengine/packages/maxpower/...`）
+- シーン CLI はどちらでも `npx orengine <command>`（OREngine の package.json の bin。外部プロジェクトでは依存として入れた OREngine の bin がそのまま使える）。同じ bin の `dev` / `build` は本人の dev サーバー・ビルド用なので、シーンの作業では使わない
+- `<projectDir>` はプロジェクトディレクトリ（`orengine.json` / `Resources/` / `scenes/` / `editor.json` があるところ）。OREngine 内なら `demo-webgl/` / `demo-webgpu/`、外部プロジェクトなら `project/`
 
 ### バックエンドの判定
 
@@ -290,7 +290,7 @@ export class CubeMesh extends MXP.Component {
 ### 手順
 
 1. `index.ts`（と必要ならシェーダー）を作る。数値の `field()` には `step` / `min` / `max`（整数なら `int`）を必ず付ける（`references/component-development.md` の「数値フィールドの step / min / max / int」）
-2. `npm run typecheck`（外部プロジェクトで script が無ければ、型チェックの方法をユーザーに確認する）
+2. `npm run typecheck`（外部プロジェクトでは `npx tsc --noEmit`。npm 版で typescript が入っていなければ、型チェックの方法をユーザーに確認する）
 3. dev サーバー起動中ならファイルの追加を検知してタブがリロードされる（タブ上の未保存の変更は消える）
 4. `components` に名前が出るのを確かめ、`add-entity` → `add-component <entity> <名前>` で置く
 5. `errors` と `shot` で確認する（Flow 3）

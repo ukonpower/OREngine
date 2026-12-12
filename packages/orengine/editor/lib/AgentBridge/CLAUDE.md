@@ -1,7 +1,7 @@
 # シーン CLI（AgentBridge）
 
 ### シーン CLI（AgentBridge）
-開いているエディタタブ（最後にフォーカスされたもの）でシーンを観測・編集する CLI（bin の `orengine` のシーン CLI のコマンド。本体は `scripts/cli`）。応答は JSON。経路は CLI → dev サーバーの `POST /__agent/<command>`（`host/vite/plugins/AgentBridge`）→ HMR WebSocket → タブ（`packages/orengine/editor/lib/AgentBridge`）。外部プロジェクト（submodule 構成）からも `npx orengine <command>` で呼ぶ（外部プロジェクトの package.json に `"bin": { "orengine": "orengine/scripts/cli/bin.js" }` を書く。npx は自分の package の bin を解決するのでインストールは要らない。`file:./orengine` の依存にすると OREngine の devDependencies まで入るので使わない）
+開いているエディタタブ（最後にフォーカスされたもの）でシーンを観測・編集する CLI（bin の `orengine` のシーン CLI のコマンド。本体は `scripts/cli`）。応答は JSON。経路は CLI → dev サーバーの `POST /__agent/<command>`（`host/vite/plugins/AgentBridge`）→ HMR WebSocket → タブ（`packages/orengine/editor/lib/AgentBridge`）。外部プロジェクト（作品のリポジトリ。npm 版・submodule + workspaces 版のどちらも OREngine が `node_modules/orengine` に入る）からも、依存として入れた OREngine の bin を `npx orengine <command>` で呼ぶ
 
 ```bash
 npx orengine status
