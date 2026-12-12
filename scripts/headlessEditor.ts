@@ -2,7 +2,7 @@ import { AGENT_HEADLESS_KEEP, AGENT_HEADLESS_PARAM, AGENT_SCENE_PARAM } from '..
 
 import type { Browser, Page } from '@playwright/test';
 
-// エディタのタブが無いときに、orengine-cli（scripts/cli）が代わりの接続先として開く headless Chromium。
+// エディタのタブが無いときに、シーン CLI（scripts/cli）が代わりの接続先として開く headless Chromium。
 // 自分用の dev サーバー（scripts/cli/ownServer.ts）は開いたままにして使い回す。tests/scene-shots もこれでエディタを開き、シーンを順に撮る
 
 // WebGL2 / WebGPU とも Metal で描かせるためのフラグ（#80 の実測: Playwright 1.62.1 / Apple Silicon）。

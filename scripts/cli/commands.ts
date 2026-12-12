@@ -1,4 +1,4 @@
-// orengine-cli のコマンド一覧。help の表示・タイムアウト・書き込み系かどうか（中断されたときに撮り直してよいか）をここで決める
+// orengine のコマンド一覧。help の表示・タイムアウト・書き込み系かどうか（中断されたときに撮り直してよいか）をここで決める
 
 export type CommandSpec = {
 	usage: string;
@@ -8,6 +8,13 @@ export type CommandSpec = {
 	write?: boolean;
 };
 
+// プロジェクトの dev サーバー・ビルド（project.ts）。dev サーバーへは繋がない
+const PROJECT_COMMANDS: { usage: string; description: string }[] = [
+	{ usage: 'dev [--project <dir>]', description: 'エディタの dev サーバーを立てる。--project の省略時は ./project（orengine.json のあるディレクトリ）。シーンは ORENGINE_SCENE（省略時 main）、描画方式の上書きは ORENGINE_RENDERER' },
+	{ usage: 'build [--project <dir>] [--editor]', description: 'player をビルドして自己解凍 HTML にパックする（<project>/dist/player/out.html）。--editor でエディタ込みの静的 HTML（サブパスへ置くときは BASE_PATH）。シーン・描画方式の指定は dev と同じ' },
+];
+
+// シーン CLI。dev サーバー経由でエディタのタブに実行させる
 export const COMMANDS: { [ name: string ]: CommandSpec } = {
 	status: { usage: 'status', description: '接続先の dev サーバー（立っている全部）・タブ・コードの版（code.upToDate）・シーン名・選択中のエンティティ・再生時刻（フレームと秒）・未保存の変更・本人が画面で変えた値の数（userChanges）', timeoutMs: 10000 },
 	changes: { usage: 'changes [--keep]', description: 'シーン CLI が最後に書き込んでから、本人が画面で変えた値（エンティティ・コンポーネント・フィールド・前後の値）。見たら基準を今にする（--keep で残す）', timeoutMs: 10000 },
@@ -51,21 +58,33 @@ export const COMMANDS: { [ name: string ]: CommandSpec } = {
 	frames: { usage: 'frames <dir> --start <フレーム> --end <フレーム> [--step <コマ>] [--camera <entity> | --from x,y,z --to x,y,z] [--size <幅>x<高さ>] [--view <final|パス名>] [--cols <列>]', description: '連続したコマを撮る。start から end まで 1/60 秒ずつ進めて描き、step コマおきに <dir>/frame-<番号>.png と番号入りで並べた sheet.png を書く（--size の省略時はシーンの resolution/* の比率のまま幅 480）。隣り合うコマの差（typicalDiff・largest）と、急に変わった箇所（jumps。ちらつき・ループの継ぎ目）、一色のコマ（flat）を返す', timeoutMs: 300000 },
 	views: { usage: 'views', description: 'shot の --view に渡せるパスのラベルの一覧（今の時刻でシーンカメラのビューを1回描いて集める）', timeoutMs: 30000 },
 	// 書き込みを含むかは中身で決まる（index.ts）
-	batch: { usage: 'batch [<file>]', description: '1行1コマンド（先頭の orengine-cli は省く。# で始まる行と空行は飛ばす）をまとめて実行する。ファイルを省くと標準入力から読む。途中で失敗したらそれまでの書き込みをすべて取り消し、成功したら undo 1回ぶんにまとめて保存は1回', timeoutMs: 120000 },
+	batch: { usage: 'batch [<file>]', description: '1行1コマンド（先頭の orengine は省く。# で始まる行と空行は飛ばす）をまとめて実行する。ファイルを省くと標準入力から読む。途中で失敗したらそれまでの書き込みをすべて取り消し、成功したら undo 1回ぶんにまとめて保存は1回', timeoutMs: 120000 },
 	img: { usage: 'img diff|crop|pixel|stats|sheet …', description: '手元の PNG を扱う（dev サーバーを使わない）。diff <a> <b> [--out 差の画像] / crop <in> <x> <y> <幅> <高さ> <out> / pixel <in> <x> <y> / stats <in>...（一色か）/ sheet <out> <in>... [--cols]', timeoutMs: 0 },
-	dev: { usage: 'dev [list | start | stop]', description: '立っている dev サーバーの一覧（list・省略時）／自分用の dev サーバーを立てる（start）／自分用の dev サーバーを閉じる（stop。本人の dev サーバーは止めない）', timeoutMs: 120000 },
+	server: { usage: 'server [list | start | stop]', description: '立っている dev サーバーの一覧（list・省略時）／自分用の dev サーバーを立てる（start）／自分用の dev サーバーを閉じる（stop。本人の dev サーバーは止めない）', timeoutMs: 120000 },
 };
 
 export const usageText = () => {
 
 	const lines = [
-		'Usage: npx orengine-cli <command> [args...] [--project <dir>] [--renderer <webgl|webgpu>] [--url <devServerUrl>] [--timeout <ms>]',
+		'Usage: npx orengine <command> [args...]',
+		'',
+		'Project commands:',
+	];
+
+	for ( const spec of PROJECT_COMMANDS ) {
+
+		lines.push( `  ${spec.usage}`, `      ${spec.description}` );
+
+	}
+
+	lines.push(
+		'',
+		'Scene commands: npx orengine <command> [args...] [--project <dir>] [--renderer <webgl|webgpu>] [--url <devServerUrl>] [--timeout <ms>]',
 		'',
 		'  接続先は立っている dev サーバーから選ぶ（本人のタブが最後にフォーカスされたもの）。--project でプロジェクトを絞れる。',
 		'  1台も無ければ、本人のものとぶつからないポート（3400〜）で自分用の dev サーバーを立てる（10 分使わなければ閉じる）。',
 		'',
-		'Commands:',
-	];
+	);
 
 	for ( const spec of Object.values( COMMANDS ) ) {
 

@@ -247,7 +247,7 @@ npm run player:build # 64KB 配布形式の自己解凍 HTML → project/dist/pl
 npm run editor:build # エディタ込み HTML → project/dist/static/
 ```
 
-生成された scripts は `orengine/scripts/run.ts` を呼んでいるだけです。プログラムから制御したい場合は `orengine/host` の `runDev` / `runBuildPlayer` / `runBuildStatic` を import して使えます（`renderer` / `port` / `apiPort` / `basePath` / `https` を指定可能）。
+生成された scripts は `orengine/scripts/cli/bin.js`（`orengine dev` / `orengine build`）を呼んでいるだけです。プログラムから制御したい場合は `orengine/host` の `runDev` / `runBuildPlayer` / `runBuildStatic` を import して使えます（`renderer` / `port` / `apiPort` / `basePath` / `https` を指定可能）。
 
 ### 4. Shader Minifier の準備（player ビルドに必要）
 

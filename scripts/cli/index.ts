@@ -7,6 +7,7 @@ import { CliError, parseArgs, splitLine } from './args.ts';
 import { COMMANDS, usageText } from './commands.ts';
 import { fetchServerInfo, getJson, sendCommand } from './http.ts';
 import { runImageCommand, writeFrames, writeShotPng } from './imageCommands.ts';
+import { runProjectCommand } from './project.ts';
 import { collectCandidates, connectionLine, describeCandidate, resolveServer, startOwnServer, stopOwnServers } from './servers.ts';
 
 import type { CommandResponse } from './http.ts';
@@ -14,8 +15,9 @@ import type { ResolvedServer } from './servers.ts';
 import type { HeadlessEditor } from '../headlessEditor.ts';
 import type { AgentHttpRequest, AgentOptions, AgentResult } from '../../packages/orengine/editor/lib/AgentBridge/Protocol/index.ts';
 
-// orengine-cli: dev サーバー（host/vite/plugins/AgentBridge）経由で、開いているエディタタブにコマンドを実行させる。
-//   npx orengine-cli <command> [args...]
+// orengine: dev / build（project.ts）と、シーン CLI のコマンドの入口。
+// シーン CLI は dev サーバー（host/vite/plugins/AgentBridge）経由で、開いているエディタタブにコマンドを実行させる。
+//   npx orengine <command> [args...]
 // 接続先は立っている dev サーバーから選び（servers.ts）、無ければ自分用の dev サーバーを立てる。
 // 本人の dev サーバーにタブが無ければ headless Chromium でエディタを開いて代わりに使い（scripts/headlessEditor.ts）、コマンドが終わったら閉じる
 
@@ -113,7 +115,7 @@ const sendToTab = async ( baseUrl: string, command: string, request: AgentHttpRe
 
 		if ( attempt >= INTERRUPT_RETRIES ) return response;
 
-		process.stderr.write( `[orengine-cli] ${result.error}。待ってからやり直します\n` );
+		process.stderr.write( `[orengine] ${result.error}。待ってからやり直します\n` );
 
 	}
 
@@ -142,7 +144,7 @@ const warnUserChanges = ( result: unknown ) => {
 
 	if ( typeof count === 'number' && count > 0 ) {
 
-		process.stderr.write( `[orengine-cli] 本人が画面で変えた値が ${count} 件あります（シーン CLI の最後の書き込みから）。changes で中身を見られます\n` );
+		process.stderr.write( `[orengine] 本人が画面で変えた値が ${count} 件あります（シーン CLI の最後の書き込みから）。changes で中身を見られます\n` );
 
 	}
 
@@ -293,7 +295,7 @@ const runStatus = async ( server: ResolvedServer, timeoutMs: number ) => {
 
 type BatchStep = { command: string; args: string[]; options: AgentOptions };
 
-// 1行1コマンド。先頭の orengine-cli（npx orengine-cli）は書いても書かなくてもよい
+// 1行1コマンド。先頭の orengine（npx orengine）は書いても書かなくてもよい
 const readBatchSteps = ( file: string | undefined ) => {
 
 	let text: string;
@@ -319,7 +321,7 @@ const readBatchSteps = ( file: string | undefined ) => {
 		let words = splitLine( line );
 
 		if ( words[ 0 ] === 'npx' ) words = words.slice( 1 );
-		if ( words[ 0 ] === 'orengine-cli' ) words = words.slice( 1 );
+		if ( words[ 0 ] === 'orengine' ) words = words.slice( 1 );
 
 		const [ command, ...rest ] = words;
 		const { args, options } = parseArgs( rest );
@@ -375,10 +377,10 @@ const runBatch = async ( server: ResolvedServer, file: string | undefined, timeo
 };
 
 /*-------------------------------
-	dev
+	server
 -------------------------------*/
 
-const runDevCommand = async ( sub: string | undefined, options: AgentOptions ) => {
+const runServerCommand = async ( sub: string | undefined, options: AgentOptions ) => {
 
 	if ( sub === undefined || sub === 'list' ) {
 
@@ -411,7 +413,7 @@ const runDevCommand = async ( sub: string | undefined, options: AgentOptions ) =
 
 	}
 
-	throw new CliError( `dev のサブコマンドは list / start / stop です: ${sub}` );
+	throw new CliError( `server のサブコマンドは list / start / stop です: ${sub}` );
 
 };
 
@@ -440,6 +442,15 @@ const main = async () => {
 
 	}
 
+	const { args, options } = parseArgs( rest );
+
+	if ( command === 'dev' || command === 'build' ) {
+
+		await runProjectCommand( command, args, options );
+		return;
+
+	}
+
 	const spec = COMMANDS[ command ];
 
 	if ( ! spec ) {
@@ -448,11 +459,9 @@ const main = async () => {
 
 	}
 
-	const { args, options } = parseArgs( rest );
+	if ( command === 'server' ) {
 
-	if ( command === 'dev' ) {
-
-		print( await runDevCommand( args[ 0 ], options ) );
+		print( await runServerCommand( args[ 0 ], options ) );
 		return;
 
 	}
@@ -496,7 +505,7 @@ const main = async () => {
 
 	for ( const entry of server.removed ) {
 
-		process.stderr.write( `[orengine-cli] 止まった dev サーバーの情報が残っていたので消しました: ${entry.url}（${entry.project}）\n` );
+		process.stderr.write( `[orengine] 止まった dev サーバーの情報が残っていたので消しました: ${entry.url}（${entry.project}）\n` );
 
 	}
 
@@ -561,7 +570,7 @@ main().catch( ( e ) => {
 
 	if ( e instanceof CliError ) {
 
-		console.error( `[orengine-cli] ${e.message}` );
+		console.error( `[orengine] ${e.message}` );
 
 	} else {
 

@@ -27,7 +27,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `orengine/*` → `packages/orengine/*`
 
 ### 開発エントリ（host/）
-- `host/index.ts` / `host/runner.ts` が `runDev` / `runBuildPlayer` / `runBuildStatic` を提供し、`host/app/` に全プロジェクト共通の html / src / `Resources/registry.ts` がある。`scripts/run.ts` がこれで `demo-webgl/` / `demo-webgpu/` を動かす。外部リポも `orengine/host`（`exports."./host"`）を import して使う
+- `host/index.ts` / `host/runner.ts` が `runDev` / `runBuildPlayer` / `runBuildStatic` を提供し、`host/app/` に全プロジェクト共通の html / src / `Resources/registry.ts` がある。bin の `orengine`（`scripts/cli`）の `dev` / `build`（`--editor` でエディタ込み）がこれでプロジェクトを動かす。`--project <dir>` を省くと実行した場所の `./project` を開き、`orengine.json` が無ければ `orengine init` を案内して止める。OREngine の中の `npm run dev` / `player:build` / `editor:build` も、`ORENGINE_PROJECT` を `--project` に渡してこの bin を呼ぶ。外部リポも `orengine/host`（`exports."./host"`）を import して使える
 - `runDev` は express（ファイル I/O だけ）と vite を同じプロセスで立てる。**シーンを編集する実装は `EditorAPI`（`packages/orengine/editor/lib/EditorAPI`）だけ**で、GUI もシーン CLI もここを通る。`scenes/<name>.json` の直接編集は vite のプロジェクト watch（`host/vite/plugins/ProjectWatchReload`。シーンファイルの増減も）が検知してブラウザをリロードする。コンポーネントや `.tex` はファイルを直接編集する
 - editor.json / editor.local.json の分け方は `host/server/CLAUDE.md`
 
@@ -36,7 +36,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `orengine.json`（必須。プロジェクトの目印でもあり、CLI の `isProjectDir` はこの有無で判定する）はプロジェクトで1つに決まる出力の値: `title`（player の `document.title`）/ `backend`（`webgl` | `webgpu`）。読み込みと検証は `host/ProjectConfig`。無い・不正なら dev / build の起動時にエラーで止める。API・CLI の識別子（`/api/projects/<name>`・`--project`・dev サーバーの登録簿）はディレクトリ名のままで、`title` は使わない
 - 置き場所の判定は「変えると `out.html` が変わるか」。変わる値のうちシーンごとに違ってよいもの（解像度・`rendererType`・`renderer`・`timeline`）はシーンのファイル、`Resources/` や dev サーバーの起動に縛られてプロジェクトで1つに決まるもの（描画方式・タイトル）は `orengine.json`。`editor.json` はエディタの初期の配置だけ
 - 参照は Vite の alias: `@or-scene`（`scenes/<scene>.json`。`scene` は `OrengineConfigOptions.scene` / `HostRunOptions.scene`、省略時 `main`）/ `@or-editor`（`editor.json`）/ `@or-resources/*` / `@or-project-editor/*`
-- `ORENGINE_PROJECT=<name>` で切り替える（既定は demo-webgl）。どのプロジェクトを開くかの設定ファイルは置かない（個人の作業状態を tracked ファイルに持たせないため）。描画方式は「明示の上書き（`HostRunOptions.renderer` / `OrengineConfigOptions.renderer`・`ORENGINE_RENDERER=<webgl|webgpu|headless>`・CLI の `--renderer`）> `orengine.json` の `backend`」。上書きは headless で動かすとき・一時的に試すときのためのもの。dev 中に `backend` が書き換わったら、ターミナルに再起動を促すメッセージを出す（`host/vite/plugins/ProjectConfigWatch`。`@or-renderer` の alias は起動時に固定していて vite の restart では作り直されないため、自動では立て直さない）。無いプロジェクトは `host/template/project` から作られる（`backend` は `ORENGINE_RENDERER` の webgl / webgpu、無ければ webgl）。個人の環境の `ORENGINE_*`（HTTPS 証明書の `ORENGINE_HTTPS_CERT` / `ORENGINE_HTTPS_KEY` など）はリポジトリ直下の `.env.local`（gitignore 済み。`scripts/run.ts` が起動時に読む）に書く
+- OREngine の中では `ORENGINE_PROJECT=<name>` で切り替える（既定は demo-webgl。npm scripts のシェルが展開して `--project` に渡すので、`.env.local` に書いても効かない）。どのプロジェクトを開くかの設定ファイルは置かない（個人の作業状態を tracked ファイルに持たせないため）。描画方式は「明示の上書き（`HostRunOptions.renderer` / `OrengineConfigOptions.renderer`・`ORENGINE_RENDERER=<webgl|webgpu|headless>`・CLI の `--renderer`）> `orengine.json` の `backend`」。上書きは headless で動かすとき・一時的に試すときのためのもの。dev 中に `backend` が書き換わったら、ターミナルに再起動を促すメッセージを出す（`host/vite/plugins/ProjectConfigWatch`。`@or-renderer` の alias は起動時に固定していて vite の restart では作り直されないため、自動では立て直さない）。個人の環境の `ORENGINE_*`（HTTPS 証明書の `ORENGINE_HTTPS_CERT` / `ORENGINE_HTTPS_KEY` など）はリポジトリ直下の `.env.local`（gitignore 済み。`orengine dev` / `build` が起動時に読む）に書く
 
 ### シーン
 - 1プロジェクトは `scenes/<name>.json` を複数持てる。各ファイルは自己完結（`name` / `rendererType` / `scene` / `renderer` / `resolution/*` / `timeline/*`）で、共有するのは `Resources/` だけ。シーンは Blender の Scene と同じく「1つの出力の単位」で、出力の解像度（`Engine` の `resolution/width` / `resolution/height`。既定 1920x1080。値が入ると `setSize` する）もシーンが持つ。エディタ・player・shot はこの解像度で描く。シーン名 = ファイル名（英数字・`-`・`_`。サーバーとエディタの両方で同じ制限）
@@ -50,7 +50,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ### 機能ごとの仕様（触る前に読む）
 | 触るもの | 読むもの |
 |---|---|
-| シーン CLI（`npx orengine-cli`）を使う・AgentBridge | `packages/orengine/editor/lib/AgentBridge/CLAUDE.md` |
+| シーン CLI（`npx orengine <command>`）を使う・AgentBridge | `packages/orengine/editor/lib/AgentBridge/CLAUDE.md` |
 | プロジェクトの `editor/`・フィールド UI・コンポーネントパネル | `packages/orengine/editor/features/OREditor/lib/CLAUDE.md` |
 | 点の編集・複数選択・親の付け替え | `packages/orengine/editor/lib/CLAUDE.md` |
 | キーフレーム（Animation・`curves`・KeyEditor・BLidge のカーブ） | `packages/orengine/editor/lib/KeyFrameField/CLAUDE.md` |

@@ -1,58 +1,58 @@
 # シーン CLI（AgentBridge）
 
 ### シーン CLI（AgentBridge）
-開いているエディタタブ（最後にフォーカスされたもの）でシーンを観測・編集する CLI（`orengine-cli`。package.json の bin で、本体は `scripts/cli`）。応答は JSON。経路は CLI → dev サーバーの `POST /__agent/<command>`（`host/vite/plugins/AgentBridge`）→ HMR WebSocket → タブ（`packages/orengine/editor/lib/AgentBridge`）。外部プロジェクト（submodule 構成）からも `npx orengine-cli` で呼ぶ（外部プロジェクトの package.json に `"bin": { "orengine-cli": "orengine/scripts/cli/bin.js" }` を書く。npx は自分の package の bin を解決するのでインストールは要らない。`file:./orengine` の依存にすると OREngine の devDependencies まで入るので使わない）
+開いているエディタタブ（最後にフォーカスされたもの）でシーンを観測・編集する CLI（bin の `orengine` のシーン CLI のコマンド。本体は `scripts/cli`）。応答は JSON。経路は CLI → dev サーバーの `POST /__agent/<command>`（`host/vite/plugins/AgentBridge`）→ HMR WebSocket → タブ（`packages/orengine/editor/lib/AgentBridge`）。外部プロジェクト（submodule 構成）からも `npx orengine <command>` で呼ぶ（外部プロジェクトの package.json に `"bin": { "orengine": "orengine/scripts/cli/bin.js" }` を書く。npx は自分の package の bin を解決するのでインストールは要らない。`file:./orengine` の依存にすると OREngine の devDependencies まで入るので使わない）
 
 ```bash
-npx orengine-cli status
-npx orengine-cli tree --timeout 30000
-npx orengine-cli status --project demo-webgpu                     # 立っている dev サーバーをプロジェクトで絞る（無ければそのプロジェクトで自分用を立てる）
-npx orengine-cli dev                                              # 立っている dev サーバーの一覧。dev start / dev stop は自分用のもの
-npx orengine-cli get root/Camera                                  # 既定は hidden のフィールドと uuid を外した path → 値。--all で詳しい形
-npx orengine-cli get root/Camera Camera --field fov               # 値だけ
-npx orengine-cli changes                                          # シーン CLI の最後の書き込みから、本人が画面で変えた値
+npx orengine status
+npx orengine tree --timeout 30000
+npx orengine status --project demo-webgpu                     # 立っている dev サーバーをプロジェクトで絞る（無ければそのプロジェクトで自分用を立てる）
+npx orengine server                                               # 立っている dev サーバーの一覧。server start / server stop は自分用のもの
+npx orengine get root/Camera                                  # 既定は hidden のフィールドと uuid を外した path → 値。--all で詳しい形
+npx orengine get root/Camera Camera --field fov               # 値だけ
+npx orengine changes                                          # シーン CLI の最後の書き込みから、本人が画面で変えた値
 
-npx orengine-cli add-entity root --name KeyLight                  # コンポーネントの無いエンティティを作り uuid を返す（--name 省略時は Empty）
-npx orengine-cli add-component root/KeyLight Light                # 名前は components の name
-npx orengine-cli set root/KeyLight position 3,3,3                 # エンティティのフィールド
-npx orengine-cli set root/KeyLight Light intensity 2              # コンポーネントのフィールド
-npx orengine-cli add-entity root --name Box
-npx orengine-cli add-component root/Box MyBox
-npx orengine-cli remove-component root/Box MyBox
-npx orengine-cli reparent root/Box root/KeyLight                   # 親を付け替える（ワールド座標を保つ）。新しいパスを返す
-npx orengine-cli remove-entity root/KeyLight/Box
-npx orengine-cli undo
+npx orengine add-entity root --name KeyLight                  # コンポーネントの無いエンティティを作り uuid を返す（--name 省略時は Empty）
+npx orengine add-component root/KeyLight Light                # 名前は components の name
+npx orengine set root/KeyLight position 3,3,3                 # エンティティのフィールド
+npx orengine set root/KeyLight Light intensity 2              # コンポーネントのフィールド
+npx orengine add-entity root --name Box
+npx orengine add-component root/Box MyBox
+npx orengine remove-component root/Box MyBox
+npx orengine reparent root/Box root/KeyLight                   # 親を付け替える（ワールド座標を保つ）。新しいパスを返す
+npx orengine remove-entity root/KeyLight/Box
+npx orengine undo
 
-npx orengine-cli scenes                                           # シーン一覧（REST を直接読む。タブ・headless 不要）
-npx orengine-cli scene-get main                                   # シーンファイルの中身
-npx orengine-cli scene-create short1 --from main --open           # 作成（--from で複製）。--open で開く
-npx orengine-cli scene-open main                                  # タブのシーンを切り替える
-npx orengine-cli scene-delete short1
-npx orengine-cli settings scene                                   # renderer / scene / editor の設定と書ける path
-npx orengine-cli set-setting scene timeline/duration 300
-npx orengine-cli set-setting scene resolution/width 1080          # シーンの出力の解像度
+npx orengine scenes                                           # シーン一覧（REST を直接読む。タブ・headless 不要）
+npx orengine scene-get main                                   # シーンファイルの中身
+npx orengine scene-create short1 --from main --open           # 作成（--from で複製）。--open で開く
+npx orengine scene-open main                                  # タブのシーンを切り替える
+npx orengine scene-delete short1
+npx orengine settings scene                                   # renderer / scene / editor の設定と書ける path
+npx orengine set-setting scene timeline/duration 300
+npx orengine set-setting scene resolution/width 1080          # シーンの出力の解像度
 
-npx orengine-cli key-insert root/Box position --time 0                         # キーを打つ（数値配列は全要素）。初めてなら Animation・カーブ・リンクも作る
-npx orengine-cli key-insert root/Box position --time 2 --value 0,3,0           # 値を指定して打つ（set とキーの挿入を undo 1回に）
-npx orengine-cli key-insert root/KeyLight Light intensity --time 1 --value 5  # コンポーネントのフィールド
-npx orengine-cli key-delete root/Box position/1 --time 2                       # 要素1つ（position/1 = y）
-npx orengine-cli curves                                                        # カーブの一覧と使っているフィールド
-npx orengine-cli curve-get c2
-npx orengine-cli curve-set c2 '{"keys":[{"time":0,"value":0,"interpolation":"BEZIER","handleType":"AUTO_CLAMPED"},{"time":1.5,"value":2,"interpolation":"LINEAR","handleType":"VECTOR"}]}'
-npx orengine-cli curve-paste root/Box2 position/1 c2 --link                    # --copy で複製して貼り付け
-npx orengine-cli curve-unlink root/Box2 position/1
-npx orengine-cli curve-link-settings root/Box position/1 --scale 2 --offset 0.5 --name bounce
+npx orengine key-insert root/Box position --time 0                         # キーを打つ（数値配列は全要素）。初めてなら Animation・カーブ・リンクも作る
+npx orengine key-insert root/Box position --time 2 --value 0,3,0           # 値を指定して打つ（set とキーの挿入を undo 1回に）
+npx orengine key-insert root/KeyLight Light intensity --time 1 --value 5  # コンポーネントのフィールド
+npx orengine key-delete root/Box position/1 --time 2                       # 要素1つ（position/1 = y）
+npx orengine curves                                                        # カーブの一覧と使っているフィールド
+npx orengine curve-get c2
+npx orengine curve-set c2 '{"keys":[{"time":0,"value":0,"interpolation":"BEZIER","handleType":"AUTO_CLAMPED"},{"time":1.5,"value":2,"interpolation":"LINEAR","handleType":"VECTOR"}]}'
+npx orengine curve-paste root/Box2 position/1 c2 --link                    # --copy で複製して貼り付け
+npx orengine curve-unlink root/Box2 position/1
+npx orengine curve-link-settings root/Box position/1 --scale 2 --offset 0.5 --name bounce
 
-npx orengine-cli shot tmp/shot/a.png                              # シーンカメラ・今の時刻の見た目を PNG へ
-npx orengine-cli shot tmp/shot/b.png --from 0,3,5 --to 0,0,0 --time 2 --view gBuffer_1   # 一時カメラ・時刻2秒・パス出力（webgpu のラベル）
-npx orengine-cli shot tmp/shot/c.png --time 1 --frames 60 --size 960x540   # 0 秒から 60 コマ進めた 1 秒の状態を 960x540 で
-npx orengine-cli shot tmp/shot/d.png --frame 58                   # フレーム番号で（fps によらず 秒 × 60。58 = 0.9667 秒）
-npx orengine-cli views                                            # --view に渡せるパスのラベルの一覧
-npx orengine-cli frames tmp/seq --start 0 --end 120 --step 2      # 連続したコマ（frame-<番号>.png と番号入りの sheet.png）と、急に変わった箇所（jumps）
-npx orengine-cli img diff a.png b.png --out tmp/diff.png          # 手元の PNG の差（dev サーバーを使わない。crop / pixel / stats / sheet も）
-npx orengine-cli profile --time 2 --frames 60                     # CPU の工程ごとと GPU のパスごとの時間（60 フレームの平均・最大。ms）
+npx orengine shot tmp/shot/a.png                              # シーンカメラ・今の時刻の見た目を PNG へ
+npx orengine shot tmp/shot/b.png --from 0,3,5 --to 0,0,0 --time 2 --view gBuffer_1   # 一時カメラ・時刻2秒・パス出力（webgpu のラベル）
+npx orengine shot tmp/shot/c.png --time 1 --frames 60 --size 960x540   # 0 秒から 60 コマ進めた 1 秒の状態を 960x540 で
+npx orengine shot tmp/shot/d.png --frame 58                   # フレーム番号で（fps によらず 秒 × 60。58 = 0.9667 秒）
+npx orengine views                                            # --view に渡せるパスのラベルの一覧
+npx orengine frames tmp/seq --start 0 --end 120 --step 2      # 連続したコマ（frame-<番号>.png と番号入りの sheet.png）と、急に変わった箇所（jumps）
+npx orengine img diff a.png b.png --out tmp/diff.png          # 手元の PNG の差（dev サーバーを使わない。crop / pixel / stats / sheet も）
+npx orengine profile --time 2 --frames 60                     # CPU の工程ごとと GPU のパスごとの時間（60 フレームの平均・最大。ms）
 
-npx orengine-cli batch <<'EOF'                                    # 1行1コマンド。途中で失敗したら全部取り消し、成功したら undo 1回・保存1回
+npx orengine batch <<'EOF'                                    # 1行1コマンド。途中で失敗したら全部取り消し、成功したら undo 1回・保存1回
 add-entity root --name Box
 add-component root/Box MyBox
 set root/Box MyBox size 2
@@ -77,8 +77,8 @@ EOF
   - 保存し終えたタブは HMR 経路で `orengine:agent:saved` を送り、dev サーバーは**それ以外のエディタタブ（ユーザーのタブ・headless とも）へ `full-reload` を送る**。API 経由の保存は `ProjectWatchReload` のリロードを `recentWrites` でタブを区別せず抑制するので、保存元以外への通知は AgentBridge が個別に行う。リロードされるタブに未保存の変更があれば、ブラウザの離脱の確認が出る（外部からファイルを編集したときと同じ。`packages/orengine/editor/CLAUDE.md` の「未保存の確認」）
 - **接続先の dev サーバー**（`scripts/cli/servers.ts`）: dev サーバーは起動時に登録簿 `<OREngine>/tmp/dev-servers/<port>.json`（`host/devServerRegistry`。プロジェクト・レンダラー・pid・持ち主 `user` / `cli`）に自分を書き、閉じるときに消す。CLI は全部を読み、pid が居ないものは消して stderr で知らせ、残りに `GET /__agent`（タブの一覧と状態）を聞いて選ぶ
   - 選び方: 本人のタブがある本人の dev サーバーのうち、タブが最後にフォーカスされたもの（本人が今見ているもの）> 本人の dev サーバーの新しいもの > 自分用の dev サーバーの新しいもの。`--project <ディレクトリか名前>` で絞れる。`--url` / `ORENGINE_DEV_URL` で直接指定でき、繋がらなければエラー
-  - どれに繋いだかを毎回 stderr の1行（`[orengine-cli] 接続先: <url>（<project> / <renderer> / 本人の dev サーバー|自分用の dev サーバー） ほかに立っている dev サーバー: …`）で出す。`status` の `server` / `servers` にも出る
-  - 1台も無ければ（`--project` で絞って無いときも）**自分用の dev サーバー**（`scripts/cli/ownServer.ts`）を CLI から切り離して立てる。ポートは 3400 / 3401 から空きを探す（本人の 3000 番台・BLidge の 3100・scene-shots の 3300 / 3310 から離す）。vite の依存の事前バンドルは `node_modules/.vite-cli/<project>-<renderer>` に分ける。プロジェクトは `--project` > 本人が最後に dev サーバーを立てたプロジェクト（登録簿の `projects.json`）> `ORENGINE_PROJECT` > demo-webgl、レンダラーは `--renderer` > `ORENGINE_RENDERER` > そのプロジェクトの `orengine.json` の `backend`。プロジェクトかどうかは `orengine.json` の有無で見る（`host/ProjectConfig` の `isProjectDir`）。headless Chromium でエディタを `?agent-headless=keep` で開いたままにする（undo 履歴がコマンドをまたいで残る。`connection` は `"own"`）。10 分コマンドを受けなければブラウザごと閉じる。`orengine-cli dev stop` で今すぐ閉じる（本人の dev サーバーは止めない）。起動の出力は `tmp/dev-servers/own-<時刻>.log` で、起動に失敗したら CLI が末尾を見せる
+  - どれに繋いだかを毎回 stderr の1行（`[orengine] 接続先: <url>（<project> / <renderer> / 本人の dev サーバー|自分用の dev サーバー） ほかに立っている dev サーバー: …`）で出す。`status` の `server` / `servers` にも出る
+  - 1台も無ければ（`--project` で絞って無いときも）**自分用の dev サーバー**（`scripts/cli/ownServer.ts`）を CLI から切り離して立てる。ポートは 3400 / 3401 から空きを探す（本人の 3000 番台・BLidge の 3100・scene-shots の 3300 / 3310 から離す）。vite の依存の事前バンドルは `node_modules/.vite-cli/<project>-<renderer>` に分ける。プロジェクトは `--project` > 本人が最後に dev サーバーを立てたプロジェクト（登録簿の `projects.json`）> `ORENGINE_PROJECT` > demo-webgl、レンダラーは `--renderer` > `ORENGINE_RENDERER` > そのプロジェクトの `orengine.json` の `backend`。プロジェクトかどうかは `orengine.json` の有無で見る（`host/ProjectConfig` の `isProjectDir`）。headless Chromium でエディタを `?agent-headless=keep` で開いたままにする（undo 履歴がコマンドをまたいで残る。`connection` は `"own"`）。10 分コマンドを受けなければブラウザごと閉じる。`orengine server stop` で今すぐ閉じる（本人の dev サーバーは止めない）。起動の出力は `tmp/dev-servers/own-<時刻>.log` で、起動に失敗したら CLI が末尾を見せる
 - **タブの準備を待ってから送る**（`host/vite/plugins/AgentBridge` の `waitForTab`）: dev サーバーは、選んだタブが次を終えるまでコマンドを送らない（上限は `waitMs`、既定 60 秒。`status` は 15 秒）。CLI に `sleep` を挟ませないため
   - リロード: vite・`ProjectWatchReload`・保存後の他タブへの通知が送る `full-reload` を数え（`server.ws.send` を包む）、タブが切れて再接続（`hello`）するまで待つ。タブの ID は sessionStorage に置くのでリロードしても同じタブとして戻ってくる（切れてから 30 秒、リロードを送っていなければ 3 秒は待つ）
   - リロードを送って 8 秒たっても切れないタブ（未保存の確認で「とどまる」が選ばれたなど）は `stale` にして、理由付きのエラー（HTTP 409）を返す。古いコード・古いシーンのまま撮らせないため。次にタブが読み込み直されると戻る
@@ -94,7 +94,7 @@ EOF
   - `scene-create` / `scene-delete` / `scene-open` は、シーンファイルを保存し直さない（その場でファイルに反映済み。開いたシーンを保存し直すと、読み込んだ時点の定義で書き直されて関係ない差分が出るため）。開いたシーンの名前は `EditorPage` の `openScene` が `POST /api/projects/<name>/editor/scene` で editor.local.json の `scene` だけに書く。作成・削除のあとは他のタブをリロードさせる（シーン一覧が古くなるので）
   - **定義に無いフィールドの値**: シーンファイルにあるが、今のコンポーネントの定義に無いフィールドの値（消した・名前を変えたフィールドの残り、読み込み後に足されるフィールド）は、読み込み時に `core/ProjectSerializer` が覚え（`rememberUnknownFields`）、保存で書き戻す（dev サーバーでだけ。production では消えるので player に入らない）。保存のたびに黙って落とさないため。一覧は `unknown-fields`（`errors` の `unknownFields` にも出る）、消すのは `drop-unknown-fields`（開いているシーンの分をすべて消して保存する。undo では戻らない）。フィールドを消したら、使っているシーンを開いて `unknown-fields` で確かめ、`drop-unknown-fields` で消す
   - コンポーネントの既定値を変えても、置き済みのシーンの値は変わらない（シーンは置いた時点の値を持つ。既定値のままかを覚える仕組みは作らない）。変えたいシーンには `set` で入れる
-- **`batch`**（タブ側は `BatchCommand`）: 1行1コマンド（先頭の `orengine-cli` は省ける。`#` の行と空行は飛ばす。引用符はシェルと同じく空白を区切らない）をファイルか標準入力から読み、タブで順に実行する。実行の前に全部の名前を確かめ、途中で失敗したら undo 履歴の深さ（`CommandManager.depth`）まで undo で戻してから何番目で失敗したかを返す（ファイルは書かない）。成功したら `CommandManager.collapseSince` で undo 1回ぶんにまとめ、保存は最後に1回。undo で取り消せないもの（`scene-create` / `scene-delete` / `scene-open`）と `undo` / `redo` / `batch` は入れられない。`shot` は入れられ、PNG は行ごとの出力先へ書く
+- **`batch`**（タブ側は `BatchCommand`）: 1行1コマンド（先頭の `orengine` は省ける。`#` の行と空行は飛ばす。引用符はシェルと同じく空白を区切らない）をファイルか標準入力から読み、タブで順に実行する。実行の前に全部の名前を確かめ、途中で失敗したら undo 履歴の深さ（`CommandManager.depth`）まで undo で戻してから何番目で失敗したかを返す（ファイルは書かない）。成功したら `CommandManager.collapseSince` で undo 1回ぶんにまとめ、保存は最後に1回。undo で取り消せないもの（`scene-create` / `scene-delete` / `scene-open`）と `undo` / `redo` / `batch` は入れられない。`shot` は入れられ、PNG は行ごとの出力先へ書く
 - エディタ URL に `?agent-scene=<name>` を付けると、editor.local.json の `scene` の代わりにそのシーンを開く（`EditorPage` の起動時。名前は `AgentBridge/Protocol` の `AGENT_SCENE_PARAM`）。起動時に開くシーンは「最後に開いたシーン」として書かないので、editor.local.json は書き換わらない（`scene-open`・Scene パネルでの切り替えは書く）。一覧に無いシーン名なら何も開かず console.error を出す（別のシーンを開くと、呼び出し側が取り違えるため）。scene-shots がシーンを順に開き直すのに使う（`scripts/headlessEditor.ts` の `headlessEditorUrl`）
 - `set` の値はフィールドの型で解釈する: 数値 / ベクトル・色は `1,2,3` か `[1,2,3]` / `true`・`false` / 文字列 / select は選択肢の値 / entity 参照は uuid（`null` で外す）。CLI の `set` は1コマンドが undo 1回ぶん
 - `reparent <entity> <parent>` は GUI の Hierarchy のドラッグ・Ctrl+P と同じ `EditorAPI.reparentEntities` を通す（`packages/orengine/editor/lib/CLAUDE.md`）。移せないときは理由を、`position` / `euler` / `scale` にキーが打たれていれば `warning`（時刻が変わるとキーの値に戻る）を返す
@@ -122,5 +122,6 @@ EOF
   - `--time` / `--frame` を渡すと再生を止めてその時刻で測り、終わったら時刻と再生状態を戻す。省略時は今の時刻・再生状態のまま
   - タブが裏にあるとフレームが進まないので、30 秒のうちに揃わなければエラーになる。GPU の時間を測れないとき（WebGPU で `timestamp-query` が無い・headless レンダラー）は `gpu` が null
   - 測り方の違い（WebGL は GPU を待って測る・WebGPU はタイムスタンプ）は、`packages/orengine/editor/lib/Profiler/CLAUDE.md`
-- 呼び方は bin の `orengine-cli` だけ（`scripts/cli/bin.js` が tsx を読み込んで `scripts/cli/index.ts` を実行する）。npm scripts には載せない（外部プロジェクトから同じ形で呼べるように）
-- コマンド一覧は `npx orengine-cli help`（一覧の正は `scripts/cli/commands.ts`）
+- 呼び方は bin の `orengine` だけ（`scripts/cli/bin.js` が tsx を読み込んで `scripts/cli/index.ts` を実行する）。npm scripts には載せない（外部プロジェクトから同じ形で呼べるように）
+- 同じ bin に本人用の `dev`（dev サーバーを立てる）/ `build`（player。`--editor` でエディタ込み）が並ぶ（`scripts/cli/project.ts`）。自分用の dev サーバーの管理は `server [list | start | stop]`
+- コマンド一覧は `npx orengine help`（一覧の正は `scripts/cli/commands.ts`）
