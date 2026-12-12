@@ -1,0 +1,68 @@
+.radioList {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	width: 100%;
+}
+
+.item {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--or-space);
+	width: 100%;
+	padding: var(--or-space);
+	border-radius: var(--or-radius);
+	text-align: left;
+
+	&:hover {
+		background-color: var(--or-hover);
+	}
+
+	// Button の active と同じ色で「選ばれている」を示す
+	&[data-checked="true"] {
+		background-color: var(--or-surface-raised);
+	}
+
+	// 丸い印。選んだ項目は中に点を打つ。1 行目の文字と高さが揃うよう、少し下げる
+	&_mark {
+		position: relative;
+		flex-shrink: 0;
+		width: 12px;
+		height: 12px;
+		margin-top: 0.15em;
+		border: 1px solid var(--or-fg-subtle);
+		border-radius: 50%;
+	}
+
+	&[data-checked="true"] &_mark {
+		border-color: var(--or-fg-strong);
+
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 2px;
+			border-radius: 50%;
+			background-color: var(--or-fg-strong);
+		}
+	}
+
+	&_text {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		min-width: 0;
+	}
+
+	&_label {
+		color: var(--or-fg-default);
+	}
+
+	&[data-checked="true"] &_label {
+		color: var(--or-fg-strong);
+	}
+
+	&_description {
+		color: var(--or-fg-subtle);
+		font-size: var(--or-font-xs);
+	}
+}

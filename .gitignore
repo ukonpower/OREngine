@@ -1,0 +1,11 @@
+node_modules
+dist
+storybook-static/
+site/
+tmp
+*.local
+*.log
+.DS_Store
+
+.claude/*
+!.claude/settings.json

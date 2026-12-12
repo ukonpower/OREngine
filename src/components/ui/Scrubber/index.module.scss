@@ -1,0 +1,66 @@
+// --position は index.tsx が時刻から計算して渡す（0〜100%）
+
+// 押せる範囲。高さと線の地は InputSlider のトラックと同じにする
+.track {
+	position: relative;
+	min-width: 0;
+	padding: var(--or-space) 0;
+	cursor: ew-resize;
+	// SP で縦のスクロールはブラウザに任せ、横の動きだけを pointermove で受け取る
+	touch-action: pan-y;
+
+	&_line {
+		position: relative;
+		height: 2px;
+		border-radius: 1px;
+		background-color: var(--or-surface-sunken);
+	}
+
+	// 区切り。線を縦に横切る
+	&_marker {
+		position: absolute;
+		top: 50%;
+		left: var(--position);
+		width: 1px;
+		height: 8px;
+		background-color: var(--or-fg-subtle);
+		transform: translate(-50%, -50%);
+	}
+
+	// 再生位置。InputSlider のつまみと同じ高さの縦線
+	&_value {
+		position: absolute;
+		top: 50%;
+		left: var(--position);
+		width: 2px;
+		height: 10px;
+		background-color: var(--or-fg-strong);
+		transform: translate(-50%, -50%);
+	}
+}
+
+// ホバーしている位置の札。ポインタの真上に出す
+.tooltip {
+	position: absolute;
+	bottom: 100%;
+	left: var(--position);
+	z-index: var(--or-z-popover);
+	display: flex;
+	gap: var(--or-space);
+	padding: 2px var(--or-space);
+	border-radius: var(--or-radius);
+	background-color: var(--or-bg-float);
+	color: var(--or-fg-default);
+	font-size: var(--or-font-xs);
+	white-space: nowrap;
+	transform: translateX(-50%);
+	pointer-events: none;
+
+	&_label {
+		color: var(--or-fg-strong);
+	}
+
+	&_time {
+		font-variant-numeric: tabular-nums;
+	}
+}

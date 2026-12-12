@@ -1,0 +1,49 @@
+// 色は tone ごとに --badge-color へ入れ、文字はその色・地はその色を薄めたものにする
+.badge {
+	--badge-color: var(--or-fg-default);
+
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: 3px;
+	// SP でも行に添える大きさは変えない
+	height: 16px;
+	padding: 0 var(--or-space);
+	border-radius: var(--or-radius);
+	background-color: color-mix(in srgb, var(--badge-color) 20%, transparent);
+	color: var(--badge-color);
+	font-size: var(--or-font-xs);
+	line-height: 1;
+	white-space: nowrap;
+
+	&[data-tone="danger"] {
+		--badge-color: var(--or-accent-danger);
+	}
+
+	&[data-tone="waiting"] {
+		--badge-color: var(--or-status-waiting);
+	}
+
+	&[data-tone="running"] {
+		--badge-color: var(--or-status-running);
+	}
+
+	&[data-tone="new"] {
+		--badge-color: var(--or-status-new);
+	}
+}
+
+// アイコンは大きさによらず 10px の箱に収める
+.icon {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	justify-content: center;
+	width: 10px;
+	height: 10px;
+
+	svg {
+		width: 100%;
+		height: 100%;
+	}
+}

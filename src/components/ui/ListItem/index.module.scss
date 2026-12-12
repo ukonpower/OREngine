@@ -1,0 +1,70 @@
+.listItem {
+	display: flex;
+	align-items: center;
+	height: var(--or-list-row-height);
+	cursor: pointer;
+
+	&:hover {
+		background-color: var(--or-surface-raised);
+	}
+
+	&[data-selected="true"] {
+		background-color: var(--or-selected);
+	}
+
+	// 選択中（--or-selected）とホバーの色（--or-hover）の中間にして、選択中の行の中で見分けられるようにする
+	&[data-active="true"] {
+		background-color: color-mix(in srgb, var(--or-selected), var(--or-hover));
+		color: var(--or-fg-strong);
+	}
+
+	// 2行目があるときは中身なりの高さにする。1行のときの高さは下回らない
+	&[data-has-description="true"] {
+		height: auto;
+		min-height: var(--or-list-row-height);
+		padding-top: calc(var(--or-space) * 0.5);
+		padding-bottom: calc(var(--or-space) * 0.5);
+	}
+}
+
+// 並べ替えのつまみ。指で押したときにページをスクロールさせない
+.handle {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	align-self: stretch;
+	padding: 0 calc(var(--or-space) * 0.5);
+	color: var(--or-fg-subtle);
+	cursor: grab;
+	touch-action: none;
+}
+
+// children と description を縦に積み、残りの幅を取る
+.body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+}
+
+.main {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.description {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+}
+
+.end {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	padding-left: var(--or-space);
+}

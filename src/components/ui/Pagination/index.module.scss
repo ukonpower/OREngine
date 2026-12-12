@@ -1,0 +1,51 @@
+.pagination {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+// 数字の幅をそろえて、ページを送っても右のボタンが動かないようにする
+.range {
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.buttons {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+}
+
+.button {
+	min-width: 20px;
+	height: 20px;
+	padding: 0 var(--or-space);
+	border-radius: var(--or-radius);
+	color: var(--or-fg-default);
+	font: inherit;
+	font-variant-numeric: tabular-nums;
+
+	&:hover:not(:disabled) {
+		background-color: var(--or-surface-raised);
+		color: var(--or-fg-strong);
+	}
+
+	&[data-active="true"] {
+		background-color: var(--or-selected);
+		color: var(--or-fg-strong);
+	}
+
+	&:disabled {
+		color: var(--or-fg-disabled);
+		cursor: default;
+	}
+}
+
+// 省いた番号の印。ボタンと同じ幅を取り、並びの位置をそろえる
+.gap {
+	min-width: 20px;
+	color: var(--or-fg-subtle);
+	text-align: center;
+}

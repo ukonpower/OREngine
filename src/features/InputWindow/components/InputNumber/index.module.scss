@@ -1,0 +1,90 @@
+// 単位を入力欄の上に重ねるための基準。--unit-chars は index.tsx が単位の文字数を渡す
+.inputNumber {
+	--unit-gap: calc(var(--or-space) * 0.5);
+	--unit-width: calc(var(--unit-chars) * 1ch);
+
+	position: relative;
+}
+
+.input {
+	padding: var(--or-input-padding);
+	text-align: center;
+	width: 100%;
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-raised);
+	border: none;
+	cursor: ew-resize;
+	// SP で縦のスクロールはブラウザに任せ、横の動きだけを pointermove で受け取る
+	touch-action: pan-y;
+	color: var(--or-fg-default);
+	font-size: var(--or-input-font-size);
+
+	// 幅は index.tsx の SPIN_BUTTON_WIDTH と揃える
+	&::-webkit-inner-spin-button {
+		width: 14px;
+		cursor: pointer;
+	}
+
+	// --ratio は index.tsx が min / max から計算して渡す
+	&[data-slider="true"] {
+		background-image: linear-gradient( to right, var(--or-selected) var(--ratio), transparent var(--ratio) );
+	}
+
+	&:disabled {
+		opacity: 0.3;
+	}
+
+	&:read-only {
+		color: var(--or-fg-default);
+		border: none;
+		outline: none;
+		cursor: default;
+
+		&[data-lo="true"] {
+			background-color: transparent;
+			background-image: none;
+		}
+	}
+
+	// SP の input は read-only で outline を消しているので、枠は box-shadow で描く
+	&[data-selected="true"] {
+		box-shadow: inset 0 0 0 1px var(--or-focus);
+	}
+
+	// 単位の分だけ値の文字の領域を狭める。スピンボタンがあるときはその左、無いときは右の余白で取る
+	&[data-unit="true"] {
+		padding-right: var(--or-space);
+
+		&[data-spin="true"]::-webkit-inner-spin-button {
+			margin-left: calc(var(--unit-width) + var(--unit-gap) * 2);
+		}
+
+		&[data-spin="false"] {
+			padding-right: calc(var(--or-space) + var(--unit-width) + var(--unit-gap));
+		}
+	}
+}
+
+// 枠の右端（スピンボタンがあるときはその左）に重ねる単位
+.unit {
+	position: absolute;
+	top: 0;
+	right: var(--or-space);
+	bottom: 0;
+	display: flex;
+	align-items: center;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-input-font-size);
+	white-space: nowrap;
+	cursor: default;
+
+	// 14px は .input の ::-webkit-inner-spin-button の幅
+	&[data-spin="true"] {
+		right: calc(var(--or-space) + 14px + var(--unit-gap));
+	}
+
+	// 無効の入力欄（opacity: 0.3）と同じ薄さにする
+	&[data-disabled="true"] {
+		opacity: 0.3;
+	}
+}

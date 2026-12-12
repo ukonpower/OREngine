@@ -1,0 +1,80 @@
+// overflow を付けると見出しの sticky がこの要素の中で効いてしまうので付けない
+.table {
+	width: 100%;
+	font-size: var(--or-font-sm);
+}
+
+// スクロールする親の中で上に残す。下の行が透けないようにパネルと同じ地を敷く
+.header {
+	display: grid;
+	position: sticky;
+	top: 0;
+	z-index: var(--or-z-content);
+	height: var(--or-list-row-height);
+	border-bottom: 1px solid var(--or-surface-sunken);
+	background-color: var(--or-surface-panel);
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+}
+
+.row {
+	display: grid;
+	height: var(--or-list-row-height);
+	color: var(--or-fg-default);
+
+	// tone の地は Badge と同じ色を薄めて作る
+	&[data-tone="danger"] {
+		background-color: color-mix(in srgb, var(--or-accent-danger) 12%, transparent);
+	}
+
+	&[data-tone="waiting"] {
+		background-color: color-mix(in srgb, var(--or-status-waiting) 12%, transparent);
+	}
+
+	&[data-tone="running"] {
+		background-color: color-mix(in srgb, var(--or-status-running) 12%, transparent);
+	}
+
+	&[data-tone="new"] {
+		background-color: color-mix(in srgb, var(--or-status-new) 12%, transparent);
+	}
+
+	&[data-selectable="true"] {
+		cursor: pointer;
+
+		&:hover {
+			background-color: var(--or-surface-raised);
+		}
+	}
+
+	// 選んだ行の地は tone より優先する
+	&[data-selected="true"] {
+		background-color: var(--or-selected);
+		color: var(--or-fg-strong);
+	}
+
+	// ListItem の active と同じく、選択中（--or-selected）とホバーの色（--or-hover）の中間にする
+	&[data-active="true"] {
+		background-color: color-mix(in srgb, var(--or-selected), var(--or-hover));
+		color: var(--or-fg-strong);
+	}
+}
+
+.cell {
+	display: flex;
+	align-items: center;
+	min-width: 0;
+	padding: 0 var(--or-space);
+
+	&[data-align="end"] {
+		text-align: end;
+	}
+}
+
+.cellContent {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}

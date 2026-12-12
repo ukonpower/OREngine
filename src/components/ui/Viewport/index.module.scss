@@ -1,0 +1,54 @@
+// 幅・高さは親いっぱいに伸びる（大きさは置く場所が決める）
+.viewport {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	overflow: hidden;
+	background-color: var(--or-surface-sunken);
+}
+
+// 指の操作をブラウザのスクロール・ズームに渡さず、ピンチと枠のドラッグに使う
+.canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+	touch-action: none;
+}
+
+// 拡大率の操作。右下に下地を透かして浮かせる
+.controls {
+	position: absolute;
+	right: var(--or-space);
+	bottom: var(--or-space);
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	padding: 2px;
+	background-color: var(--or-bg-float);
+	border-radius: var(--or-radius);
+}
+
+.control {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--or-list-row-height);
+	height: var(--or-list-row-height);
+	padding: 0 var(--or-space);
+	border-radius: var(--or-radius);
+	font-size: var(--or-font-xs);
+	color: var(--or-fg-default);
+
+	&:hover {
+		background-color: var(--or-hover);
+		color: var(--or-fg-strong);
+	}
+
+	// 拡大率の数字で幅が揺れないよう、桁の幅を揃えて最小の幅を取る
+	&[data-scale="true"] {
+		min-width: 44px;
+		font-variant-numeric: tabular-nums;
+	}
+}

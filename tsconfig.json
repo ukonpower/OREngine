@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "lib": [ "ES2021", "DOM", "DOM.Iterable" ],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "isolatedModules": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    // *.module.scss の型宣言のため
+    "types": [ "vite/client", "node" ],
+    // stories だけが使う Storybook の足場。src の本体からは使わない（利用側はソースを直接読むので、
+    // 本体にエイリアスを入れると利用側で解決できない。eslint で禁止している）
+    "paths": {
+      "@storybook-support/*": [ "./.storybook/*" ]
+    }
+  },
+  "include": [ "src", ".storybook", "demo", "tests", "vite.config.ts" ]
+}

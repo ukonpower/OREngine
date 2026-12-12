@@ -1,0 +1,92 @@
+// 枠と余白は上下左右で同じ幅にする。そうすると枚の高さが「幅＋キャプションの行」になり、ThumbnailGrid の行の高さと一致する
+.thumbnail {
+	display: flex;
+	flex-direction: column;
+	padding: calc(var(--or-space) / 2);
+	border: 1px solid transparent;
+	border-radius: var(--or-radius);
+	color: var(--or-fg-default);
+
+	&:hover {
+		background-color: var(--or-surface-raised);
+	}
+
+	&[data-selected="true"] {
+		background-color: var(--or-selected);
+		border-color: var(--or-focus);
+		color: var(--or-fg-strong);
+	}
+
+	// ListItem の active と同じく、選択中（--or-selected）とホバーの色（--or-hover）の中間にする
+	&[data-active="true"] {
+		background-color: color-mix(in srgb, var(--or-selected), var(--or-hover));
+		color: var(--or-fg-strong);
+	}
+}
+
+.preview {
+	display: flex;
+	width: 100%;
+	aspect-ratio: 1;
+	overflow: hidden;
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-sunken);
+}
+
+.image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+// 絵が無いことを示す市松模様。枠の地（sunken）の上に、パネルの地の色の升を置く
+.blank {
+	width: 100%;
+	height: 100%;
+	background: repeating-conic-gradient(var(--or-surface-panel) 0% 25%, transparent 0% 50%) 50% / 12px 12px;
+}
+
+// 画像の代わりに置く中身は、枠の中央に置く
+.custom {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 100%;
+	height: 100%;
+	color: var(--or-fg-subtle);
+}
+
+// 高さは Badge の高さ（16px）に合わせる。ThumbnailGrid の CAPTION_ROW_HEIGHT と同じ値にする
+.captionRow {
+	display: flex;
+	align-items: center;
+	gap: var(--or-space);
+	height: 16px;
+}
+
+// キャプションの下の2行目。高さは ThumbnailGrid の DETAIL_ROW_HEIGHT と同じ値にする
+.detailRow {
+	display: flex;
+	align-items: center;
+	gap: var(--or-space);
+	height: 16px;
+	overflow: hidden;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	white-space: nowrap;
+}
+
+.caption {
+	flex: 1;
+	min-width: 0;
+	overflow: hidden;
+	font-size: var(--or-font-xs);
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+.badge {
+	display: flex;
+	flex-shrink: 0;
+}

@@ -1,0 +1,40 @@
+// 段どうしの間隔は Modal の窓（見出し・本体・フッター）と同じにする
+.dialog {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.head {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+}
+
+.title {
+	flex: 1;
+	min-width: 0;
+	color: var(--or-fg-strong);
+
+	&[data-tone="danger"] {
+		color: var(--or-accent-danger);
+	}
+}
+
+.status {
+	flex-shrink: 0;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+}
+
+.body {
+	line-height: 1.6;
+}
+
+// 窓の地より一段奥の色で囲み、本文と分けて読ませる
+.detail {
+	padding: var(--or-space) 8px;
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-sunken);
+	line-height: 1.6;
+}
