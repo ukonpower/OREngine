@@ -89,7 +89,7 @@ set Root/Box position 0,1,0
 EOF
 ```
 
-`SampleCube` は、`init.ts` が作成するサンプルのコンポーネントです。
+`SampleCube` は、`orengine init` が作成するサンプルのコンポーネントです。
 
 ## 5. キーフレームを打つ
 

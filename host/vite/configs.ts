@@ -9,6 +9,7 @@ import { visualizer } from 'rollup-plugin-visualizer';
 import { defineConfig, Plugin, UserConfig } from 'vite';
 
 import { TONE_MAP_TYPES } from '../../packages/maxpower/core/Contracts/RenderViewContract';
+import { DEFAULT_SCENE_NAME, pathAliases, sceneFilePath } from '../PathAliases';
 import { readProjectConfig } from '../ProjectConfig';
 import { WORK_ROOT } from '../WorkDir';
 
@@ -22,6 +23,7 @@ import { collectWgslIdentifiers, WgslLoader } from './plugins/WgslLoader';
 import { collectJsonKeys, collectSceneUsage } from './sceneScan';
 
 import type { DevServerOwner } from '../devServerRegistry';
+import type { PathAlias } from '../PathAliases';
 
 
 const orengineRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
@@ -51,26 +53,6 @@ export interface OrengineConfigOptions {
 // ランタイムは BASE_PATH + '/xxx' の形で連結するため、define へ渡す値は末尾スラッシュを落とす
 // （viteの base はスラッシュ終わりを要求するので、そちらは basePath をそのまま使う）
 const defineBasePath = ( basePath?: string ) => JSON.stringify( ( basePath ?? '' ).replace( /\/+$/, '' ) );
-
-export const DEFAULT_SCENE_NAME = 'main';
-
-export const sceneFilePath = ( projectDir: string, scene?: string ) => {
-
-	const name = scene ?? DEFAULT_SCENE_NAME;
-
-	return path.join( projectDir, 'scenes', name + '.json' );
-
-};
-
-const projectAliases = ( projectDir: string, scene?: string ) => [
-	{ find: /^@or-scene$/, replacement: sceneFilePath( projectDir, scene ) },
-	// 全シーンのディレクトリ。static ビルドが import.meta.glob で全シーンを引く
-	{ find: /^@or-scenes\//, replacement: path.join( projectDir, 'scenes' ) + '/' },
-	{ find: /^@or-editor$/, replacement: path.join( projectDir, 'editor.json' ) },
-	{ find: /^@or-resources\/(.*)$/, replacement: path.join( projectDir, 'Resources/$1' ) },
-	// プロジェクトのエディタ拡張（パネル）。player ビルドのエントリからは辿られないので焼き込まれない
-	{ find: /^@or-project-editor\/(.*)$/, replacement: path.join( projectDir, 'editor/$1' ) },
-];
 
 // maxpowerのエントリ。各バックエンドの index.ts が core + 自バックエンドを束ねる
 const rendererPath: { [key in RendererName]: string } = {
@@ -103,32 +85,27 @@ const maxpowerEntryPath = ( renderer: RendererName, lite: boolean ) => {
 
 };
 
+// 表の1行を vite の alias に直す。/* で終わる名前は前方一致で、残りを path の * に入れる
+const viteAlias = ( alias: PathAlias ) => {
+
+	if ( alias.name.endsWith( '/*' ) ) {
+
+		return { find: new RegExp( `^${alias.name.slice( 0, - 2 )}/(.*)$` ), replacement: alias.path.replace( '*', '$1' ) };
+
+	}
+
+	return { find: new RegExp( `^${alias.name}$` ), replacement: alias.path };
+
+};
+
 // playerビルドへWebGPUコードが混入しないよう、レンダラーはビルド時のaliasで固定する
-export const sharedResolve = ( projectDir: string, renderer: RendererName, scene?: string, lite: boolean = false ) => ( {
-	alias: [
-		...projectAliases( projectDir, scene ),
-		{ find: /^@or-renderer$/, replacement: maxpowerEntryPath( renderer, lite ) },
-		{ find: /^orengine\/player$/, replacement: path.join( orengineRoot, 'packages/orengine/player/index.ts' ) },
-		{ find: /^orengine\/react$/, replacement: path.join( orengineRoot, 'packages/orengine/react.tsx' ) },
-		{ find: /^orengine\/editor$/, replacement: path.join( orengineRoot, 'packages/orengine/editor/lib/index.ts' ) },
-		{ find: /^orengine\/core$/, replacement: path.join( orengineRoot, 'packages/orengine/core/index.ts' ) },
-		{ find: /^orengine\/maxpower$/, replacement: path.join( orengineRoot, 'packages/maxpower/webgl/index.ts' ) },
-		{ find: /^orengine\/glpower$/, replacement: path.join( orengineRoot, 'packages/glpower/index.ts' ) },
-		{ find: /^orengine\/mathpower$/, replacement: path.join( orengineRoot, 'packages/mathpower/index.ts' ) },
-		{ find: /^orengine\/basepower$/, replacement: path.join( orengineRoot, 'packages/basepower/index.ts' ) },
-		{ find: /^orengine\/uipower$/, replacement: path.join( orengineRoot, 'packages/uipower/index.ts' ) },
-		{ find: /^orengine\/(.*)$/, replacement: path.join( orengineRoot, 'packages/orengine/$1' ) },
-		{ find: /^orengine$/, replacement: path.join( orengineRoot, 'packages/orengine/index.ts' ) },
-		{ find: /^glpower$/, replacement: path.join( orengineRoot, 'packages/glpower' ) },
-		{ find: /^mathpower$/, replacement: path.join( orengineRoot, 'packages/mathpower' ) },
-		{ find: /^basepower$/, replacement: path.join( orengineRoot, 'packages/basepower' ) },
-		{ find: /^uipower\/(.*)$/, replacement: path.join( orengineRoot, 'packages/uipower/$1' ) },
-		{ find: /^uipower$/, replacement: path.join( orengineRoot, 'packages/uipower' ) },
-		// WebGPUプロジェクトのコンポーネントが自分のバックエンドAPIを直接importするための口
-		{ find: /^maxpower\/webgpu$/, replacement: path.join( orengineRoot, 'packages/maxpower/webgpu' ) },
-		{ find: /^maxpower$/, replacement: maxpowerEntryPath( 'webgl', lite ) },
-	],
-} );
+export const sharedResolve = ( projectDir: string, renderer: RendererName, scene?: string, lite: boolean = false ) => {
+
+	const entries = { renderer: maxpowerEntryPath( renderer, lite ), maxpower: maxpowerEntryPath( 'webgl', lite ) };
+
+	return { alias: pathAliases( projectDir, entries, scene ).map( viteAlias ) };
+
+};
 
 // WGSL の <module:名前> の探し先。プロジェクト側を先に探すので、同名ならプロジェクトのモジュールが勝つ
 export const wgslModuleDirs = ( projectDir: string ) => [
@@ -145,7 +122,7 @@ const shaderScanDirs = ( projectDir: string ) => [
 
 // クラスフィールドを useDefineForClassFields: false 相当で変換する。oxc は tsconfig が効かないファイル（node_modules の中・
 // tsconfig の exclude にある demo）を define 方式で変換するので、置き場所によらずエンジンと作品のコードを同じ変換にそろえる。
-// tsconfig が useDefineForClassFields: true（か ES2022 以上の target）を書いているとそちらが勝つので、作品の tsconfig も false にする（scripts/init.ts）
+// tsconfig が useDefineForClassFields: true（か ES2022 以上の target）を書いているとそちらが勝つので、作品の tsconfig も false にする（scripts/cli/sync.ts）
 const sharedOxc = {
 	typescript: { removeClassFieldsWithoutInitializer: true },
 	assumptions: { setPublicClassFields: true },

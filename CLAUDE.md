@@ -28,6 +28,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### 開発エントリ（host/）
 - `host/index.ts` / `host/runner.ts` が `runDev` / `runBuildPlayer` / `runBuildStatic` を提供し、`host/app/` に全プロジェクト共通の html / src / `Resources/registry.ts` がある。bin の `orengine`（`scripts/cli`）の `dev` / `build`（`--editor` でエディタ込み）がこれでプロジェクトを動かす。`--project <dir>` を省くと実行した場所の `./project` を開き、`orengine.json` が無ければ `orengine init` を案内して止める。OREngine の中の `npm run dev` / `player:build` / `editor:build` も、`ORENGINE_PROJECT` を `--project` に渡してこの bin を呼ぶ。外部リポも `orengine/host`（`exports."./host"`）を import して使える
+- 作品のリポジトリの雛形は `orengine init`、型チェック用の `.orengine/tsconfig.json` は `orengine sync`（`prepare` と `dev` / `build` の起動時に走る。OREngine の中では書かない）が作る。パスエイリアスは `host/PathAliases` の表1つから vite の alias と tsconfig の `paths` の両方を作る（OREngine 自身の `tsconfig.json` の `paths` は手で合わせる）
 - `runDev` は express（ファイル I/O だけ）と vite を同じプロセスで立てる。**シーンを編集する実装は `EditorAPI`（`packages/orengine/editor/lib/EditorAPI`）だけ**で、GUI もシーン CLI もここを通る。`scenes/<name>.json` の直接編集は vite のプロジェクト watch（`host/vite/plugins/ProjectWatchReload`。シーンファイルの増減も）が検知してブラウザをリロードする。コンポーネントや `.tex` はファイルを直接編集する
 - editor.json / editor.local.json の分け方は `host/server/CLAUDE.md`
 
