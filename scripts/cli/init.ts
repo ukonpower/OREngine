@@ -49,28 +49,29 @@ const copyDir = ( src: string, dst: string, replacements: Record<string, string>
 
 };
 
-// 入れた OREngine と同じ版を git 依存で指す
-const orengineDependency = () => {
+const orenginePackage = () => JSON.parse( fs.readFileSync( path.join( orengineRoot, 'package.json' ), 'utf-8' ) );
 
-	const pkg = JSON.parse( fs.readFileSync( path.join( orengineRoot, 'package.json' ), 'utf-8' ) );
+// orengine は入れた OREngine と同じ版を git 依存で指す。typescript は OREngine の devDependencies で作品側には入らないので、型チェック（npx tsc）用に同じ指定で入れる
+const packageJson = ( name: string ) => {
 
-	return `github:ukonpower/OREngine#v${pkg.version}`;
+	const pkg = orenginePackage();
+
+	return {
+		name,
+		private: true,
+		scripts: {
+			dev: 'orengine dev',
+			build: 'orengine build',
+			'build:editor': 'orengine build --editor',
+			prepare: 'orengine sync',
+		},
+		devDependencies: {
+			orengine: `github:ukonpower/OREngine#v${pkg.version}`,
+			typescript: pkg.devDependencies.typescript,
+		},
+	};
 
 };
-
-const packageJson = ( name: string ) => ( {
-	name,
-	private: true,
-	scripts: {
-		dev: 'orengine dev',
-		build: 'orengine build',
-		'build:editor': 'orengine build --editor',
-		prepare: 'orengine sync',
-	},
-	devDependencies: {
-		orengine: orengineDependency(),
-	},
-} );
 
 const GITIGNORE = [
 	'node_modules',

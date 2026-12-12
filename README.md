@@ -66,7 +66,7 @@ npm run dev
 作品のリポジトリの構成は次のとおりです。`orengine init` は既存のファイルを上書きしません。
 
 - `project/` — プロジェクトデータ（`orengine.json` / `scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）
-- `package.json` — `dev` / `build` / `build:editor` と、`npm install` の後に `orengine sync` を実行する `prepare` の scripts。npm で追加した場合は devDependencies に `"orengine": "github:ukonpower/OREngine#v0.0.5"`
+- `package.json` — `dev` / `build` / `build:editor` と、`npm install` の後に `orengine sync` を実行する `prepare` の scripts。npm で追加した場合は devDependencies に `"orengine": "github:ukonpower/OREngine#v0.0.5"` と、型チェック（`npx tsc --noEmit`）用の `typescript`
 - `tsconfig.json` — `{ "extends": "./.orengine/tsconfig.json" }` だけ
 - `.orengine/`（gitignore）— `orengine sync` が書く `tsconfig.json`（パスエイリアス・型定義の場所。OREngine の置き場所から計算し、`npm install` の後と `dev` / `build` の起動時に作り直す）と、dev サーバーの登録情報・ログ
 - `.env.local`（gitignore。任意）— 証明書のパスなど、人によって違う `ORENGINE_*` の環境変数
