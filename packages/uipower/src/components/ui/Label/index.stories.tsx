@@ -39,3 +39,8 @@ export const Hint: Story = {
 export const HintVertical: Story = {
 	args: { title: 'material', vertical: true, hint: 'Shared by all meshes in this entity.', children: <Button>select</Button> },
 };
+
+// split は見出しを右寄せの列にして値と隣り合わせる。decorator は右端の印の列
+export const Split: Story = {
+	args: { title: 'threshold', split: true, decorator: null, children: <Button>select</Button> },
+};

@@ -14,6 +14,8 @@ export type ChipProps = {
 	struck?: boolean;
 	// 枠で強調する（今選んでいる・表示している項目）
 	active?: boolean;
+	// 渡すとオン・オフを切り替える札になり、先頭に灯りを出す。オフの札は溝の色に沈める
+	pressed?: boolean;
 	onClick?: ( event: MouseEvent<HTMLButtonElement> ) => void;
 	onContextMenu?: ( event: MouseEvent<HTMLSpanElement> ) => void;
 	// 渡すと右端に × を出し、押したときに呼ぶ
@@ -29,12 +31,20 @@ export const Chip = ( props: ChipProps ) => {
 	const tone = props.tone ?? 'neutral';
 	const variant = props.variant ?? 'fill';
 
+	let lampElm = null;
+
+	if ( props.pressed !== undefined ) {
+
+		lampElm = <span className={style.lamp} />;
+
+	}
+
 	// 押せないときは button にせず、フォーカスが止まらないようにする
-	let labelElm = <span className={style.label}>{props.children}</span>;
+	let labelElm = <span className={style.label}>{lampElm}{props.children}</span>;
 
 	if ( props.onClick ) {
 
-		labelElm = <button type="button" className={style.label} onClick={props.onClick}>{props.children}</button>;
+		labelElm = <button type="button" className={style.label} aria-pressed={props.pressed} onClick={props.onClick}>{lampElm}{props.children}</button>;
 
 	}
 
@@ -46,7 +56,7 @@ export const Chip = ( props: ChipProps ) => {
 
 	}
 
-	return <span className={style.chip} data-tone={tone} data-variant={variant} data-struck={props.struck} data-active={props.active} onContextMenu={props.onContextMenu}>
+	return <span className={style.chip} data-tone={tone} data-variant={variant} data-struck={props.struck} data-active={props.active} data-pressed={props.pressed} onContextMenu={props.onContextMenu}>
 		{labelElm}
 		{removeElm}
 	</span>;

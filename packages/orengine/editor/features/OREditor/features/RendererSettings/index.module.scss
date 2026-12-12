@@ -6,3 +6,56 @@
 		max-width: 500px;
 	}
 }
+
+// 絞り込みの道具はスクロールしても上に残す
+.toolbar {
+	position: sticky;
+	top: 0;
+	z-index: var(--or-z-content);
+	display: flex;
+	align-items: center;
+	gap: var(--or-space);
+	padding-bottom: var(--or-space);
+	background-color: var(--or-surface-panel);
+
+	&_search {
+		flex: 1;
+		min-width: 0;
+	}
+}
+
+// SegmentedControl は親いっぱいに伸びるので、行の高さの枠に入れる
+.segments {
+	height: var(--or-list-row-height);
+}
+
+.resolution {
+	display: flex;
+	align-items: center;
+	gap: calc(var(--or-space) * 0.5);
+
+	> * {
+		flex: 1;
+		min-width: 0;
+	}
+
+	&_by {
+		flex: 0 0 auto;
+		color: var(--or-fg-subtle);
+		font-size: var(--or-font-xs);
+	}
+}
+
+.chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: calc(var(--or-space) * 0.5);
+	padding: calc(var(--or-space) * 0.5) 0 var(--or-space);
+}
+
+.empty {
+	margin: var(--or-space) 0;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	text-align: center;
+}

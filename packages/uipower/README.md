@@ -41,8 +41,8 @@ export const App = () => {
 
 | 分類 | 部品 |
 |---|---|
-| 入力 | `InputNumber` / `InputText` / `InputSelect` / `InputSlider` / `InputCheckBox` / `InputColor` / `Vector` / `SegmentedControl` / `RadioList`（説明の付いた選択肢から 1 つ選ぶ） / `Button` / `Chip` / `Pagination` / `Scrubber` / `DropZone` |
-| レイアウト | `Panel` / `PanelContainer` / `PanelLayout` / `LayoutSplit` / `Block` / `Label` / `ScreenHeader` / `Toolbar` / `ToolGroup` / `ToolButton` / `ToolSeparator` |
+| 入力 | `InputNumber` / `InputText` / `InputSearch`（打つたびに一覧を絞る検索欄） / `InputSelect` / `InputSlider` / `InputCheckBox` / `InputColor` / `Vector` / `SegmentedControl` / `RadioList`（説明の付いた選択肢から 1 つ選ぶ） / `Button` / `Chip` / `Pagination` / `Scrubber` / `DropZone` |
+| レイアウト | `Panel` / `PanelContainer` / `PanelLayout` / `LayoutSplit` / `Block` / `Label` / `GroupLabel`（開閉しない小見出し） / `ScreenHeader` / `Toolbar` / `ToolGroup` / `ToolButton` / `ToolSeparator` |
 | リスト | `ListItem` / `Menu` / `Tree` / `Table` / `Thumbnail` / `ThumbnailGrid` / `Badge` |
 | 状態の表示 | `ProgressBar`（進み具合の棒） / `Skeleton`（読み込み中の枠） / `EmptyState`（空・読み込めなかったときの表示） |
 | 表示面 | `Viewport`（拡大縮小・移動できる canvas と、重ねる枠 `OverlayBox`・折れ線と多角形 `OverlayPath`・掴んで動かせる点 `OverlayPoint`） / `ClipTimeline`（区間の帯を並べるタイムライン。トラックの名前の列と、動かせない帯・長さを変えられない帯の指定を持つ） |

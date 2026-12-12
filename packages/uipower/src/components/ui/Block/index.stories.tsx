@@ -41,3 +41,13 @@ export const Nested: Story = {
 		</>,
 	},
 };
+
+// enabled を渡すと見出しにチェックを出す。切っている間は中身が薄くなる
+export const WithToggle: Story = {
+	args: { label: 'Bloom', accordion: true, enabled: false, end: '0.35', children: content },
+};
+
+// summary は閉じているときだけ見出しの右に出る
+export const Summary: Story = {
+	args: { label: 'Bloom', accordion: true, defaultClose: true, enabled: true, summary: '1.5 · 0.12', children: content },
+};

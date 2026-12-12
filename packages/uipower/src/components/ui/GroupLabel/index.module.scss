@@ -1,0 +1,25 @@
+.groupLabel {
+	display: flex;
+	align-items: center;
+	gap: var(--or-space);
+	padding: var(--or-space) var(--or-space) calc(var(--or-space) * 0.5);
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	user-select: none;
+}
+
+.label {
+	flex-shrink: 0;
+}
+
+// 線は面の段（raised）で引き、枠線を使わない方針のまま区切りを見せる
+.line {
+	flex: 1;
+	height: 1px;
+	background-color: var(--or-surface-raised);
+}
+
+.end {
+	flex-shrink: 0;
+	font-variant-numeric: tabular-nums;
+}

@@ -34,6 +34,16 @@
 		}
 	}
 
+	// 中身の無いアコーディオンは、矢印の場所だけ取って名前の位置を他の見出しとそろえる
+	&_icon[data-hidden="true"] {
+		visibility: hidden;
+	}
+
+	&_check {
+		display: flex;
+		margin-right: var(--or-space);
+	}
+
 	&_text {
 		display: inline-block;
 		user-select: none;
@@ -41,9 +51,30 @@
 		flex: 1;
 	}
 
+	// 切っている間は名前を一段暗くし、効いていないことを見出しだけで読めるようにする
+	&[data-enabled="false"] &_text {
+		color: var(--or-fg-subtle);
+	}
+
+	&_summary,
+	&_end {
+		flex-shrink: 0;
+		margin-left: var(--or-space);
+		color: var(--or-fg-subtle);
+		font-size: var(--or-font-xs);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+		user-select: none;
+	}
+
 }
 
 .content {
+
+	// 切っている間も値は変えられる（Blender と同じ）が、効いていないので薄くする
+	&[data-enabled="false"] {
+		opacity: 0.4;
+	}
 
 	&[data-no_indent="true"] {
 		padding-left: 0px;

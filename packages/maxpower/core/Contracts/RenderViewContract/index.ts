@@ -36,6 +36,24 @@ export type PipelineConfig = {
 	superSamplingExportOnly?: boolean;
 };
 
+// scene.json に renderer/pipeline が無いときの値。reset でもここへ戻る。エディタは既定値から変えたかの判定に使う
+export const createDefaultPipelineConfig = (): PipelineConfig => ( {
+	motionBlur: true,
+	motionBlurPower: 1.0,
+	ssr: true,
+	ssao: true,
+	lightShaft: true,
+	dof: true,
+	exposure: 0,
+	toneMap: true,
+	toneMapType: 'aces',
+	bloom: true,
+	bloomThreshold: 1.0,
+	bloomBrightness: 0.1,
+	sss: false,
+	sssRadius: 0.05,
+} );
+
 // readRenderImage で読み戻せる途中の絵の名前。バックエンドごとのパスのラベルに頼らず、同じ名前で同じ段の絵を指す。
 // lit: 光の計算を終えた HDR・リニアの絵。不透明・透明の forward まで重ね、DoF・モーションブラー・ブルーム・トーンマップ・linear→sRGB の前
 export type RenderImageName = 'lit';

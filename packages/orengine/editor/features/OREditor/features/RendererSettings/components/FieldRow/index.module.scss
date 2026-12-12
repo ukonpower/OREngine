@@ -1,0 +1,18 @@
+// 既定値から変えた値は字を一段明るくし、戻すボタンが無くても変えたことが読めるようにする
+.row[data-modified="true"] input {
+	color: var(--or-fg-strong);
+}
+
+.reset {
+	display: flex;
+	color: var(--or-fg-subtle);
+	cursor: pointer;
+
+	&:hover {
+		color: var(--or-fg-strong);
+	}
+}
+
+.segments {
+	height: var(--or-list-row-height);
+}

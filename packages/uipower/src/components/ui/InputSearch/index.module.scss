@@ -1,0 +1,56 @@
+@use '../../../styles' as *;
+
+// 地は溝の色にし、値を入れる枠（raised）と見分ける
+.inputSearch {
+	display: flex;
+	align-items: center;
+	gap: var(--or-space);
+	min-width: 0;
+	height: var(--or-list-row-height);
+	padding: 0 var(--or-space);
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-sunken);
+	color: var(--or-fg-subtle);
+	cursor: text;
+
+	&:focus-within {
+		outline: var(--or-focus) 1px solid;
+	}
+}
+
+.icon {
+	display: flex;
+	flex-shrink: 0;
+}
+
+.input {
+	flex: 1;
+	min-width: 0;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	color: var(--or-fg-strong);
+	font-size: var(--or-input-font-size);
+
+	&::placeholder {
+		color: var(--or-fg-subtle);
+	}
+
+	// ブラウザの消すボタンは使わず、右端の自前のボタンにそろえる
+	&::-webkit-search-cancel-button {
+		display: none;
+	}
+}
+
+.clear {
+	display: flex;
+	flex-shrink: 0;
+	width: 10px;
+	height: 10px;
+	cursor: pointer;
+
+	&:hover {
+		filter: brightness(1.4);
+	}
+}
