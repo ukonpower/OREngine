@@ -16,7 +16,7 @@ Hierarchy パネルの `Root` を右クリックし、**Add Entity** から次�
 
 ![Root の右クリックメニュー](../images/quickstart-add-entity.png)
 
-`SampleCube` は、立方体の `Mesh` を付けるサンプルのコンポーネントです。`init.ts` が作成します。
+`SampleCube` は、立方体の `Mesh` を付けるサンプルのコンポーネントです。`orengine init` が作成します。
 
 追加したエンティティは、どれも原点に置かれます。Hierarchy パネルで `Camera` と `Light` を選び、Property パネルの `position` を次の値にします。数値の欄をクリックすると、値を入力できます。
 

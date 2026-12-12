@@ -1,0 +1,164 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { CliError } from './args.ts';
+import { ORENGINE_DIR } from './sync.ts';
+
+import type { AgentOptions } from '../../packages/orengine/editor/lib/AgentBridge/Protocol/index.ts';
+
+// orengine init [<dir>]: 作品のリポジトリの雛形（project/・package.json・tsconfig.json・.gitignore）を作る。既にあるファイルは上書きしない
+
+const orengineRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
+const templateDir = path.join( orengineRoot, 'host/template/project' );
+
+/*-------------------------------
+	雛形
+-------------------------------*/
+
+// テンプレートを再帰コピーしつつ {{KEY}} 形式のプレースホルダを置換する
+const copyDir = ( src: string, dst: string, replacements: Record<string, string> ) => {
+
+	fs.mkdirSync( dst, { recursive: true } );
+
+	for ( const entry of fs.readdirSync( src, { withFileTypes: true } ) ) {
+
+		const s = path.join( src, entry.name );
+		const d = path.join( dst, entry.name );
+
+		if ( entry.isDirectory() ) {
+
+			copyDir( s, d, replacements );
+
+		} else {
+
+			let content = fs.readFileSync( s, 'utf-8' );
+
+			for ( const [ k, v ] of Object.entries( replacements ) ) {
+
+				content = content.split( `{{${k}}}` ).join( v );
+
+			}
+
+			fs.writeFileSync( d, content );
+
+		}
+
+	}
+
+};
+
+// 入れた OREngine と同じ版を git 依存で指す
+const orengineDependency = () => {
+
+	const pkg = JSON.parse( fs.readFileSync( path.join( orengineRoot, 'package.json' ), 'utf-8' ) );
+
+	return `github:ukonpower/OREngine#v${pkg.version}`;
+
+};
+
+const packageJson = ( name: string ) => ( {
+	name,
+	private: true,
+	scripts: {
+		dev: 'orengine dev',
+		build: 'orengine build',
+		'build:editor': 'orengine build --editor',
+		prepare: 'orengine sync',
+	},
+	devDependencies: {
+		orengine: orengineDependency(),
+	},
+} );
+
+const GITIGNORE = [
+	'node_modules',
+	'dist',
+	`${ORENGINE_DIR}/`,
+	'.env.local',
+	// エディタの操作の状態（開いているシーン・選択・パネルの配置など）
+	'editor.local.json',
+	'',
+].join( '\n' );
+
+/*-------------------------------
+	コマンド
+-------------------------------*/
+
+export const runInit = ( args: string[], options: AgentOptions ) => {
+
+	if ( args.length > 1 ) {
+
+		throw new CliError( `init に渡せるディレクトリは1つです: ${args.join( ' ' )}` );
+
+	}
+
+	const option = Object.keys( options )[ 0 ];
+
+	if ( option !== undefined ) {
+
+		throw new CliError( `init に --${option} は使えません` );
+
+	}
+
+	const root = path.resolve( process.cwd(), args[ 0 ] ?? '.' );
+	// package.json の name に使えない文字（大文字・空白など）を置き換える
+	const name = path.basename( root ).toLowerCase().replace( /[^a-z0-9._-]/g, '-' );
+
+	fs.mkdirSync( root, { recursive: true } );
+
+	const skipped: string[] = [];
+
+	const create = ( file: string, write: ( target: string ) => void ) => {
+
+		const target = path.join( root, file );
+
+		if ( fs.existsSync( target ) ) {
+
+			skipped.push( file );
+			return;
+
+		}
+
+		write( target );
+		console.log( `[orengine] created: ${file}` );
+
+	};
+
+	// 描画方式は作った後に project/orengine.json の backend で変える
+	create( 'project', ( target ) => copyDir( templateDir, target, { PROJECT_NAME: path.basename( root ), BACKEND: 'webgl' } ) );
+	create( 'package.json', ( target ) => fs.writeFileSync( target, JSON.stringify( packageJson( name ), null, 2 ) + '\n' ) );
+	create( 'tsconfig.json', ( target ) => fs.writeFileSync( target, JSON.stringify( { extends: `./${ORENGINE_DIR}/tsconfig.json` }, null, 2 ) + '\n' ) );
+	create( '.gitignore', ( target ) => fs.writeFileSync( target, GITIGNORE ) );
+
+	for ( const file of skipped ) {
+
+		console.log( `[orengine] skip: ${file} があるので書きません` );
+
+	}
+
+	if ( skipped.includes( 'package.json' ) ) {
+
+		console.log( `[orengine] package.json に次を足してください:\n${JSON.stringify( { scripts: packageJson( name ).scripts }, null, 2 )}` );
+
+	}
+
+	if ( skipped.includes( 'tsconfig.json' ) ) {
+
+		console.log( `[orengine] tsconfig.json は "extends": "./${ORENGINE_DIR}/tsconfig.json" にしてください（中身は npx orengine sync が書き出します）` );
+
+	}
+
+	console.log( '' );
+	console.log( '[orengine] next steps:' );
+
+	if ( root !== process.cwd() ) {
+
+		console.log( `  cd ${path.relative( process.cwd(), root )}` );
+
+	}
+
+	console.log( '  npm install' );
+	console.log( '  npm run dev' );
+
+};

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { isProjectDir, projectConfigPath, readProjectConfig } from '../../host/ProjectConfig/index.ts';
 
 import { CliError } from './args.ts';
+import { syncTsconfig } from './sync.ts';
 
 import type { AgentOptions } from '../../packages/orengine/editor/lib/AgentBridge/Protocol/index.ts';
 import type { RendererName } from '../../host/vite/configs.ts';
@@ -130,6 +131,9 @@ export const runProjectCommand = async ( command: 'dev' | 'build', args: string[
 	loadEnvLocal();
 
 	const projectDir = resolveProjectDir( options );
+
+	syncTsconfig( projectDir );
+
 	const renderer = resolveRendererOverride();
 	const scene = process.env.ORENGINE_SCENE || undefined;
 

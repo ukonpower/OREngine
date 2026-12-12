@@ -8,8 +8,10 @@ export type CommandSpec = {
 	write?: boolean;
 };
 
-// プロジェクトの dev サーバー・ビルド（project.ts）。dev サーバーへは繋がない
+// 作品のリポジトリの雛形・tsconfig（init.ts / sync.ts）と、プロジェクトの dev サーバー・ビルド（project.ts）。dev サーバーへは繋がない
 const PROJECT_COMMANDS: { usage: string; description: string }[] = [
+	{ usage: 'init [<dir>]', description: '作品のリポジトリの雛形を作る（project/・package.json・tsconfig.json・.gitignore。既にあるファイルは上書きしない）。<dir> の省略時は実行した場所' },
+	{ usage: 'sync [--project <dir>]', description: '.orengine/tsconfig.json（paths・コンパイラ設定・types）を、OREngine の置き場所に合わせて書き出す。npm install の後（prepare）と dev / build の起動時にも走る。--project の省略時は ./project' },
 	{ usage: 'dev [--project <dir>]', description: 'エディタの dev サーバーを立てる。--project の省略時は ./project（orengine.json のあるディレクトリ）。シーンは ORENGINE_SCENE（省略時 main）、描画方式の上書きは ORENGINE_RENDERER' },
 	{ usage: 'build [--project <dir>] [--editor]', description: 'player をビルドして自己解凍 HTML にパックする（<project>/dist/player/out.html）。--editor でエディタ込みの静的 HTML（サブパスへ置くときは BASE_PATH）。シーン・描画方式の指定は dev と同じ' },
 ];
