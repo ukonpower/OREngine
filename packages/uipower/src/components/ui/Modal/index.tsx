@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 
 import { useAnchoredPosition } from '../../../hooks/useAnchoredPosition';
@@ -20,15 +21,35 @@ export type ModalProps = {
 	onClose: () => void;
 }
 
-// 背面を塞いで浮かせる窓。背面のクリックで閉じる。
+// 背面を塞いで浮かせる窓。背面を押して離すと閉じる。
 // パネルの中から開かれても body の直下へ描く。iOS の WebKit は -webkit-overflow-scrolling: touch の付いた
 // スクロール要素（Panel の中身）を stacking context にするので、その中に描くと z-index が外のパネルに負けて隠れるため
 export const Modal = ( props: ModalProps ) => {
 
 	const anchored = useAnchoredPosition( props.anchor );
 
-	return createPortal( <div className={style.modal}>
-		<div className={style.overlay} onClick={props.onClose} />
+	// 背面で押して背面で離したときだけ閉じる。指を離した時点（pointerup）で開く呼び出し元（SP の InputNumber）では、
+	// そのあとにブラウザが送る click が開いたばかりの背面に当たり、押していないのに閉じてしまうため
+	const pressedOnOverlayRef = useRef( false );
+
+	const onClickOverlay = () => {
+
+		if ( pressedOnOverlayRef.current ) props.onClose();
+
+		pressedOnOverlayRef.current = false;
+
+	};
+
+	return createPortal( <div className={style.modal} onPointerDownCapture={() => {
+
+		pressedOnOverlayRef.current = false;
+
+	}}>
+		<div className={style.overlay} onPointerDown={() => {
+
+			pressedOnOverlayRef.current = true;
+
+		}} onClick={onClickOverlay} />
 		<div ref={anchored.ref} className={style.window} style={{ ...anchored.style, width: props.width }}>
 			{props.title && <div className={style.head}>
 				<span className={style.head_title}>{props.title}</span>

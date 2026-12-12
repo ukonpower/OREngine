@@ -90,7 +90,7 @@ export const Editor = () => {
 
 ## トークン
 
-色・文字サイズ・余白・角丸・寸法・重なり順は、すべて `src/styles/_globals.scss` の CSS 変数 `--or-*` で決めている。各部品は `var(--or-*)` で参照するので、利用側で同じ変数を上書きすれば見た目が変わる。
+色・文字サイズ・余白・角丸・寸法・重なり順は、すべて `src/styles/_tokens.scss` の CSS 変数 `--or-*` で決めている。各部品は `var(--or-*)` で参照するので、利用側で同じ変数を上書きすれば見た目が変わる。
 
 色は「何に塗るか」×「どれだけ目立たせるか」で選ぶ。
 
@@ -102,7 +102,11 @@ export const Editor = () => {
 | 強調（色ではなく明るさで目立たせる印） | `--or-accent`、その地の上の文字は `--or-accent-ink`、その地のホバーは `--or-accent-hover` |
 | 作業の状態（色は状態にだけ使う） | `--or-status-waiting` / `--or-status-running` / `--or-status-new`、危険は `--or-accent-danger` |
 
-それぞれの段をどこに使うかは `_globals.scss` の注釈に書いている。
+それぞれの段をどこに使うかは `_tokens.scss` の注釈に書いている。
+
+書体は `--or-font-family`（欧文 Inter・和文 Noto Sans JP）と `--or-font-family-mono`（JetBrains Mono）。フォントの実体は uipower に含めないので、そろえたい利用側が読む（fontsource なら `@fontsource-variable/inter`・`noto-sans-jp`・`jetbrains-mono`）。読まなければ OS の書体になる。
+
+ページ全体へのスタイルを当てずにトークンだけを使うときは、`src/styles/_tokens.scss` だけを読む（scss から `@use '<uipower へのパス>/src/styles/tokens'`）。
 
 寸法は、タブの高さ `--or-tab-height`・画面の上の帯の高さ `--or-screen-header-height`・一覧の行の高さ `--or-list-row-height`・道具の列の高さ `--or-tool-height` などを置いている。
 
