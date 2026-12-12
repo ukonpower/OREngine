@@ -248,12 +248,22 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 
 	}
 
-	// 解像度追従のターゲットを、描画先ビューの大きさに合わせる
+	// 解像度追従のターゲットを、描画先ビューの中間バッファの大きさに合わせる（シーン深度を借りて描くため）
 	private _fitToView( device: GPUDevice, target: GPUEditorTarget, view: RenderView ) {
 
 		if ( ! target.autoResize ) return;
 
 		target.setSize( device, view.targets.width, view.targets.height );
+
+	}
+
+	// 解像度追従のターゲットを、描画先ビューの出力の大きさに合わせる（パスの絵を写して見る・読み戻すため）。
+	// スーパーサンプリング中だけ中間バッファと大きさが違う
+	private _fitToOutput( device: GPUDevice, target: GPUEditorTarget, view: RenderView ) {
+
+		if ( ! target.autoResize ) return;
+
+		target.setSize( device, view.targets.outputWidth, view.targets.outputHeight );
 
 	}
 
@@ -281,8 +291,8 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 			entities: opt.entities,
 			colorView,
 			format: SCENE_FORMAT,
-			// uiへの重ね描きと、シーン深度を借りるターゲットだけ深度テストする
-			depthView: ( target === null || opt.useSceneDepth ) ? view.targets.depthView : null,
+			// uiへの重ね描きと、シーン深度を借りるターゲットだけ深度テストする。uiは出力の大きさなので、出力の大きさの深度を使う
+			depthView: target === null ? view.targets.presentDepthView : opt.useSceneDepth ? view.targets.depthView : null,
 			// uiバッファへはシーンの上に重ねるためクリアせず、自前ターゲットは毎回クリアする
 			clear: target !== null,
 			material: ( opt.materialOverride as Material | undefined ) || null,
@@ -306,8 +316,8 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 		this._fitToView( device, r.mask, renderViewGPU );
 
 		const view = dst ? dst.view : renderViewGPU.outputView;
-		const width = dst ? dst.width : renderViewGPU.targets.width;
-		const height = dst ? dst.height : renderViewGPU.targets.height;
+		const width = dst ? dst.width : renderViewGPU.targets.outputWidth;
+		const height = dst ? dst.height : renderViewGPU.targets.outputHeight;
 
 		// 経由バッファは描画先と同じ大きさにする（copy パスは全面に引き伸ばして戻すため）
 		this._fullscreenTarget.setSize( device, width, height );
@@ -332,7 +342,7 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 		const target = dst as GPUEditorTarget | null;
 		const renderViewGPU = renderView as RenderView;
 
-		if ( target ) this._fitToView( device, target, renderViewGPU );
+		if ( target ) this._fitToOutput( device, target, renderViewGPU );
 
 		const view = target ? target.view : renderViewGPU.outputView;
 
@@ -344,8 +354,8 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 		// ターゲット内へ収め、空になった転写はスキップする
 		if ( rect ) {
 
-			const w = target ? target.width : renderViewGPU.targets.width;
-			const h = target ? target.height : renderViewGPU.targets.height;
+			const w = target ? target.width : renderViewGPU.targets.outputWidth;
+			const h = target ? target.height : renderViewGPU.targets.outputHeight;
 			const x = Math.min( Math.max( rect.x, 0 ), w );
 			const y = Math.min( Math.max( rect.y, 0 ), h );
 			const width = Math.min( rect.width, w - x );
@@ -500,7 +510,7 @@ export class WebGPUEditorDraw implements EditorDrawContract {
 
 		if ( ! this._viewTarget ) this._viewTarget = this.createTarget();
 
-		this.blit( view, new GPUEditorFrame( view.outputView, view.targets.width, view.targets.height ), this._viewTarget );
+		this.blit( view, new GPUEditorFrame( view.outputView, view.targets.outputWidth, view.targets.outputHeight ), this._viewTarget );
 
 		return this.readPixels( this._viewTarget );
 

@@ -29,6 +29,11 @@ export type PipelineConfig = {
 	// 半径はシーン全体で1つで、ワールド単位の散乱距離
 	sss?: boolean;
 	sssRadius?: number;
+	// スーパーサンプリング。ビューの解像度の superSampling 倍（整数）で描き、最後に superSampling × superSampling 画素の平均で縮める。
+	// 画素より細かい物（数 px の粒・細い線）のがたつきを、画素の中の面積で混ぜて抑える。WebGPU のみ。
+	// superSamplingExportOnly なら、書き出し用のビュー（RenderViewOptions.export）だけに掛け、エディタの画面・player は等倍で描く
+	superSampling?: number;
+	superSamplingExportOnly?: boolean;
 };
 
 // readRenderImage で読み戻せる途中の絵の名前。バックエンドごとのパスのラベルに頼らず、同じ名前で同じ段の絵を指す。
@@ -44,9 +49,11 @@ export type PixelRect = {
 };
 
 // createView の指定。offscreen のビューは最終出力を自分のバッファに留め、canvas へは出さない
-// （エディタが重ね描きしてから任意の canvas へ写すため）。省略時は render の最後で renderer の canvas に出る
+// （エディタが重ね描きしてから任意の canvas へ写すため）。省略時は render の最後で renderer の canvas に出る。
+// export は書き出し（MP4・シーン CLI の shot / frames）のビュー。superSamplingExportOnly のスーパーサンプリングが掛かる
 export type RenderViewOptions = {
 	offscreen?: boolean;
+	export?: boolean;
 };
 
 // 視点ごとの描画資源（G-Buffer・ポストプロセスの履歴RT）とその視点の設定。

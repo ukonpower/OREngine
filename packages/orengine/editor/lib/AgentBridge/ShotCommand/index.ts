@@ -491,7 +491,8 @@ const shot = async ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 	const viewName = parseViewName( options );
 	const camera = resolveCamera( ctx, options );
 
-	const view = engine.createView( { offscreen: true } );
+	// 書き出しと同じ絵を撮る（書き出しだけに掛けるスーパーサンプリングも掛かる）
+	const view = engine.createView( { offscreen: true, export: true } );
 	view.camera = camera.entity;
 
 	// renderer の解像度（ユーザーのタブの Screen・別ウィンドウが使う）は変えず、shot のビューだけをこの大きさで描く
@@ -698,7 +699,8 @@ const views = ( ctx: AgentCommandContext ) => {
 
 	}
 
-	const view = engine.createView( { offscreen: true } );
+	// 書き出しと同じ絵を撮る（書き出しだけに掛けるスーパーサンプリングも掛かる）
+	const view = engine.createView( { offscreen: true, export: true } );
 
 	let target = passTargets.get( draw );
 
@@ -809,7 +811,8 @@ const frames = async ( ctx: AgentCommandContext, input: AgentCommandInput ) => {
 	const camera = resolveCamera( ctx, options );
 
 	const release = ctx.editor.holdUpdate();
-	const view = engine.createView( { offscreen: true } );
+	// 書き出しと同じ絵を撮る（書き出しだけに掛けるスーパーサンプリングも掛かる）
+	const view = engine.createView( { offscreen: true, export: true } );
 	view.camera = camera.entity;
 
 	let resolution = engine.resolution;
