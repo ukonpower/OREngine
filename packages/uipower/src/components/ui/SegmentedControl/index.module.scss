@@ -1,31 +1,33 @@
-// 幅・高さは親いっぱいに伸びる（大きさは置く場所が決める。Button と同じ）
+// 幅・高さは親いっぱいに伸びる（大きさは置く場所が決める。Button と同じ）。
+// 枠に地を塗らないのは、パネルの地（--or-surface-panel）の上では見えず、未選択の項目が文字だけに見えるため。地は各項目に塗る
 .segmentedControl {
 	display: flex;
 	width: 100%;
 	height: 100%;
-	padding: 2px;
-	gap: 2px;
-	background-color: var(--or-surface-panel);
-	border-radius: var(--or-radius);
+	gap: 1px;
 }
 
+// 未選択の項目も Button と同じ地にして、ボタンの並びに見せる
 .item {
 	flex: 1;
 	min-width: 0;
 	border-radius: var(--or-radius);
+	background-color: var(--or-surface-raised);
 	font-size: var(--or-font-xs);
 	color: var(--or-fg-subtle);
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
 
+	// 選択中（--or-hover）と同じ色にすると見分けられないので、地と選択中の間の明るさにする
 	&:hover {
-		background-color: var(--or-hover);
+		background-color: color-mix(in srgb, var(--or-hover) 50%, var(--or-surface-raised));
+		color: var(--or-fg-default);
 	}
 
 	// Button の active と同じ色で「選ばれている」を示す
 	&[data-active="true"] {
-		background-color: var(--or-surface-raised);
+		background-color: var(--or-hover);
 		color: var(--or-fg-strong);
 	}
 }
