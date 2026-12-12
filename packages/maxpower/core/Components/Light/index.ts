@@ -19,7 +19,9 @@ export class Light extends ShadowMapCamera {
 	public intensity: number;
 
 	public castShadow: boolean;
-	public shadowMapSize: MTP.Vector;
+
+	// シャドウマップの1辺のピクセル数（正方形）
+	public shadowMapSize: number;
 
 	// directional
 
@@ -53,7 +55,7 @@ export class Light extends ShadowMapCamera {
 		// shadow
 
 		this.castShadow = true;
-		this.shadowMapSize = new MTP.Vector( 1024, 1024 );
+		this.shadowMapSize = 1024;
 
 		// directional
 
@@ -74,6 +76,7 @@ export class Light extends ShadowMapCamera {
 		this.field( "lightType", () => this.lightType, ( v ) => this.lightType = v, { format: { type: "select", list: [ "directional", "spot" ] } } );
 		this.field( "color", () => this.color.getElm( "vec3" ), ( v ) => this.color.setFromArray( v ), { format: { type: "color" } } );
 		this.field( "castShadow", () => this.castShadow, ( v ) => this.castShadow = v );
+		this.field( "shadowMapSize", () => this.shadowMapSize, ( v ) => this.shadowMapSize = v, { int: true, min: 1, max: 4096, step: 100 } );
 		this.field( "angle", () => this.angle, ( v ) => {
 
 			this.angle = v;

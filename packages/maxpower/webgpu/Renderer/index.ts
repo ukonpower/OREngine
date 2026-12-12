@@ -779,13 +779,18 @@ export class Renderer extends Serializable implements RendererContract {
 		this._stack.forward.sort( byRenderOrder );
 		this._stack.transparent.sort( byRenderOrder );
 
-		lights.update( this._stack.light );
+		const shadowMapResized = lights.update( this._stack.light );
 
 		// ビューの資源はここで揃える（envMap の描画が最初のビューの refraction を読むため）
 
 		for ( let i = 0; i < this._views.length; i ++ ) {
 
-			this._ensureView( device, this._views[ i ] );
+			const view = this._views[ i ];
+
+			// forwardBindGroup がシャドウマップを指しているので、作り直されたら張り直す
+			if ( shadowMapResized && view.pipeline && view.targets.width > 0 ) this._connectTargets( device, view );
+
+			this._ensureView( device, view );
 
 		}
 

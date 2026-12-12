@@ -15,11 +15,13 @@ import type { Entity } from '../../../core/Entity';
 	ここ（レンダラー側）が所有する。シャドウマップは種類ごとに1枚の
 	depth 2d-array にまとめ、ライトのスロット番号がそのままレイヤー番号になる。
 	これでシェーダー側はテクスチャ1つで全ライトを引ける。
+	レイヤーの大きさは揃える必要があるので、種類ごとに、影を落とすライトの
+	shadowMapSize のうち最大のものへ合わせる。
 	束縛の宣言（uniform の並び・WGSL）は Bindings が持つ。
 -------------------------------*/
 
-// レイヤーを揃える必要があるため、Light.shadowMapSize ではなく固定サイズで確保する
-const SHADOW_MAP_SIZE = 1024;
+// シャドウマップの種類（_shadowMaps の添字）
+const MAP_NAMES = [ 'directional', 'spot' ];
 
 // シャドウマップ1枚ぶんの描画先とライト視点のフレームuniform
 export type ShadowRender = {
@@ -30,6 +32,9 @@ export type ShadowRender = {
 }
 
 type LightSlot = {
+	// _shadowMaps の添字（0: directional / 1: spot）と、その中のレイヤー番号
+	map: number;
+	index: number;
 	direction: MTP.Vector;
 	position: MTP.Vector;
 	color: MTP.Vector;
@@ -41,7 +46,7 @@ export class Lights {
 
 	// シェーディングパスとライトを使うポストプロセスが group2 で読む
 	public readonly bindGroupLayout: GPUBindGroupLayout;
-	public readonly bindGroup: GPUBindGroup;
+	public bindGroup!: GPUBindGroup;
 
 	// prepareScene で描き直す spot のシャドウマップ
 	public readonly shadowRenders: ShadowRender[];
@@ -49,6 +54,7 @@ export class Lights {
 	// ビューごとに描き直す directional のシャドウマップ
 	public readonly directionalShadowRenders: ShadowRender[];
 
+	private _device: GPUDevice;
 	private _binder: UniformBinder;
 	private _uniforms: BSP.Uniforms;
 	private _directional: LightSlot[];
@@ -56,27 +62,23 @@ export class Lights {
 	private _directionalShadows: { light: Light, slot: LightSlot }[];
 	private _shadowMaps: GPUTexture[];
 	private _shadowMapViews: GPUTextureView[];
+	private _shadowMapSizes: number[];
 	private _shadowSampler: GPUSampler;
 
 	// ライト視点のフレームuniformを書くための一時辞書
 	private _lightFrameUniforms: BSP.Uniforms;
 	private _lightProjectionMatrix: MTP.Matrix;
 	private _lightPosition: MTP.Vector;
+	private _lightResolution: MTP.Vector;
 
 	constructor( device: GPUDevice, frameLayout: GPUBindGroupLayout ) {
 
+		this._device = device;
 		this._binder = new UniformBinder( device, LIGHT_FIELDS, 'light' );
 		this._uniforms = {
 			numLightDir: { value: 0, type: '1i' },
 			numLightSpot: { value: 0, type: '1i' },
 		};
-
-		this._shadowMaps = [ 'directional', 'spot' ].map( ( name ) => device.createTexture( {
-			label: `shadowMap/${name}`,
-			size: [ SHADOW_MAP_SIZE, SHADOW_MAP_SIZE, MAX_LIGHTS ],
-			format: SHADOW_FORMAT,
-			usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
-		} ) );
 
 		this._directional = [];
 		this._spot = [];
@@ -88,7 +90,9 @@ export class Lights {
 
 		}
 
-		this._shadowMapViews = this._shadowMaps.map( ( texture ) => texture.createView( { dimension: '2d-array' } ) );
+		this._shadowMaps = [];
+		this._shadowMapViews = [];
+		this._shadowMapSizes = [];
 		this._shadowSampler = device.createSampler( { label: 'shadow', compare: 'less', magFilter: 'linear', minFilter: 'linear' } );
 
 		this.bindGroupLayout = device.createBindGroupLayout( {
@@ -96,11 +100,7 @@ export class Lights {
 			entries: lightBindGroupEntries( 0 ),
 		} );
 
-		this.bindGroup = device.createBindGroup( {
-			label: 'light',
-			layout: this.bindGroupLayout,
-			entries: this.bindGroupEntries( 0 ),
-		} );
+		this._resizeShadowMaps( [ 1024, 1024 ] );
 
 		this.shadowRenders = [];
 		this.directionalShadowRenders = [];
@@ -108,18 +108,71 @@ export class Lights {
 
 		this._lightProjectionMatrix = new MTP.Matrix();
 		this._lightPosition = new MTP.Vector();
+		this._lightResolution = new MTP.Vector();
 		this._lightFrameUniforms = {
 			uCameraNear: { value: 0.1, type: '1f' },
 			uCameraFar: { value: 100, type: '1f' },
 			uCameraPosition: { value: this._lightPosition, type: '3fv' },
 			uViewMatrix: { value: new MTP.Matrix(), type: 'Matrix4fv' },
 			uProjectionMatrix: { value: this._lightProjectionMatrix, type: 'Matrix4fv' },
-			uResolution: { value: new MTP.Vector( SHADOW_MAP_SIZE, SHADOW_MAP_SIZE ), type: '2fv' },
+			uResolution: { value: this._lightResolution, type: '2fv' },
 		};
 
 	}
 
-	// ライト1灯ぶんのuniform値の置き場と、シャドウマップの描画先を用意する
+	// 大きさの変わった種類のシャドウマップを作り直し、それを指すビューと bind group を張り直す。作り直したら true を返す
+	private _resizeShadowMaps( sizes: number[] ): boolean {
+
+		let resized = false;
+
+		for ( let map = 0; map < MAP_NAMES.length; map ++ ) {
+
+			const size = sizes[ map ];
+
+			if ( this._shadowMapSizes[ map ] === size ) continue;
+
+			if ( this._shadowMaps[ map ] ) this._shadowMaps[ map ].destroy();
+
+			const texture = this._device.createTexture( {
+				label: `shadowMap/${MAP_NAMES[ map ]}`,
+				size: [ size, size, MAX_LIGHTS ],
+				format: SHADOW_FORMAT,
+				usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
+			} );
+
+			this._shadowMaps[ map ] = texture;
+			this._shadowMapViews[ map ] = texture.createView( { dimension: '2d-array' } );
+			this._shadowMapSizes[ map ] = size;
+
+			( map === 1 ? this._spot : this._directional ).forEach( ( slot ) => {
+
+				slot.shadow.view = texture.createView( {
+					dimension: '2d',
+					baseArrayLayer: slot.index,
+					arrayLayerCount: 1,
+				} );
+
+			} );
+
+			resized = true;
+
+		}
+
+		if ( resized ) {
+
+			this.bindGroup = this._device.createBindGroup( {
+				label: 'light',
+				layout: this.bindGroupLayout,
+				entries: this.bindGroupEntries( 0 ),
+			} );
+
+		}
+
+		return resized;
+
+	}
+
+	// ライト1灯ぶんのuniform値の置き場と、シャドウマップの描画先（view は _resizeShadowMaps が入れる）を用意する
 	private _createSlot( device: GPUDevice, frameLayout: GPUBindGroupLayout, prefix: string, index: number ): LightSlot {
 
 		const isSpot = prefix === 'spotLight';
@@ -146,17 +199,15 @@ export class Lights {
 		const binder = new UniformBinder( device, FRAME_FIELDS, label );
 
 		return {
+			map: isSpot ? 1 : 0,
+			index,
 			direction,
 			position,
 			color,
 			shadowMatrix,
 			shadow: {
 				label,
-				view: this._shadowMaps[ isSpot ? 1 : 0 ].createView( {
-					dimension: '2d',
-					baseArrayLayer: index,
-					arrayLayerCount: 1,
-				} ),
+				view: null!,
 				frameBinder: binder,
 				frameBindGroup: device.createBindGroup( {
 					label,
@@ -181,12 +232,15 @@ export class Lights {
 
 	}
 
-	// シーン中のライトをスロットへ詰め、uniform bufferへ反映する
-	public update( lightEntities: Entity[] ) {
+	// シーン中のライトをスロットへ詰め、uniform bufferへ反映する。
+	// シャドウマップを作り直したら true を返す（bindGroupEntries を写した側が張り直す）
+	public update( lightEntities: Entity[] ): boolean {
 
 		this.shadowRenders.length = 0;
 		this.directionalShadowRenders.length = 0;
 		this._directionalShadows.length = 0;
+
+		const resized = this._resizeShadowMaps( this._collectShadowMapSizes( lightEntities ) );
 
 		let numDirectional = 0;
 		let numSpot = 0;
@@ -247,6 +301,29 @@ export class Lights {
 
 		this._binder.update( this._uniforms );
 
+		return resized;
+
+	}
+
+	// 種類ごとに、スロットへ入って影を落とすライトの shadowMapSize の最大を返す。該当が無い種類は今の大きさのまま
+	private _collectShadowMapSizes( lightEntities: Entity[] ): number[] {
+
+		const sizes = [ 0, 0 ];
+		const counts = [ 0, 0 ];
+
+		for ( let i = 0; i < lightEntities.length; i ++ ) {
+
+			const light = lightEntities[ i ].getComponent( Light )!;
+			const map = light.lightType === 'spot' ? 1 : 0;
+
+			if ( counts[ map ] ++ >= MAX_LIGHTS || ! light.castShadow ) continue;
+
+			sizes[ map ] = Math.max( sizes[ map ], light.shadowMapSize );
+
+		}
+
+		return sizes.map( ( size, map ) => size || this._shadowMapSizes[ map ] );
+
 	}
 
 	// 描画するビューのカメラに合わせて directional のシャドウ範囲を決め直し、uniform を書き直す
@@ -256,7 +333,7 @@ export class Lights {
 
 		for ( const { light, slot } of this._directionalShadows ) {
 
-			light.fitShadowToCamera( camera, SHADOW_MAP_SIZE );
+			light.fitShadowToCamera( camera, this._shadowMapSizes[ 0 ] );
 
 			this._writeShadow( light, slot );
 
@@ -273,6 +350,7 @@ export class Lights {
 		slot.shadowMatrix.copy( this._lightProjectionMatrix ).multiply( light.viewMatrix );
 
 		this._lightPosition.copy( slot.position );
+		this._lightResolution.set( this._shadowMapSizes[ slot.map ], this._shadowMapSizes[ slot.map ] );
 		this._lightFrameUniforms.uViewMatrix.value = light.viewMatrix;
 		this._lightFrameUniforms.uCameraNear.value = light.near;
 		this._lightFrameUniforms.uCameraFar.value = light.far;

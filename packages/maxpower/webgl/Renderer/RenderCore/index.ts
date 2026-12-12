@@ -409,7 +409,7 @@ export abstract class RenderCore extends Serializable {
 
 			if ( ! info.component.castShadow || ! info.renderTarget ) continue;
 
-			info.component.fitShadowToCamera( cameraComponent, info.component.shadowMapSize.x );
+			info.component.fitShadowToCamera( cameraComponent, info.component.shadowMapSize );
 
 			this.renderCamera( "shadowMap", info.component.entity, shadowMapEntities, info.renderTarget, canvasSize );
 
@@ -543,7 +543,12 @@ export abstract class RenderCore extends Serializable {
 		if ( lightComponent.castShadow && info.renderTarget == null ) {
 
 			info.renderTarget = this.backend.createFrameBuffer().setTexture( [ this.backend.createTexture().setting( { magFilter: GL.LINEAR, minFilter: GL.LINEAR } ) ] );
-			info.renderTarget.setSize( lightComponent.shadowMapSize );
+
+		}
+
+		if ( info.renderTarget && info.renderTarget.size.x !== lightComponent.shadowMapSize ) {
+
+			info.renderTarget.setSize( lightComponent.shadowMapSize, lightComponent.shadowMapSize );
 
 		}
 
