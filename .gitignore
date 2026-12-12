@@ -40,3 +40,6 @@ tmp
 
 # ドキュメントサイト（VitePress）のキャッシュ。ビルドの出力 docs/.vitepress/dist は上の dist で除外される
 docs/.vitepress/cache
+
+# dev・シーン CLI が書く作業ファイル（dev サーバーの登録簿・ログ。host/WorkDir）
+.orengine/
