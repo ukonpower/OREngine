@@ -22,7 +22,6 @@ export type KeyboardHandlerCallbacks = {
 	onSelectAll: ( select: boolean ) => void;
 	onFrameAll: () => void;
 	// W。今はタイムラインのキーのメニューだけが受ける
-	onContextMenu: () => void;
 	onDuplicateSelected: () => void;
 	onRenameSelected: () => void;
 	// Ctrl+P（選んだものをアクティブの子にする）/ Alt+P（親から外して root の直下へ移す）
@@ -130,13 +129,6 @@ export class KeyboardHandler {
 			if ( e.key === 'Home' && ! cmd ) {
 
 				callbacks.onFrameAll();
-
-			}
-
-			// Blender の右クリック選択での W（コンテキストメニュー）
-			if ( e.code === 'KeyW' && ! cmd && ! e.altKey && ! pressedKeys[ "Shift" ] ) {
-
-				callbacks.onContextMenu();
 
 			}
 

@@ -16,7 +16,7 @@ import style from './index.module.scss';
 const OUTSIDE_MARGIN = 0.05;
 
 // キー表示（ドープシート）。行ごとに、その行のカーブのキーを時刻の位置へ並べる。
-// キーの選択・ドラッグ（右ボタン）と矩形選択は KeyEditor が受け、左クリックはキーの上でもタイムラインの時刻合わせに任せる。
+// キーの選択・ドラッグ・矩形選択（左ボタン）と右クリックのメニューは KeyEditor が受ける。
 // wheel と中ボタンのドラッグは、縦を左のチャンネル一覧のスクロールで動かす（横は同じ操作を親の TimelineControls が動かす）。
 // 縦の拡大縮小は無いので、Ctrl+2本指の縦の量は時刻の拡大縮小に回す
 export const KeyDopeSheet = () => {

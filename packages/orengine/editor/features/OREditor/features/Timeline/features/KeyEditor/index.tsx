@@ -1,4 +1,4 @@
-import { useEffect, useState, type PointerEvent } from 'react';
+import { useEffect, useState, type MouseEvent, type PointerEvent } from 'react';
 
 import * as MXP from 'maxpower';
 import { type KeyFrameHandleType } from 'orengine/editor';
@@ -28,15 +28,15 @@ const HANDLE_TYPE_ITEMS: { label: string, value: KeyFrameHandleType }[] = [
 
 type Box = { left: number, top: number, width: number, height: number };
 
-// タイムラインのキーの領域（目盛りの段より下）。キー表示とカーブ表示を切り替えて出し、Blender の右クリック選択と同じ操作を受け持つ。
-// 右クリックでキーを選び、右ドラッグでキーを動かす（何もない所からなら矩形選択）。左クリックはキーの上でもタイムラインの時刻合わせに任せる。
-// ほかに B の矩形選択と、ポインタが乗っている間のキーボードの操作（W のメニュー等。Editor が受けて回してくる）を受け持つ
+// タイムラインのキーの領域（目盛りの段より下）。キー表示とカーブ表示を切り替えて出し、Blender の左クリック選択と同じ操作を受け持つ。
+// クリックでキーを選び、キーからのドラッグでキーを動かし、何もない所からのドラッグで矩形選択する。右クリックでキーのメニューを開く。
+// 左ボタンはここで止めるので、時刻合わせは目盛りの段で行う。ほかに B の矩形選択と、ポインタが乗っている間のキーボードの操作（Editor が受けて回してくる）を受け持つ
 export const KeyEditor = () => {
 
 	const { editor } = useOREditor();
 	const { open, closeAll } = usePopover();
 	const {
-		entity, channels, mode, select, selectRefs, pressKeys, beginDrag, editAreaActions, areaRef, pointerRef, openMenuRef,
+		entity, channels, mode, select, selectRefs, pressKeys, beginDrag, editAreaActions, areaRef, pointerRef,
 		boxSelecting, endBoxSelect, deleteSelectedKeys, copySelectedKeys, pasteCopiedKeys, setSelectedInterpolation, setSelectedHandleType,
 		distributeSelectedKeys, straightenSelectedKeys, applyActiveHandles,
 	} = useKeyEditor();
@@ -54,8 +54,12 @@ export const KeyEditor = () => {
 
 	}, [ editor, editAreaActions ] );
 
-	// W のメニュー。選んでいるキーを対象に、ポインタの位置へ開く
-	openMenuRef.current = () => {
+	// キーがある行が無ければ、タイムラインの時刻合わせを塞がないよう何も置かない
+	if ( ! entity || channels.length <= 1 ) return null;
+
+	// 右クリックのメニュー。選んでいるキーを対象に、押した位置へ開く（押した所のキーは選ばない。Blender と同じ）
+	// ブラウザのメニューは Editor が window で止めている
+	const onContextMenu = ( e: MouseEvent ) => {
 
 		const run = ( action: () => void ) => () => {
 
@@ -95,12 +99,9 @@ export const KeyEditor = () => {
 			{ label: "Delete", onClick: run( deleteSelectedKeys ) },
 		];
 
-		open( <Menu title="Keyframes" items={items} />, pointAnchor( pointerRef.current.x, pointerRef.current.y ) );
+		open( <Menu title="Keyframes" items={items} />, pointAnchor( e.clientX, e.clientY ) );
 
 	};
-
-	// キーのある行が無ければ、タイムラインの時刻合わせを塞がないよう何も置かない
-	if ( ! entity || channels.length <= 1 ) return null;
 
 	// 押した位置からの矩形選択。囲んだもので選択を置き換え、Shift なら足す。ドラッグせずに離したら何も囲んでいないので、選択を外す（Shift なら今のまま）
 	const trackBoxSelect = ( e: PointerEvent ) => {
@@ -136,7 +137,7 @@ export const KeyEditor = () => {
 
 	};
 
-	// キーの印を右ボタンで押したとき。押した時点で選び、そのままドラッグすれば選んだキーを動かす
+	// キーの印を左ボタンで押したとき。押した時点で選び、そのままドラッグすれば選んだキーを動かす
 	const trackKeyPress = ( e: PointerEvent, refs: string[] ) => {
 
 		const shift = e.shiftKey;
@@ -181,12 +182,12 @@ export const KeyEditor = () => {
 
 	};
 
-	// 右ボタン。キー・ハンドルの上なら選択とドラッグ、何もない所なら矩形選択（クリックだけなら選択を外す）
+	// 左ボタン。キー・ハンドルの上なら選択とドラッグ、何もない所なら矩形選択（クリックだけなら選択を外す）
 	const onPointerDown = ( e: PointerEvent ) => {
 
-		if ( e.button != 2 ) return;
+		if ( e.button != 0 ) return;
 
-		// タイムラインの操作（親の TimelineControls）へ伝えない
+		// タイムラインの時刻合わせ（親の TimelineControls）へ伝えない
 		e.stopPropagation();
 
 		const refs = readRefs( e.target );
@@ -227,6 +228,7 @@ export const KeyEditor = () => {
 		onPointerLeave={() => editor.leaveEditArea( editAreaActions )}
 		onPointerDownCapture={onPointerDownCapture}
 		onPointerDown={onPointerDown}
+		onContextMenu={onContextMenu}
 	>
 		{view}
 		{box && <div className={style.box} style={box} />}

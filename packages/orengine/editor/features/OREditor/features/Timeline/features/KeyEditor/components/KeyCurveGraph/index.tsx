@@ -26,7 +26,7 @@ type HandlePoint = {
 const MIN_VALUE_RANGE = 1e-6;
 
 // カーブ表示（グラフエディタ）。カーブの生の値（倍率・足し算をかける前）を、再生と同じ評価で線にする。
-// 選んだキーとハンドルを持つキーのハンドルを出す（選択・ドラッグは KeyEditor が右ボタンで受ける）。
+// 選んだキーとハンドルを持つキーのハンドルを出す（選択・ドラッグは KeyEditor が左ボタンで受ける）。
 // 値の範囲は context が持ち、wheel と中ボタンのドラッグで縦を動かす（横は同じ操作を親の TimelineControls が動かす）
 export const KeyCurveGraph = () => {
 

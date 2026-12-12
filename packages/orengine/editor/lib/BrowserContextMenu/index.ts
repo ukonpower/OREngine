@@ -10,7 +10,7 @@ const isTextInput = ( target: EventTarget | null ) => {
 };
 
 // ウィンドウ内の右クリックでブラウザ標準のメニューを出さないようにし、外す関数を返す。
-// 右ボタンはエディタの選択・ドラッグ・独自メニューに使うため。テキスト入力欄はコピー・貼り付けに使うので標準メニューを残す
+// 右クリックはエディタの独自メニューと、ドラッグ・モーダル操作の取り消しに使うため。テキスト入力欄はコピー・貼り付けに使うので標準メニューを残す
 export const preventBrowserContextMenu = ( win: Window ) => {
 
 	const onContextMenu = ( e: MouseEvent ) => {
