@@ -224,10 +224,9 @@ stats.html
 
 ## 型チェックする
 
-`tsc` で型チェックします。npm で追加したときは、先に `typescript` をインストールします。submodule で追加したときは、OREngine の依存としてインストール済みです。
+`tsc` で型チェックします。`typescript` は、npm で追加したときは `orengine init` が書く devDependencies から、submodule で追加したときは OREngine の依存としてインストールされます。
 
 ```bash
-npm install -D typescript
 npx tsc --noEmit
 ```
 

@@ -176,7 +176,8 @@ export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
 			host: '0.0.0.0',
 			https: opts.https,
 			fs: {
-				allow: [ appRoot, orengineRoot, opts.projectDir ],
+				// エディタが読むフォントなどの依存は、npm 版では作品のリポジトリの node_modules に入る（OREngine の外）
+				allow: [ appRoot, orengineRoot, opts.projectDir, path.join( WORK_ROOT, 'node_modules' ) ],
 			},
 			proxy: {
 				'/api': `http://localhost:${opts.apiPort ?? 3001}`,
