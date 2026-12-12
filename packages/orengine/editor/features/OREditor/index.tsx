@@ -22,6 +22,7 @@ import { Timeline } from './features/Timeline';
 import style from './index.module.scss';
 import { OREditorProvider, OREditorSaveCallback, SceneSelection } from './providers/OREditorProvider';
 
+import type { EditorDataSaver } from '../../lib';
 import type { PanelDefinition, PanelId, PanelLayoutMode } from './features/PanelLayout';
 import type { FieldUIDefinition } from './lib/fieldUI';
 
@@ -49,7 +50,7 @@ const builtinPanels: PanelDefinition[] = [
 // SP のように1つの pane に両方あるときは後ろの Property が前に出る
 const activateOnSelect: PanelId[] = [ "hierarchy", "property" ];
 
-export const OREditor: React.FC<{onSave?: OREditorSaveCallback, editorData?: MXP.SerializeField, projectName?: string, panels?: PanelDefinition[], scenes?: SceneSelection, fieldUIs?: FieldUIDefinition[] }> = ( props ) => {
+export const OREditor: React.FC<{onSave?: OREditorSaveCallback, onSaveEditorData?: EditorDataSaver, editorData?: MXP.SerializeField, projectName?: string, panels?: PanelDefinition[], scenes?: SceneSelection, fieldUIs?: FieldUIDefinition[] }> = ( props ) => {
 
 	const layout = useLayout();
 
@@ -71,7 +72,7 @@ export const OREditor: React.FC<{onSave?: OREditorSaveCallback, editorData?: MXP
 
 	}
 
-	return <OREditorProvider projectName={props.projectName} onSave={props.onSave} editorData={props.editorData} scenes={props.scenes} fieldUIs={props.fieldUIs}>
+	return <OREditorProvider projectName={props.projectName} onSave={props.onSave} onSaveEditorData={props.onSaveEditorData} editorData={props.editorData} scenes={props.scenes} fieldUIs={props.fieldUIs}>
 		<PopoverProvider>
 			<InputWindowProvider>
 				<div className={style.editor}>

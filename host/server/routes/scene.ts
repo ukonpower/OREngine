@@ -158,12 +158,17 @@ export const createSceneRouter = ( pm: ProjectManager ) => {
 
 	} );
 
-	// 全部 editor.local.json に書く（editor.json は書かない）
+	// 全部 editor.local.json に書く（editor.json は書かない）。
+	// scene（最後に開いたシーン）は /editor/scene だけが書くので残す。URL でシーンを指定して開いたタブの保存で変わらないように
 	router.post( '/projects/:name/editor', ( req, res ) => {
+
+		const localFile = path.join( pm.projectDir, EDITOR_LOCAL_FILE );
 
 		try {
 
-			writeJson( path.join( pm.projectDir, EDITOR_LOCAL_FILE ), req.body );
+			const scene = readJsonObject( localFile )?.scene;
+
+			writeJson( localFile, scene === undefined ? req.body : { ...req.body, scene } );
 			res.json( { success: true } );
 
 		} catch ( err ) {

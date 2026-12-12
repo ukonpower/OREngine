@@ -23,7 +23,7 @@ export interface EditorPageProps {
 }
 
 // 最後に開いていたシーン名は editor.local.json に持つ（dev サーバーの /editor が editor.json と重ねて返す）。
-// エディタ本体（lib）はファイルを知らないので、キーの付け外しはこのページが行う
+// 書くのは /editor/scene だけで、エディタの状態の保存（POST /editor）はサーバーがこのキーを残す
 const EDITOR_SCENE_KEY = 'scene';
 
 const fetchJson = async <T, >( url: string ): Promise<T | null> => {
@@ -44,12 +44,13 @@ const fetchJson = async <T, >( url: string ): Promise<T | null> => {
 
 };
 
-const postJson = ( url: string, body: unknown ) => {
+const postJson = ( url: string, body: unknown, keepalive = false ) => {
 
 	return fetch( url, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
 		body: JSON.stringify( body ),
+		keepalive,
 	} );
 
 };
@@ -222,6 +223,17 @@ export const EditorPage = ( props: EditorPageProps ) => {
 
 	}, [ apiBase, sceneName, openScene ] );
 
+	// エディタの状態（パネルの配置・選択・カメラなど）は変わるたびに書く。失敗しても操作は止めず、ログに残すだけにする
+	const saveEditorData = useCallback( ( data: MXP.SerializeField, opt: { keepalive: boolean } ) => {
+
+		postJson( `${apiBase}/editor`, data, opt.keepalive ).then( ( res ) => {
+
+			if ( ! res.ok ) console.error( `エディタの状態を保存できません（HTTP ${res.status}）` );
+
+		} ).catch( ( e ) => console.error( 'エディタの状態を保存できません', e ) );
+
+	}, [ apiBase ] );
+
 	const scenes: SceneSelection = {
 		names: sceneNames,
 		current: sceneName,
@@ -236,11 +248,11 @@ export const EditorPage = ( props: EditorPageProps ) => {
 			props.initResourceInstances( engine );
 
 		}} >
-			<OREditor editorData={editorData} projectName={projectName} panels={props.panels} fieldUIs={props.fieldUIs} scenes={scenes} onSave={async ( savedScene, savedEditor ) => {
+			<OREditor editorData={editorData} projectName={projectName} panels={props.panels} fieldUIs={props.fieldUIs} scenes={scenes} onSaveEditorData={saveEditorData} onSave={async ( savedScene, savedEditor ) => {
 
 				props.onBeforeSave?.();
 
-				const posts = [ postJson( `${apiBase}/editor`, { ...savedEditor, [ EDITOR_SCENE_KEY ]: sceneName } ) ];
+				const posts = [ postJson( `${apiBase}/editor`, savedEditor ) ];
 
 				if ( sceneName ) {
 

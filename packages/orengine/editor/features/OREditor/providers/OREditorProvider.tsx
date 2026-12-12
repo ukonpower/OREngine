@@ -3,7 +3,7 @@ import { ReactNode, useEffect, useRef } from "react";
 import * as MXP from "maxpower";
 import { OREngineProjectData } from "orengine";
 
-import { attachAgentBridge, installUnsavedGuard, type AgentSceneControl } from "../../../lib";
+import { attachAgentBridge, installEditorDataAutoSave, installUnsavedGuard, type AgentSceneControl, type EditorDataSaver } from "../../../lib";
 import { OREditorContext } from "../contexts/OREditorContext";
 import { useOREditorContext } from "../hooks/useOREditorContext";
 
@@ -18,7 +18,7 @@ export type OREditorSaveCallback = ( projectData: OREngineProjectData, editorDat
 export type SceneSelection = AgentSceneControl;
 
 // Editor インスタンスを生成し、保存コールバックと初期化を紐付けて配下ツリーへ提供する
-export const OREditorProvider: React.FC<{ children?: ReactNode, projectName?: string, onSave?: OREditorSaveCallback, editorData?: MXP.SerializeField, scenes?: SceneSelection, fieldUIs?: FieldUIDefinition[] }> = ( props ) => {
+export const OREditorProvider: React.FC<{ children?: ReactNode, projectName?: string, onSave?: OREditorSaveCallback, onSaveEditorData?: EditorDataSaver, editorData?: MXP.SerializeField, scenes?: SceneSelection, fieldUIs?: FieldUIDefinition[] }> = ( props ) => {
 
 	const editorContext = useOREditorContext( props.projectName );
 
@@ -78,6 +78,19 @@ export const OREditorProvider: React.FC<{ children?: ReactNode, projectName?: st
 		return installUnsavedGuard( editorContext.editor );
 
 	}, [ editorContext.editor, canSave ] );
+
+	// エディタの状態は Ctrl+S を待たずに保存する。onSaveEditorData は毎レンダー作り直されることがあるので、最新を ref から呼ぶ
+	const saveEditorDataRef = useRef( props.onSaveEditorData );
+	saveEditorDataRef.current = props.onSaveEditorData;
+	const canSaveEditorData = props.onSaveEditorData !== undefined;
+
+	useEffect( () => {
+
+		if ( ! canSaveEditorData ) return;
+
+		return installEditorDataAutoSave( editorContext.editor, ( editorData, opt ) => saveEditorDataRef.current?.( editorData, opt ) );
+
+	}, [ editorContext.editor, canSaveEditorData ] );
 
 	useEffect( () => {
 
