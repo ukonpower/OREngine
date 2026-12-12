@@ -197,6 +197,10 @@ export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
 				path.join( appRoot, 'index.html' ),
 				path.join( appRoot, 'static.html' ),
 			],
+			// 依存として node_modules の中に入ったとき、エンジンのソースを事前バンドルさせない（シェーダーのプラグインが通らず .glsl を JS として読んで落ちる）
+			exclude: [ 'orengine', 'maxpower', 'glpower', 'mathpower', 'basepower', 'uipower', '@or-renderer' ],
+			// 上で外したエンジンのソースは node_modules の中にあるので走査されず、そこから import される CJS の依存が見つからない。明示して事前バンドルさせる
+			include: [ 'react', 'react-dom', 'react-dom/client', 'react/jsx-runtime', 'react/jsx-dev-runtime' ],
 		},
 		resolve: sharedResolve( opts.projectDir, renderer, opts.scene ),
 		css: sharedCss(),
