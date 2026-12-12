@@ -36,7 +36,6 @@
     "player:build": "node scripts/cli/bin.js build --project \"${ORENGINE_PROJECT:-demo-webgl}\"",
     "editor:build": "node scripts/cli/bin.js build --editor --project \"${ORENGINE_PROJECT:-demo-webgl}\"",
     "uipower:build": "tsc -p packages/uipower && vite build -c packages/uipower/vite.config.ts",
-    "shader-minifier:setup": "bash scripts/setup-shader-minifier.sh",
     "storybook:dev": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "docs:dev": "vitepress dev docs --host",

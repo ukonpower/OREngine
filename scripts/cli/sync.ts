@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { pathAliases } from '../../host/PathAliases/index.ts';
+import { WORK_DIR, WORK_ROOT } from '../../host/WorkDir/index.ts';
 
 import { CliError } from './args.ts';
 
@@ -13,9 +14,6 @@ import type { AgentOptions } from '../../packages/orengine/editor/lib/AgentBridg
 
 // workspaces でリンクした submodule のときも、リンクではなく実体の場所を指す（定義へのジャンプで submodule のファイルを開くように）
 const orengineRoot = fs.realpathSync( path.resolve( fileURLToPath( import.meta.url ), '../../..' ) );
-
-// 作品のリポジトリの中の、orengine が書くファイルの置き場所（gitignore）。ほかの用途のファイルも置くので、丸ごと消さずに自分のファイルだけを書き換える
-export const ORENGINE_DIR = '.orengine';
 
 // --project を省いたときのプロジェクトディレクトリ（dev / build と同じ）
 const DEFAULT_PROJECT_DIR = 'project';
@@ -31,25 +29,6 @@ const TYPE_PACKAGES: { [ type: string ]: string } = {
 /*-------------------------------
 	場所
 -------------------------------*/
-
-// 作品のリポジトリのルート: 実行した場所から上へたどり、最初に package.json があるディレクトリ（無ければ実行した場所）
-export const findRepoRoot = () => {
-
-	let dir = process.cwd();
-
-	while ( ! fs.existsSync( path.join( dir, 'package.json' ) ) ) {
-
-		const parent = path.dirname( dir );
-
-		if ( parent === dir ) return process.cwd();
-
-		dir = parent;
-
-	}
-
-	return fs.realpathSync( dir );
-
-};
 
 // node と同じく OREngine の場所から上へ node_modules をたどり、パッケージのディレクトリを探す
 const findPackageDir = ( name: string ) => {
@@ -156,22 +135,19 @@ const createTsconfig = ( outDir: string, projectDir: string ) => {
 
 };
 
-// <作品のリポジトリ>/.orengine/tsconfig.json を書き出す。中身が変わらなければ書かない（エディタの TypeScript に読み直させない）。
+// <作品のリポジトリ>/.orengine/tsconfig.json（host/WorkDir の WORK_DIR。ほかの書き手のファイルもあるので、このファイルだけを書き換える）を書き出す。中身が変わらなければ書かない（エディタの TypeScript に読み直させない）。
 // OREngine を直接開いているときは、手で書いている OREngine の tsconfig.json を使うので書かない
 export const syncTsconfig = ( projectDir: string ) => {
 
-	const repoRoot = findRepoRoot();
+	if ( WORK_ROOT === orengineRoot ) return false;
 
-	if ( repoRoot === orengineRoot ) return false;
-
-	const outDir = path.join( repoRoot, ORENGINE_DIR );
-	const file = path.join( outDir, 'tsconfig.json' );
+	const file = path.join( WORK_DIR, 'tsconfig.json' );
 	const content = '// orengine sync が書き出すファイル（手で書き換えない）。作品の tsconfig.json から extends する\n'
-		+ JSON.stringify( createTsconfig( outDir, projectDir ), null, '\t' ) + '\n';
+		+ JSON.stringify( createTsconfig( WORK_DIR, projectDir ), null, '\t' ) + '\n';
 
 	if ( fs.existsSync( file ) && fs.readFileSync( file, 'utf-8' ) === content ) return false;
 
-	fs.mkdirSync( outDir, { recursive: true } );
+	fs.mkdirSync( WORK_DIR, { recursive: true } );
 	fs.writeFileSync( file, content );
 
 	console.log( `[orengine] ${path.relative( process.cwd(), file ) || file} を書き出しました` );
@@ -213,7 +189,7 @@ export const runSync = ( args: string[], options: AgentOptions ) => {
 
 	}
 
-	if ( findRepoRoot() === orengineRoot ) {
+	if ( WORK_ROOT === orengineRoot ) {
 
 		console.log( '[orengine] OREngine の中では tsconfig.json を手で書いているので、.orengine/tsconfig.json は書き出しません' );
 		return;

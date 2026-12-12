@@ -369,7 +369,7 @@ npx orengine set root/MainCamera LookAt target <Cube の uuid>
 | 症状 | 対処 |
 |---|---|
 | CLI が `dev サーバーが起動していません` / `接続できません` | ユーザーに dev サーバーの起動を頼む |
-| CLI が `headless Chromium で開こうとしましたが、失敗しました` | ユーザーに `npx playwright install chromium` を頼む（GPU の無い環境では headless は動かない） |
+| CLI が `headless Chromium で開こうとしましたが、失敗しました` | ユーザーに `npx orengine setup` を頼む（GPU の無い環境では headless は動かない） |
 | CLI の書き込みが消えた | 書き込みは保存済みのはず。`git diff <projectDir>/scenes/` で確かめ、無ければ保存が失敗している（`references/troubleshooting.md`） |
 | コンポーネントが一覧に出ない | import やシェーダーの読み込みで失敗している。`npm run typecheck` と `errors` を見る |
 | `set` が path のエラーになる | `candidates` か `get` の `fields[].path` から選ぶ。`field()` で登録していないプロパティは CLI でも JSON でも変えられない |

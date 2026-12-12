@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { runDev } from '../../host/runner.ts';
+import { WORK_ROOT } from '../../host/WorkDir/index.ts';
 import { headlessEditorUrl, launchHeadlessEditor } from '../headlessEditor.ts';
 
 import { fetchServerInfo } from './http.ts';
@@ -13,8 +13,6 @@ import type { RendererName } from '../../host/vite/configs.ts';
 //   node --import tsx scripts/cli/ownServer.ts <projectDir> <renderer> <logFile>
 // headless Chromium でエディタを開いたままにし、コマンドを受けなくなって IDLE_CLOSE_MS たったら全部閉じて終わる。
 // 出力は logFile へ書かれる（起動に失敗したときに CLI が末尾を見せる）。閉じるときに消す
-
-const repoRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
 
 // 本人の dev サーバー（既定 3000 / 3001）・BLidge（3100）・tests/scene-shots（3300 / 3310）から離した番号。使用中なら後ろの空き番号へずれる。
 // 本人のタブがこの dev サーバーに繋がると、コマンドがそちらへ送られてしまう
@@ -34,9 +32,9 @@ const devServer = await runDev( {
 	renderer,
 	port: PORT,
 	apiPort: API_PORT,
-	// 本人の dev サーバー（既定の node_modules/.vite）と置き場を分ける。設定の違う dev サーバーが同じ置き場を使うと、
+	// 本人の dev サーバー（既定の作品のリポジトリの node_modules/.vite）と置き場を分ける。設定の違う dev サーバーが同じ置き場を使うと、
 	// 起動した側が依存の事前バンドルを作り直して入れ替え、動いている側の配信を壊す
-	cacheDir: path.join( repoRoot, 'node_modules/.vite-cli', `${path.basename( projectDir )}-${renderer}` ),
+	cacheDir: path.join( WORK_ROOT, 'node_modules/.vite-cli', `${path.basename( projectDir )}-${renderer}` ),
 	devServerOwner: 'cli',
 } );
 

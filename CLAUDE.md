@@ -37,7 +37,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `orengine.json`（必須。プロジェクトの目印でもあり、CLI の `isProjectDir` はこの有無で判定する）はプロジェクトで1つに決まる出力の値: `title`（player の `document.title`）/ `backend`（`webgl` | `webgpu`）。読み込みと検証は `host/ProjectConfig`。無い・不正なら dev / build の起動時にエラーで止める。API・CLI の識別子（`/api/projects/<name>`・`--project`・dev サーバーの登録簿）はディレクトリ名のままで、`title` は使わない
 - 置き場所の判定は「変えると `out.html` が変わるか」。変わる値のうちシーンごとに違ってよいもの（解像度・`rendererType`・`renderer`・`timeline`）はシーンのファイル、`Resources/` や dev サーバーの起動に縛られてプロジェクトで1つに決まるもの（描画方式・タイトル）は `orengine.json`。`editor.json` はエディタの初期の配置だけ
 - 参照は Vite の alias: `@or-scene`（`scenes/<scene>.json`。`scene` は `OrengineConfigOptions.scene` / `HostRunOptions.scene`、省略時 `main`）/ `@or-editor`（`editor.json`）/ `@or-resources/*` / `@or-project-editor/*`
-- OREngine の中では `ORENGINE_PROJECT=<name>` で切り替える（既定は demo-webgl。npm scripts のシェルが展開して `--project` に渡すので、`.env.local` に書いても効かない）。どのプロジェクトを開くかの設定ファイルは置かない（個人の作業状態を tracked ファイルに持たせないため）。描画方式は「明示の上書き（`HostRunOptions.renderer` / `OrengineConfigOptions.renderer`・`ORENGINE_RENDERER=<webgl|webgpu|headless>`・CLI の `--renderer`）> `orengine.json` の `backend`」。上書きは headless で動かすとき・一時的に試すときのためのもの。dev 中に `backend` が書き換わったら、ターミナルに再起動を促すメッセージを出す（`host/vite/plugins/ProjectConfigWatch`。`@or-renderer` の alias は起動時に固定していて vite の restart では作り直されないため、自動では立て直さない）。個人の環境の `ORENGINE_*`（HTTPS 証明書の `ORENGINE_HTTPS_CERT` / `ORENGINE_HTTPS_KEY` など）はリポジトリ直下の `.env.local`（gitignore 済み。`orengine dev` / `build` が起動時に読む）に書く
+- OREngine の中では `ORENGINE_PROJECT=<name>` で切り替える（既定は demo-webgl。npm scripts のシェルが展開して `--project` に渡すので、`.env.local` に書いても効かない）。どのプロジェクトを開くかの設定ファイルは置かない（個人の作業状態を tracked ファイルに持たせないため）。描画方式は「明示の上書き（`HostRunOptions.renderer` / `OrengineConfigOptions.renderer`・`ORENGINE_RENDERER=<webgl|webgpu|headless>`・CLI の `--renderer`）> `orengine.json` の `backend`」。上書きは headless で動かすとき・一時的に試すときのためのもの。dev 中に `backend` が書き換わったら、ターミナルに再起動を促すメッセージを出す（`host/vite/plugins/ProjectConfigWatch`。`@or-renderer` の alias は起動時に固定していて vite の restart では作り直されないため、自動では立て直さない）。個人の環境の `ORENGINE_*`（HTTPS 証明書の `ORENGINE_HTTPS_CERT` / `ORENGINE_HTTPS_KEY` など）は作品のリポジトリのルートの `.env.local`（gitignore。`orengine dev` / `build` が起動時に読む）に書く
+- 作品のリポジトリのルートは `orengine` を実行した場所（cwd。`host/WorkDir`）で、OREngine を直接開いているときは OREngine のルート。dev・シーン CLI の作業ファイル（dev サーバーの登録簿とログ `.orengine/dev-servers/`、vite の依存の事前バンドル `node_modules/.vite` / `.vite-cli`）もここに書く。OREngine の置き場所から決めると、npm 版では node_modules の中になって入れ直しで消え、別の作品とも混ざるため。エンジン自身のファイル（`host/app`・`packages`・`tools`）は OREngine の場所から引く
 
 ### シーン
 - 1プロジェクトは `scenes/<name>.json` を複数持てる。各ファイルは自己完結（`name` / `rendererType` / `scene` / `renderer` / `resolution/*` / `timeline/*`）で、共有するのは `Resources/` だけ。シーンは Blender の Scene と同じく「1つの出力の単位」で、出力の解像度（`Engine` の `resolution/width` / `resolution/height`。既定 1920x1080。値が入ると `setSize` する）もシーンが持つ。エディタ・player・shot はこの解像度で描く。シーン名 = ファイル名（英数字・`-`・`_`。サーバーとエディタの両方で同じ制限）
@@ -94,7 +95,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### コマンド
 ```bash
-npm run shader-minifier:setup # shader_minifier + mono のセットアップ（macOS / Linux。CI と同じ 1.6.0）
+npx orengine setup   # shader_minifier（CI と同じ 1.6.0）+ mono と Playwright の Chromium を入れる（macOS / Linux。置き場は host/ShaderMinifier）
 npm run dev          # 開発サーバー（express + vite）。本人が使う
 npm run wgpu         # WebGPU + demo-webgpu の開発サーバー
 npm run player:build # player のビルドと自己解凍 html へのパック（dist/player/out.html）

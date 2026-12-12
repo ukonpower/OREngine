@@ -9,6 +9,7 @@ import { fetchServerInfo, getJson, sendCommand } from './http.ts';
 import { runImageCommand, writeFrames, writeShotPng } from './imageCommands.ts';
 import { runInit } from './init.ts';
 import { runProjectCommand } from './project.ts';
+import { runSetup } from './setup.ts';
 import { collectCandidates, connectionLine, describeCandidate, resolveServer, startOwnServer, stopOwnServers } from './servers.ts';
 import { runSync } from './sync.ts';
 
@@ -17,7 +18,7 @@ import type { ResolvedServer } from './servers.ts';
 import type { HeadlessEditor } from '../headlessEditor.ts';
 import type { AgentHttpRequest, AgentOptions, AgentResult } from '../../packages/orengine/editor/lib/AgentBridge/Protocol/index.ts';
 
-// orengine: init（init.ts）・sync（sync.ts）・dev / build（project.ts）と、シーン CLI のコマンドの入口。
+// orengine: init（init.ts）・sync（sync.ts）・dev / build（project.ts）・setup（setup.ts）と、シーン CLI のコマンドの入口。
 // シーン CLI は dev サーバー（host/vite/plugins/AgentBridge）経由で、開いているエディタタブにコマンドを実行させる。
 //   npx orengine <command> [args...]
 // 接続先は立っている dev サーバーから選び（servers.ts）、無ければ自分用の dev サーバーを立てる。
@@ -56,7 +57,7 @@ const sendCommandHeadless = async ( baseUrl: string, command: string, request: A
 
 	} catch ( e ) {
 
-		throw new CliError( `エディタのタブが無いので headless Chromium で開こうとしましたが、失敗しました（Playwright の Chromium が無ければ npx playwright install chromium）\n${( e as Error ).message}` );
+		throw new CliError( `エディタのタブが無いので headless Chromium で開こうとしましたが、失敗しました（Playwright の Chromium が無ければ npx orengine setup）\n${( e as Error ).message}` );
 
 	}
 
@@ -463,6 +464,13 @@ const main = async () => {
 	if ( command === 'sync' ) {
 
 		runSync( args, options );
+		return;
+
+	}
+
+	if ( command === 'setup' ) {
+
+		await runSetup( args, options );
 		return;
 
 	}

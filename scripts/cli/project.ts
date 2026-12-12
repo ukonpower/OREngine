@@ -1,8 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 
 import { isProjectDir, projectConfigPath, readProjectConfig } from '../../host/ProjectConfig/index.ts';
+import { WORK_ROOT } from '../../host/WorkDir/index.ts';
 
 import { CliError } from './args.ts';
 import { syncTsconfig } from './sync.ts';
@@ -12,8 +12,6 @@ import type { RendererName } from '../../host/vite/configs.ts';
 
 // orengine dev / orengine build: プロジェクトの dev サーバーを立てる・ビルドする（host/runner.ts の runDev / runBuildPlayer / runBuildStatic）
 
-const repoRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
-
 // --project を省いたときに開く、実行した場所からのプロジェクトディレクトリ
 const DEFAULT_PROJECT_DIR = 'project';
 
@@ -21,11 +19,11 @@ const DEFAULT_PROJECT_DIR = 'project';
 	設定解決
 -------------------------------*/
 
-// 証明書のパスなど個人の環境に依存する ORENGINE_* を、git に載らない .env.local（.gitignore の *.local）から読む。
+// 証明書のパスなど個人の環境に依存する ORENGINE_* を、作品のリポジトリのルート（host/WorkDir）の .env.local（gitignore）から読む。
 // シェルで指定した値が優先される（loadEnvFile は既存の環境変数を上書きしない）
 const loadEnvLocal = () => {
 
-	const envLocalPath = path.resolve( repoRoot, '.env.local' );
+	const envLocalPath = path.join( WORK_ROOT, '.env.local' );
 
 	if ( fs.existsSync( envLocalPath ) ) {
 

@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { WORK_DIR_NAME } from '../../host/WorkDir/index.ts';
+
 import { CliError } from './args.ts';
-import { ORENGINE_DIR } from './sync.ts';
 
 import type { AgentOptions } from '../../packages/orengine/editor/lib/AgentBridge/Protocol/index.ts';
 
@@ -74,7 +75,7 @@ const packageJson = ( name: string ) => ( {
 const GITIGNORE = [
 	'node_modules',
 	'dist',
-	`${ORENGINE_DIR}/`,
+	`${WORK_DIR_NAME}/`,
 	'.env.local',
 	// エディタの操作の状態（開いているシーン・選択・パネルの配置など）
 	'editor.local.json',
@@ -128,7 +129,7 @@ export const runInit = ( args: string[], options: AgentOptions ) => {
 	// 描画方式は作った後に project/orengine.json の backend で変える
 	create( 'project', ( target ) => copyDir( templateDir, target, { PROJECT_NAME: path.basename( root ), BACKEND: 'webgl' } ) );
 	create( 'package.json', ( target ) => fs.writeFileSync( target, JSON.stringify( packageJson( name ), null, 2 ) + '\n' ) );
-	create( 'tsconfig.json', ( target ) => fs.writeFileSync( target, JSON.stringify( { extends: `./${ORENGINE_DIR}/tsconfig.json` }, null, 2 ) + '\n' ) );
+	create( 'tsconfig.json', ( target ) => fs.writeFileSync( target, JSON.stringify( { extends: `./${WORK_DIR_NAME}/tsconfig.json` }, null, 2 ) + '\n' ) );
 	create( '.gitignore', ( target ) => fs.writeFileSync( target, GITIGNORE ) );
 
 	for ( const file of skipped ) {
@@ -151,9 +152,9 @@ export const runInit = ( args: string[], options: AgentOptions ) => {
 
 	}
 
-	if ( skipped.includes( 'tsconfig.json' ) && ! fs.readFileSync( path.join( root, 'tsconfig.json' ), 'utf-8' ).includes( `${ORENGINE_DIR}/tsconfig.json` ) ) {
+	if ( skipped.includes( 'tsconfig.json' ) && ! fs.readFileSync( path.join( root, 'tsconfig.json' ), 'utf-8' ).includes( `${WORK_DIR_NAME}/tsconfig.json` ) ) {
 
-		console.log( `[orengine] tsconfig.json を "extends": "./${ORENGINE_DIR}/tsconfig.json" にしてください（中身は npx orengine sync が書き出します）` );
+		console.log( `[orengine] tsconfig.json を "extends": "./${WORK_DIR_NAME}/tsconfig.json" にしてください（中身は npx orengine sync が書き出します）` );
 
 	}
 

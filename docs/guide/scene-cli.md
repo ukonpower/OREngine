@@ -143,7 +143,7 @@ npx orengine shot tmp/shot/c.png --from 0,3,5 --to 0,0,0 --size 960x540
 エディタのタブが無いときは、シーン CLI が Playwright の Chromium でエディタを開き、コマンドを1つ実行して閉じます。この場合、`undo` と `redo` は使えません。macOS でだけ動きます。Chromium が無いときは、次のコマンドでインストールします。
 
 ```bash
-(cd orengine && npx playwright install chromium)
+npx orengine setup
 ```
 
 開発サーバーも立っていないときは、シーン CLI が自分用の開発サーバーを 3400 番台のポートで起動します。10 分コマンドを受けないと閉じ、`npx orengine server stop` ですぐに閉じられます。このときは、`--project` で作品のプロジェクトを指定します。

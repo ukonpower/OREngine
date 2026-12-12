@@ -249,13 +249,15 @@ npm run editor:build # エディタ込み HTML → project/dist/static/
 
 生成された scripts は `orengine/scripts/cli/bin.js`（`orengine dev` / `orengine build`）を呼んでいるだけです。プログラムから制御したい場合は `orengine/host` の `runDev` / `runBuildPlayer` / `runBuildStatic` を import して使えます（`renderer` / `port` / `apiPort` / `basePath` / `https` を指定可能）。
 
-### 4. Shader Minifier の準備（player ビルドに必要）
+### 4. ツールの準備（player ビルドとシーン CLI の headless に必要）
 
-player ビルドのシェーダー圧縮に [Shader Minifier](https://github.com/laurentlb/Shader_Minifier) を使用します。macOS / Linux はセットアップスクリプトで Shader Minifier と Mono を導入できます（`~/Documents/application/shader_minifier/` に配置されます）。
+player ビルドのシェーダー圧縮に [Shader Minifier](https://github.com/laurentlb/Shader_Minifier) を、シーン CLI がエディタのタブの無いときに開く headless のブラウザに Playwright の Chromium を使用します。macOS / Linux は `orengine setup` で Shader Minifier（1.6.0）・Mono・Chromium をまとめて導入できます。入っているものは入れ直しません。
 
 ```bash
-(cd orengine && npm run shader-minifier:setup)
+(cd orengine && npx orengine setup)
 ```
+
+Shader Minifier はツール用のキャッシュの場所（macOS は `~/Library/Caches/orengine/`、Linux は `$XDG_CACHE_HOME/orengine/`（既定 `~/.cache/orengine/`））に配置されます。以前の `npm run shader-minifier:setup` で `~/Documents/application/shader_minifier/` に入れていた場合は、`orengine setup` を実行し直すか、下の `ORENGINE_SHADER_MINIFIER` で元の場所を指定してください（元のファイルは使わなくなれば消して構いません）。
 
 Windows は shader_minifier.exe を取得し、Path を設定してください。配置場所を変えたい場合は、環境変数 `ORENGINE_SHADER_MINIFIER` に実行コマンド全体を指定します。
 
@@ -271,6 +273,7 @@ Shader Minifier が見つからない環境では minify をスキップして�
 
 ```bash
 npm install
+npx orengine setup  # Shader Minifier・Mono・Playwright の Chromium（macOS / Linux。入っていれば何もしない）
 npm run dev   # WebGL レンダラー + demo-webgl で開発サーバー起動
 npm run wgpu  # WebGPU レンダラー + demo-webgpu で開発サーバー起動
 ```
