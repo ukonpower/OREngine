@@ -1,5 +1,6 @@
 import * as MTP from 'mathpower';
 import * as MXP from 'maxpower';
+import { suppressNextContextMenu } from 'uipower';
 
 import { Engine } from '../../../core/Engine';
 import { clientToNDC, ndcToClient } from '../PointerUtils';
@@ -337,6 +338,9 @@ export class ModalTransformHandler {
 			e.stopPropagation();
 
 			if ( e.button === 2 ) {
+
+				// この右クリックで、ポインタの下のメニュー（タイムラインのキー・プロパティの行など）が開かないようにする
+				suppressNextContextMenu();
 
 				this._cancel();
 

@@ -25,7 +25,7 @@ export type PressSelectionResult = {
 	wasSelected: boolean;
 };
 
-// 点の印を右ボタンで押したときの選び方（Blender の右クリック選択）。Shift は足し引きし、それ以外は押した点が選ばれていなければそれだけを選ぶ。
+// 点の印を押したときの選び方（Blender の左クリック選択）。Shift は足し引きし、それ以外は押した点が選ばれていなければそれだけを選ぶ。
 // pressedActive は押した点のうちアクティブになれるもの（カーブエディタならキー1つを指すときのそのキー）で、無ければ null。
 // 選ばれているがアクティブでない点の Shift は、外さずにアクティブにする（Blender の3Dビューと同じ。選んだ中からアクティブを選び直せるように）
 export const pressSelection = ( current: PointSelection, active: string | null, refs: string[], pressedActive: string | null, shift: boolean ): PressSelectionResult => {

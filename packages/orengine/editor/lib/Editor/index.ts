@@ -47,7 +47,7 @@ export type EditorTimelineLoop = {
 }
 
 // 点を選んで編集する領域（タイムラインのキー・フィールド UI の点エディタ等）で選んだものへの操作。ポインタが領域の上にある間、
-// Delete / X・Ctrl+C・Ctrl+V・G / R / S・Shift+D・B・A / Alt+A・Home・W・Esc をビューポートではなくこちらへ向ける。
+// Delete / X・Ctrl+C・Ctrl+V・G / R / S・Shift+D・B・A / Alt+A・Home・Esc をビューポートではなくこちらへ向ける。
 // 持っていない操作のキーは何もしない（ビューポートへも渡さない。点エディタの上の X でエンティティが消えないように）
 export type EditAreaActions = {
 	deleteSelected?: () => void;
@@ -62,8 +62,6 @@ export type EditAreaActions = {
 	// Esc。エディタのどの領域でも Esc で選択を外せるようにそろえる
 	deselect?: () => void;
 	frameAll?: () => void;
-	// W。Blender の右クリック選択と同じく、右クリックは選択に使うのでメニューは W で開く
-	openMenu?: () => void;
 	// 上の割り当てに無いキーを領域が自分で受ける（Music パネルの Delete / Backspace・Ctrl+D など DAW に揃えたキー）。
 	// ほかのショートカットより先に渡し、消費したら true
 	handleKeyDown?: ( e: KeyboardEvent ) => boolean;
@@ -352,13 +350,6 @@ export class Editor extends MXP.Serializable {
 				const area = this._hoveredEditArea;
 
 				if ( area && area.frameAll ) area.frameAll();
-
-			},
-			onContextMenu: () => {
-
-				const area = this._hoveredEditArea;
-
-				if ( area && area.openMenu ) area.openMenu();
 
 			},
 			onDuplicateSelected: () => {

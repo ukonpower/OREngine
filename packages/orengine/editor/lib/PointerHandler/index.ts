@@ -15,23 +15,6 @@ import type { ModalTransformSelection } from '../ModalTransformHandler';
 
 type ClickCandidate = { entity: MXP.Entity, distance: number, type: 'helper' | 'mesh' };
 
-// 押したボタンの種類。選択はマウスの右とタッチ、ギズモ・オービットはマウスの左とタッチで受ける（Blender の Select with: Right 相当）
-type PointerButton = 'mouseLeft' | 'mouseRight' | 'touch';
-
-// 押したボタンを種類に振り分ける。マウスの中ボタン等、受けないボタンは null
-const getPointerButton = ( e: PointerEvent ): PointerButton | null => {
-
-	// ペンはタッチと同じく、押し当ててすぐ離したら選択する
-	if ( e.pointerType !== 'mouse' ) return 'touch';
-
-	if ( e.button === 0 ) return 'mouseLeft';
-
-	if ( e.button === 2 ) return 'mouseRight';
-
-	return null;
-
-};
-
 // ヒットエリアを外したクリックでもヘルパーを拾う画面上の許容半径（px）
 const HELPER_ASSIST_RADIUS_PX = 12;
 
@@ -53,7 +36,7 @@ export type PointerHandlerParam = {
 	isGizmoVisible: () => boolean;
 	getHelperVisibility: () => HelperVisibility;
 	onSelectEntity: ( entity: MXP.Entity | null ) => void;
-	// Shift+右クリック。選択に足す・アクティブにする・外す（Blender の 3D ビューと同じ）
+	// Shift+クリック。選択に足す・アクティブにする・外す（Blender の 3D ビューと同じ）
 	onToggleEntity: ( entity: MXP.Entity ) => void;
 	isModalActive: () => boolean;
 	onEscapeToEditorCamera: () => void;
@@ -63,7 +46,6 @@ export class PointerHandler {
 
 	private _raycaster: MXP.Raycaster;
 	private _pointerDownPos: MTP.Vector | null;
-	private _pointerDownButton: PointerButton | null;
 	private _gizmoDragging: boolean;
 	// ギズモのドラッグで動かしている対象。ドラッグの開始時に作る
 	private _gizmoTargets: TransformTargets | null;
@@ -92,7 +74,6 @@ export class PointerHandler {
 
 		this._raycaster = new MXP.Raycaster();
 		this._pointerDownPos = null;
-		this._pointerDownButton = null;
 		this._gizmoDragging = false;
 		this._gizmoTargets = null;
 		this._lastClickNDC = null;
@@ -433,16 +414,14 @@ export class PointerHandler {
 
 			if ( isModalActive() ) return;
 
-			const button = getPointerButton( e );
-
-			if ( ! button ) return;
+			// 選択・ギズモ・オービットはマウスの左ボタンとタッチ・ペンで受ける（Blender の Select with: Left 相当）。右・中ボタンでは選択もギズモも走らせない
+			if ( e.pointerType === 'mouse' && e.button !== 0 ) return;
 
 			// プレビュー中はギズモを掴ませず、クリック選択とドラッグ離脱の判定に押下位置だけ追う
 			if ( editorCamera.preview ) {
 
 				( e.target as HTMLElement ).setPointerCapture( e.pointerId );
 				this._pointerDownPos = new MTP.Vector( e.clientX, e.clientY );
-				this._pointerDownButton = button;
 				return;
 
 			}
@@ -451,10 +430,6 @@ export class PointerHandler {
 
 			( e.target as HTMLElement ).setPointerCapture( e.pointerId );
 			this._pointerDownPos = new MTP.Vector( e.clientX, e.clientY );
-			this._pointerDownButton = button;
-
-			// 右ボタンは選択専用なのでギズモを掴まない
-			if ( button === 'mouseRight' ) return;
 
 			if ( gizmoManager.activeGizmo && gizmoManager.activeGizmo.entity.visible && isGizmoVisible() ) {
 
@@ -490,11 +465,8 @@ export class PointerHandler {
 
 			if ( isModalActive() ) return;
 
-			// シーンカメラ視点・プレビューのドラッグはエディタカメラへ抜けて、その視点から操作を続ける（Blenderのカメラビュー相当）。
-			// 抜けるのは続けてオービットさせるためなので、オービットしない右ドラッグでは抜けない
-			const isOrbitDrag = this._pointerDownButton !== 'mouseRight';
-
-			if ( ( editorCamera.preview || editorCamera.view === "camera" ) && this._pointerDownPos && isOrbitDrag && ! this._gizmoDragging ) {
+			// シーンカメラ視点・プレビューのドラッグはエディタカメラへ抜けて、その視点から操作を続ける（Blenderのカメラビュー相当）
+			if ( ( editorCamera.preview || editorCamera.view === "camera" ) && this._pointerDownPos && ! this._gizmoDragging ) {
 
 				const dragX = e.clientX - this._pointerDownPos.x;
 				const dragY = e.clientY - this._pointerDownPos.y;
@@ -581,7 +553,6 @@ export class PointerHandler {
 
 				this._gizmoTargets = null;
 				this._pointerDownPos = null;
-				this._pointerDownButton = null;
 
 				return;
 
@@ -592,14 +563,10 @@ export class PointerHandler {
 			const dx = e.clientX - this._pointerDownPos.x;
 			const dy = e.clientY - this._pointerDownPos.y;
 			const dist = Math.sqrt( dx * dx + dy * dy );
-			const button = this._pointerDownButton;
 			this._pointerDownPos = null;
-			this._pointerDownButton = null;
 
+			// 動かしたらオービットなので選択しない
 			if ( dist > 5 ) return;
-
-			// 左ボタンはオービットとギズモに使い、クリックしても選択しない
-			if ( button === 'mouseLeft' ) return;
 
 			const ndc = clientToNDC( canvasElm, e.clientX, e.clientY );
 
@@ -607,8 +574,8 @@ export class PointerHandler {
 
 			const validCandidates = collectCandidates( ndc );
 
-			// Shift+右クリックは Blender と同じく、何もない所では選択を変えず、当たったものは巡回せず手前のものを足し引きする
-			if ( e.shiftKey && button === 'mouseRight' ) {
+			// Shift+クリックは Blender と同じく、何もない所では選択を変えず、当たったものは巡回せず手前のものを足し引きする
+			if ( e.shiftKey ) {
 
 				if ( validCandidates.length > 0 ) {
 

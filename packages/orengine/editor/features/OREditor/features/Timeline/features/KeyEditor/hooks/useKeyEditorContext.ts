@@ -200,7 +200,7 @@ export const useKeyEditorContext = () => {
 	const [ mode, setMode ] = useState<KeyEditorMode>( "keys" );
 	const [ selection, setSelection ] = useState<KeySelection>( () => new Set() );
 
-	// アクティブのキー（キーの ref）。最後に右クリックで選んだキーで、Apply Active Handles の写し元になる。
+	// アクティブのキー（キーの ref）。最後にクリックで選んだキーで、Apply Active Handles の写し元になる。
 	// 選択の中にある（キーかハンドルが選ばれている）間だけ持つ
 	const [ active, setActive ] = useState<string | null>( null );
 	const [ collapsed, setCollapsed ] = useState<Set<string>>( () => new Set() );
@@ -220,9 +220,6 @@ export const useKeyEditorContext = () => {
 
 	// キーの領域の上の最後のポインタ位置（画面座標）。G / R / S は押した瞬間の位置を基準にする
 	const pointerRef = useRef<MTP.IVector2>( { x: 0, y: 0 } );
-
-	// W で開くメニュー。メニューの中身と Popover は KeyEditor が持つので、KeyEditor がここへ入れる
-	const openMenuRef = useRef<( () => void ) | null>( null );
 
 	const modalRef = useRef<PointTransformModal | null>( null );
 	const boxSelectRef = useRef<BoxSelectWait | null>( null );
@@ -1132,11 +1129,6 @@ export const useKeyEditorContext = () => {
 		selectAll: ( all ) => latestRef.current.selectAllKeys( all ),
 		deselect: () => latestRef.current.selectAllKeys( false ),
 		frameAll: () => latestRef.current.frameAll(),
-		openMenu: () => {
-
-			if ( openMenuRef.current ) openMenuRef.current();
-
-		},
 	} ), [] );
 
 	return {
@@ -1152,7 +1144,6 @@ export const useKeyEditorContext = () => {
 		areaRef,
 		channelListRef,
 		pointerRef,
-		openMenuRef,
 		valueRange,
 		setValueRange,
 		boxSelecting,
