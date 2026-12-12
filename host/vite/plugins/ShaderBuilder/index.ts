@@ -7,6 +7,8 @@ import util from 'util';
 import { createFilter } from '@rollup/pluginutils';
 import { Plugin } from 'vite';
 
+import { shaderMinifierCommand } from '../../../ShaderMinifier';
+
 const exec = util.promisify( childProcess.exec );
 
 const SHADER_EXT = /\.(vs|fs|vert|frag|glsl)$/;
@@ -426,9 +428,7 @@ const minifyFiles = async ( label: string, files: string[], sources: Map<string,
 		// main を外すと未使用削除のルートが消え全関数が削除されるため必ず含める
 		const noRenamingList = [ 'main', ...keepNames, ...extractUniformStructFieldNames( groupSources ) ];
 		const args = `--format js --preserve-externals --no-overloading --no-renaming-list ${noRenamingList.join( ',' )}`;
-		// 実行コマンドは ORENGINE_SHADER_MINIFIER で上書きできる（例: "mono /path/to/shader_minifier.exe"）
-		const bin = process.env.ORENGINE_SHADER_MINIFIER
-			?? ( process.platform === 'darwin' ? 'mono ~/Documents/application/shader_minifier/shader_minifier.exe' : 'shader_minifier.exe' );
+		const bin = shaderMinifierCommand();
 
 		try {
 
@@ -437,7 +437,7 @@ const minifyFiles = async ( label: string, files: string[], sources: Map<string,
 		} catch ( e: any ) {
 
 			// shader_minifier が無い環境やminifyエラー時は生GLSLにフォールバックする
-			warn( `ShaderBuilder: minify をスキップしました。packed サイズは本番相当より大きくなります。shader_minifier のパスは ORENGINE_SHADER_MINIFIER で指定できます (${e.message})` );
+			warn( `ShaderBuilder: minify をスキップしました。packed サイズは本番相当より大きくなります。npx orengine setup で入れるか、実行するコマンドを ORENGINE_SHADER_MINIFIER で指定します (${e.message})` );
 
 			return null;
 

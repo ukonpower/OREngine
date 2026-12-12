@@ -42,13 +42,15 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      - name: Setup shader_minifier
+      - run: npm ci
+      - name: orengine setup
         run: |
-          bash scripts/setup-shader-minifier.sh
-          echo "ORENGINE_SHADER_MINIFIER=mono $HOME/Documents/application/shader_minifier/shader_minifier.exe" >> "$GITHUB_ENV"
+          npx orengine setup
+          # base のコミットの ShaderBuilder は、orengine setup の置き場を既定で見ないことがある（orengine setup より前のコミット）。
+          # head と base を同じ shader_minifier でビルドするよう、head の既定のコマンドを両方へ渡す
+          echo "ORENGINE_SHADER_MINIFIER=$( npx tsx -e "import { shaderMinifierCommand } from './host/ShaderMinifier/index.ts'; console.log( shaderMinifierCommand() )" )" >> "$GITHUB_ENV"
       - name: Build head
         run: |
-          npm ci
           npm run player:build 2>&1 | tee build-head.log
           echo "size=$(stat -c%s demo-webgl/dist/player/out.html)" >> "$GITHUB_OUTPUT"
           grep -q 'minify をスキップ' build-head.log && echo "fallback=true" >> "$GITHUB_OUTPUT" || true
