@@ -134,7 +134,13 @@ v0.0.5 から、`project/orengine.json` が必須になりました。描画方�
 }
 ```
 
-### 6. .env.local と .gitignore を直す
+### 6. 解像度をシーンに設定する
+
+v0.0.5 から、出力の解像度はシーンごとに決めます。`project/editor.json` の `resolution/width`・`resolution/height` は使われなくなったので消します。
+
+解像度を書いていないシーンは、1920×1080 で描画します。1920×1080 以外の解像度にしていたときは、手順 8 の後に `npm run dev` で開いたエディタで、シーンごとに Renderer パネルの **Resolution** を設定し、シーンを保存します。設定した値は、シーンのファイルに `resolution/width`・`resolution/height` として保存されます。
+
+### 7. .env.local と .gitignore を直す
 
 `orengine/.env.local` に書いていた設定は、作品のリポジトリのルートの `.env.local` に移します。OREngine の中の `.env.local` は読まれません。
 
@@ -150,7 +156,7 @@ tmp
 stats.html
 ```
 
-### 7. 依存パッケージをインストールする
+### 8. 依存パッケージをインストールする
 
 作品のリポジトリのルートで `npm install` を実行します。`.orengine/tsconfig.json` が作成されます。
 

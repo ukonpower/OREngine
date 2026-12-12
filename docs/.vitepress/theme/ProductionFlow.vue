@@ -22,7 +22,7 @@
 			</div>
 			<div class="or-flow__arrow" aria-hidden="true">
 				<span>→</span>
-				<code>player:build</code>
+				<code>npm run build</code>
 			</div>
 			<div class="or-flow__box">
 				<p class="or-flow__name"><code>out.html</code></p>

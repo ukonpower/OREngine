@@ -63,7 +63,7 @@ npm run dev
 }
 ```
 
-作品のリポジトリの構成は次のとおりです。`orengine init` は既存のファイルを上書きしません。
+作品のリポジトリの構成は次のとおりです。`orengine init` は既存のファイルを上書きしません。既存の `package.json` には、足りない scripts を表示するだけで、devDependencies は足しません（npm で追加する場合は `npm install -D github:ukonpower/OREngine#v0.0.5 typescript@^5.6.3` で足します）。
 
 - `project/` — プロジェクトデータ（`orengine.json` / `scenes/<name>.json` / `editor.json` / `Resources/` / `public/`。エディタ拡張の `editor/` は必要になったら自分で作ります）
 - `package.json` — `dev` / `build` / `build:editor` と、`npm install` の後に `orengine sync` を実行する `prepare` の scripts。npm で追加した場合は devDependencies に `"orengine": "github:ukonpower/OREngine#v0.0.5"` と、型チェック（`npx tsc --noEmit`）用の `typescript`

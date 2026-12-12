@@ -26,8 +26,14 @@ cd my-intro
 
 - `v0.0.5` は使うバージョンです。バージョンの一覧は [GitHub Releases ↗](https://github.com/ukonpower/OREngine/releases) にあります。
 - 作成されるファイルは、[作品のリポジトリのファイル構成](#作品のリポジトリのファイル構成)で説明しています。
-- 今いるディレクトリに作成するときは、`my-intro` を省きます。すでにあるファイルは上書きしません。すでにある `package.json` に足りない scripts があるときは、足す内容が表示されます。
+- 今いるディレクトリに作成するときは、`my-intro` を省きます。すでにあるファイルは上書きしません。
 - `orengine init` は `git init` を実行しません。git で管理するときは、`git init` を実行します。
+
+`package.json` がすでにあるときは、`orengine init` は `package.json` を書き換えません。足りない scripts があるときは、足す内容が表示されるので、`package.json` の `scripts` に書き足します。OREngine と `typescript` の依存は表示されないので、次のコマンドで追加します。`typescript@^5.6.3` は、`orengine init` が新しく作成する `package.json` に書く指定と同じです。
+
+```bash
+npm install -D github:ukonpower/OREngine#v0.0.5 typescript@^5.6.3
+```
 
 ### 2. 依存パッケージをインストールする
 
@@ -49,7 +55,7 @@ OREngine と、その実行に使うパッケージがインストールされ�
 npx orengine setup
 ```
 
-mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。すでにインストールされているものは、インストールし直しません。
+mono が無いときは、macOS では Homebrew で、Linux では `sudo apt-get` でインストールします。macOS で Homebrew が無いときはエラーで止まるので、先に [Homebrew ↗](https://brew.sh) をインストールします。Linux では、sudo のパスワードを聞かれることがあります。すでにインストールされているものは、インストールし直しません。
 
 shader_minifier は次の場所に置かれます。
 
@@ -132,9 +138,19 @@ npx orengine setup
 npm run dev
 ```
 
-### submodule を含めて clone する
+## 作品のリポジトリを clone する
 
-submodule で追加した作品のリポジトリを別の場所に clone するときは、`--recurse-submodules` を付けます。clone の後に、ルートで `npm install` を1回実行します。
+作品のリポジトリを別の場所や別のマシンに clone したときは、ルートで `npm install` を実行します。`.orengine/tsconfig.json` も作成されます。
+
+npm で追加したときは、次のコマンドを実行します。
+
+```bash
+git clone <作品のリポジトリの URL> my-intro
+cd my-intro
+npm install
+```
+
+submodule で追加したときは、`--recurse-submodules` を付けて clone します。
 
 ```bash
 git clone --recurse-submodules <作品のリポジトリの URL> my-intro
@@ -143,6 +159,10 @@ npm install
 ```
 
 `--recurse-submodules` を付けずに clone したときは、`git submodule update --init` を実行してから `npm install` を実行します。
+
+shader_minifier・mono・Chromium は、作品のリポジトリの外に置かれます。そのマシンで初めて使うときは、`npx orengine setup` も実行します。
+
+`.env.local` は git で管理しないので、clone した先にはありません。使っていたときは、作り直します。
 
 ## 作品のリポジトリのファイル構成
 
