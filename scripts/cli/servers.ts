@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 import { DEV_SERVER_REGISTRY_DIR, listDevServers, readProjectHistory } from '../../host/devServerRegistry.ts';
 import { isProjectDir, readProjectConfig } from '../../host/ProjectConfig/index.ts';
+import { WORK_ROOT } from '../../host/WorkDir/index.ts';
 
 import { CliError } from './args.ts';
 import { fetchServerInfo } from './http.ts';
@@ -14,9 +15,9 @@ import type { AgentServerInfo, AgentTabInfo } from '../../packages/orengine/edit
 
 // 接続先の dev サーバーを選ぶ。立っているものが無ければ、自分用の dev サーバー（ownServer.ts）を立てる
 
-const repoRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
+const orengineRoot = path.resolve( fileURLToPath( import.meta.url ), '../../..' );
 
-const OWN_SERVER_SCRIPT = path.join( repoRoot, 'scripts/cli/ownServer.ts' );
+const OWN_SERVER_SCRIPT = path.join( orengineRoot, 'scripts/cli/ownServer.ts' );
 
 // 登録簿にある dev サーバーへ状態を聞くときに待つ時間。応答しないものは候補から外す
 const INFO_TIMEOUT_MS = 2000;
@@ -209,7 +210,17 @@ export const resolveServer = async ( opts: ServerOptions ): Promise<ResolvedServ
 	Own server
 -------------------------------*/
 
-// 自分用の dev サーバーで開くプロジェクト。--project > 本人が最後に dev サーバーを立てたプロジェクト > ORENGINE_PROJECT > demo-webgl
+// 本人の dev サーバーと同じ既定のプロジェクト。作品のリポジトリでは orengine dev の既定の ./project、
+// OREngine を直接開いているときは npm run dev の既定（ORENGINE_PROJECT か demo-webgl）
+const defaultOwnProject = () => {
+
+	if ( WORK_ROOT === orengineRoot ) return path.join( WORK_ROOT, process.env.ORENGINE_PROJECT || 'demo-webgl' );
+
+	return path.join( WORK_ROOT, 'project' );
+
+};
+
+// 自分用の dev サーバーで開くプロジェクト。--project > 本人が最後に dev サーバーを立てたプロジェクト > defaultOwnProject
 const resolveOwnProject = ( project: string | null ) => {
 
 	const history = readProjectHistory();
@@ -247,7 +258,7 @@ const resolveOwnProject = ( project: string | null ) => {
 
 	if ( latest ) return latest;
 
-	const fallback = path.resolve( repoRoot, process.env.ORENGINE_PROJECT || 'demo-webgl' );
+	const fallback = defaultOwnProject();
 
 	if ( isProjectDir( fallback ) ) return fallback;
 
@@ -310,8 +321,10 @@ export const startOwnServer = async ( project: string | null, renderer: string |
 
 	process.stderr.write( `[orengine] 立っている dev サーバーが無いので、自分用の dev サーバーを立てます（${path.basename( projectDir )} / ${rendererName}）\n` );
 
-	const child = spawn( process.execPath, [ '--import', 'tsx', OWN_SERVER_SCRIPT, projectDir, rendererName, logFile ], {
-		cwd: repoRoot,
+	// cwd は作品のリポジトリなので、tsx は OREngine から解決した場所で渡す
+	const child = spawn( process.execPath, [ '--import', import.meta.resolve( 'tsx' ), OWN_SERVER_SCRIPT, projectDir, rendererName, logFile ], {
+		// 自分用の dev サーバーも同じ作品のリポジトリの .orengine/ に登録させる（host/WorkDir は cwd で決まる）
+		cwd: WORK_ROOT,
 		detached: true,
 		stdio: [ 'ignore', log, log ],
 		env: { ...process.env, ORENGINE_DEV_URL: '' },

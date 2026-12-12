@@ -10,6 +10,7 @@ import { defineConfig, Plugin, UserConfig } from 'vite';
 
 import { TONE_MAP_TYPES } from '../../packages/maxpower/core/Contracts/RenderViewContract';
 import { readProjectConfig } from '../ProjectConfig';
+import { WORK_ROOT } from '../WorkDir';
 
 import { AgentBridge } from './plugins/AgentBridge';
 import { PlayerRegistry } from './plugins/PlayerRegistry';
@@ -38,7 +39,7 @@ export interface OrengineConfigOptions {
 	apiPort?: number;
 	// 描画方式の明示の上書き（headless で動かすとき・一時的に試すとき）。省略時は orengine.json の backend
 	renderer?: RendererName;
-	// dev 専用。vite の依存の事前バンドルの置き場（省略時は vite の既定 = リポジトリの node_modules/.vite）。
+	// dev 専用。vite の依存の事前バンドルの置き場（省略時は作品のリポジトリの node_modules/.vite。vite の既定だと OREngine の package.json の隣になる）。
 	// プロジェクトやレンダラーが違う dev サーバーが同じ置き場を使うと、起動した側が作り直して入れ替え、動いている側の配信を壊すため、
 	// ユーザーの dev サーバーと同時に動かすもの（tests/scene-shots）は別の場所を渡す
 	cacheDir?: string;
@@ -192,7 +193,7 @@ export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
 		root: appRoot,
 		base: opts.basePath ?? '',
 		publicDir: path.join( opts.projectDir, 'public' ),
-		cacheDir: opts.cacheDir,
+		cacheDir: opts.cacheDir ?? path.join( WORK_ROOT, 'node_modules/.vite' ),
 		server: {
 			port: opts.port ?? 3000,
 			host: '0.0.0.0',
