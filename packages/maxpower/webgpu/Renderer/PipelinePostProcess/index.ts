@@ -12,7 +12,6 @@ import {
 	buildMotionBlurWgsl,
 	buildSsaoBlurWgsl,
 	buildSsaoWgsl,
-	buildSssWgsl,
 } from './shaders';
 import bloomBrightWgsl from './shaders/bloomBright.wgsl';
 import colorCollectionWgsl from './shaders/colorCollection.wgsl';
@@ -40,7 +39,6 @@ type PassCallback = ( pass: PostProcessPass ) => void;
 	webgl側の DeferredRenderer（シェーディング以外）と PipelinePostProcess をまとめたもの。
 
 	シェーディングの前に走る系統（lightShaft・SSAO・SSR）と、
-	シェーディングとforwardの間に走る SSS と、
 	forwardのあとに走る系統（露出・DoF・モーションブラー・ブルーム・トーンマップ・FXAA）に分かれる。
 	SSR はシェーディングが環境マップの鏡面反射と混ぜるので前に置き、前フレームのシーンを引く。
 	作風の処理（レンズ歪み・色収差など）は持たず、プロジェクトがカメラの PostProcessPipeline で足す。
@@ -54,9 +52,6 @@ const BLOOM_BLUR_SAMPLES = 8;
 const SSAO_BLUR_SAMPLES = 8;
 const LIGHT_SHAFT_BLUR_SAMPLES = 6;
 const MOTION_BLUR_TILE = 16;
-
-// SSS のカーネルの片側のサンプル数（中心を含む）。webgl 側 DeferredRenderer の SSS_SAMPLES と一致させる
-const SSS_SAMPLES = 9;
 
 // DoF の最大 CoC（画面高さに対する比）。webgl 側の PipelinePostProcess と一致させる。
 // KinoBokeh の CalculateMaxCoCRadius は半径を 14px（経験式 kernelSize * 4 + 6 に dofBokeh.wgsl の 43 サンプル = KERNEL_LARGE を入れた値）÷ 画面高さで決めるが、
@@ -104,9 +99,6 @@ export class PipelinePostProcess {
 	private _ssr: PostProcessPass;
 	private _ssrTemporal: PostProcessPass;
 
-	private _sssH: PostProcessPass;
-	private _sssV: PostProcessPass;
-
 	private _dofCoc: PostProcessPass;
 	private _dofBokeh: PostProcessPass;
 	private _dofBlur: PostProcessPass;
@@ -122,7 +114,6 @@ export class PipelinePostProcess {
 	private _composite: PostProcessPass;
 
 	private _deferredChain: PostProcessChain;
-	private _sssChain: PostProcessChain;
 	private _screenChain: PostProcessChain;
 	private _bloomChain: PostProcessChain;
 	private _finishChain: PostProcessChain;
@@ -229,36 +220,6 @@ export class PipelinePostProcess {
 			this._ssaoBlurV,
 			this._ssr,
 			this._ssrTemporal,
-		] );
-
-		/*-------------------------------
-			SSS（シェーディングとforwardの間）
-		-------------------------------*/
-
-		// 横はシェーディングが別に出した diffuse をぼかし、縦はシェーディング結果の diffuse をそれと置き換える。
-		// 使う作品だけが有効にするので既定は止めておく
-		const sssInputs = [ 'uBackBuffer0', NEAREST( 'uGbufferPos' ), NEAREST( 'uGbufferNormal' ), 'uGbufferAlbedo', 'uShading', 'uShadingDiffuse' ];
-		const sssUniforms: BSP.Uniforms = { uRadius: { value: 0.05, type: '1f' } };
-
-		this._sssH = pass( {
-			name: 'sss/h',
-			wgsl: buildSssWgsl( SSS_SAMPLES, false ),
-			inputs: sssInputs,
-			uniforms: sssUniforms,
-			enabled: false,
-		} );
-
-		this._sssV = pass( {
-			name: 'sss/v',
-			wgsl: buildSssWgsl( SSS_SAMPLES, true ),
-			inputs: sssInputs,
-			uniforms: sssUniforms,
-			enabled: false,
-		} );
-
-		this._sssChain = new PostProcessChain( device, frameLayout, [
-			this._sssH,
-			this._sssV,
 		] );
 
 		/*-------------------------------
@@ -421,7 +382,6 @@ export class PipelinePostProcess {
 	public setSize( device: GPUDevice, width: number, height: number ) {
 
 		this._deferredChain.setSize( device, width, height );
-		this._sssChain.setSize( device, width, height );
 		this._screenChain.setSize( device, width, height );
 		this._bloomChain.setSize( device, width, height );
 		this._finishChain.setSize( device, width, height );
@@ -446,13 +406,12 @@ export class PipelinePostProcess {
 	}
 
 	// gBufferのビューが作り直されたときに繋ぎ直す
-	public setGBuffer( position: GPUTextureView, normal: GPUTextureView, albedo: GPUTextureView, velocity: GPUTextureView ) {
+	public setGBuffer( position: GPUTextureView, normal: GPUTextureView, velocity: GPUTextureView ) {
 
-		for ( const pass of [ ...this._deferredChain.passes, ...this._sssChain.passes, ...this._screenChain.passes ] ) {
+		for ( const pass of [ ...this._deferredChain.passes, ...this._screenChain.passes ] ) {
 
 			pass.setInput( 'uGbufferPos', position );
 			pass.setInput( 'uGbufferNormal', normal );
-			pass.setInput( 'uGbufferAlbedo', albedo );
 			pass.setInput( 'uVelTex', velocity );
 
 		}
@@ -462,19 +421,11 @@ export class PipelinePostProcess {
 
 	}
 
-	// トーンマップ前のシーンバッファ（ブルームの輝度抽出元・SSS の置き換え先）と、シェーディングの diffuse、
-	// SSR が引く前フレームのシーンを繋ぐ
-	public setScene( scene: GPUTextureView, diffuse: GPUTextureView, prevScene: GPUTextureView ) {
+	// トーンマップ前のシーンバッファ（ブルームの輝度抽出元）と、SSR が引く前フレームのシーンを繋ぐ
+	public setScene( scene: GPUTextureView, prevScene: GPUTextureView ) {
 
 		this._bright.setInput( 'uSceneHdr', scene );
 		this._ssr.setInput( 'uPrevScene', prevScene );
-
-		for ( const pass of this._sssChain.passes ) {
-
-			pass.setInput( 'uShading', scene );
-			pass.setInput( 'uShadingDiffuse', diffuse );
-
-		}
 
 	}
 
@@ -504,18 +455,6 @@ export class PipelinePostProcess {
 	public renderDeferred( device: GPUDevice, encoder: GPUCommandEncoder, frameBindGroup: GPUBindGroup, input: GPUTextureView, lightBindGroup: GPUBindGroup, onPass?: PassCallback ) {
 
 		this._deferredChain.render( device, encoder, frameBindGroup, input, lightBindGroup, onPass );
-
-	}
-
-	// シェーディングの diffuse に SSS をかける（シェーディングとforwardの間）。
-	// シーンバッファへ写し戻す結果を返し、無効なら null
-	public renderSSS( device: GPUDevice, encoder: GPUCommandEncoder, frameBindGroup: GPUBindGroup, diffuse: GPUTextureView, onPass?: PassCallback ) {
-
-		if ( ! this._sssV.enabled ) return null;
-
-		this._sssChain.render( device, encoder, frameBindGroup, diffuse, undefined, onPass );
-
-		return this._sssV.targetTexture;
 
 	}
 
@@ -577,19 +516,6 @@ export class PipelinePostProcess {
 
 		}
 
-		if ( config.sss !== undefined ) {
-
-			this._sssH.enabled = config.sss;
-			this._sssV.enabled = config.sss;
-
-		}
-
-		if ( config.sssRadius !== undefined ) {
-
-			this._sssH.uniforms.uRadius.value = config.sssRadius;
-
-		}
-
 		// 無効時は uIntensity の0で寄与が消える
 		if ( config.ssao !== undefined ) {
 
@@ -637,7 +563,6 @@ export class PipelinePostProcess {
 	public dispose() {
 
 		this._deferredChain.dispose();
-		this._sssChain.dispose();
 		this._screenChain.dispose();
 		this._bloomChain.dispose();
 		this._finishChain.dispose();

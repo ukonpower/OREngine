@@ -6,7 +6,7 @@
 
 uniform sampler2D sampler0; // position.xyz, emission.x
 uniform sampler2D sampler1; // normal.xyz, emission.y
-uniform sampler2D sampler2; // albedo, sss
+uniform sampler2D sampler2; // albedo
 uniform sampler2D sampler3; // roughness, metallic, transmission, envIntensity
 uniform sampler2D sampler4; // velocity.xy, 0.0, emission.z
 
@@ -40,10 +40,9 @@ vec3 ssrDecompress( vec3 c ) {
 
 }
 
-// out（1 は SSS がぼかす diffuse だけの結果）
+// out
 
 layout (location = 0) out vec4 glFragOut0;
-layout (location = 1) out vec4 glFragOut1;
 
 void main( void ) {
 
@@ -82,8 +81,7 @@ void main( void ) {
 		envMapIntensity,
 		transmission
 	);
-	vec3 diffuse = vec3( 0.0 );
-	vec3 specular = vec3( 0.0 );
+	vec3 lit = vec3( 0.0 );
 
 	// lighting
 
@@ -99,12 +97,7 @@ void main( void ) {
 	
 	// occlusion
 
-	float ao = max( 0.0, 1.0 - geo.occulusion * 1.5 );
-
-	diffuse *= ao;
-	specular *= ao;
-
-	vec3 outColor = diffuse + specular;
+	vec3 outColor = lit * max( 0.0, 1.0 - geo.occulusion * 1.5 );
 
 	// emission
 
@@ -115,6 +108,5 @@ void main( void ) {
 	outColor += texture( uLightShaftTexture, vUv ).xyz;
 
 	glFragOut0 = vec4( max( vec3( 0.0 ), outColor ), 1.0 );
-	glFragOut1 = vec4( max( vec3( 0.0 ), diffuse ), 1.0 );
 
 }

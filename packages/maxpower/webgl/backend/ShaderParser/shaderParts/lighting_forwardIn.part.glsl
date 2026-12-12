@@ -18,5 +18,4 @@ Material mat = Material(
 	outTransmission
 );
 
-vec3 diffuse = vec3( 0.0 );
-vec3 specular = vec3( 0.0 );
+vec3 lit = vec3( 0.0 );

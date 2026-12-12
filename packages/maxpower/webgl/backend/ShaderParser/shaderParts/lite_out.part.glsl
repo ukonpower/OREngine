@@ -19,10 +19,9 @@
 
 	vec3 liteEnvIrradiance = mix( liteEnvLight( geo.normal, 1.0 ), liteEnvLight( -geo.normal, 1.0 ), mat.transmission );
 
-	diffuse = ( diffuse + liteEnvIrradiance * mat.diffuseColor * mat.envMapIntensity ) * ( 1.0 - liteEnvReflect );
-	specular = mix( specular, liteEnvLight( liteRefDir, mat.roughness ), liteEnvReflect );
+	lit = mix( lit + liteEnvIrradiance * mat.diffuseColor * mat.envMapIntensity, liteEnvLight( liteRefDir, mat.roughness ), liteEnvReflect );
 
-	vec3 liteColor = max( vec3( 0.0 ), ( diffuse + specular ) * outOcclusion + mat.emission );
+	vec3 liteColor = max( vec3( 0.0 ), lit * outOcclusion + mat.emission );
 
 	// canvas へ直接描くので、表示の値（sRGB）へもここで変換する（toneMap が変換まで済ませる）
 	outColor = vec4( toneMap( liteColor * uLiteExposure ), 1.0 );

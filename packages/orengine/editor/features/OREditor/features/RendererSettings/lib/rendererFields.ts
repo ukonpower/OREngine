@@ -18,7 +18,6 @@ type PassInfo = {
 const PASS_INFO = new Map<string, PassInfo>( [
 	[ 'ssao', { label: 'SSAO', group: 'Lighting', timings: [ 'ssao', 'ssaoBlur' ], params: {} } ],
 	[ 'ssr', { label: 'SSR', group: 'Lighting', timings: [ 'ssr', 'ssrTemporal' ], params: {} } ],
-	[ 'sss', { label: 'SSS', group: 'Lighting', timings: [ 'sss' ], params: { radius: { label: 'Radius', config: 'sssRadius' } } } ],
 	[ 'lightShaft', { label: 'Light shaft', group: 'Lighting', timings: [ 'lightShaft' ], params: {} } ],
 	[ 'exposure', { label: 'Exposure', group: 'Camera', timings: [ 'exposure' ], params: { ev: { label: 'EV', config: 'exposure' } } } ],
 	[ 'dof', { label: 'Depth of field', group: 'Camera', timings: [ 'dof' ], params: {} } ],

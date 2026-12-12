@@ -15,7 +15,6 @@ uniform vec3 uColor;
 uniform float uRoughness;
 uniform float uMetallic;
 uniform float uEmission;
-uniform float uSSS;
 uniform float uTransmission;
 uniform float uOpacity;
 
@@ -35,7 +34,6 @@ void main( void ) {
 	outRoughness = uRoughness;
 	outMetallic = uMetallic;
 	outEmission = uColor * uEmission;
-	outSSS = uSSS;
 	outTransmission = uTransmission;
 
 	// forward 系の pass の色。envMap フェーズもここを通る（pass は index.ts が PASS_<名前> の define で渡す）
@@ -69,7 +67,7 @@ void main( void ) {
 
 			#include <part:lighting_env>
 
-			outColor = vec4( diffuse + specular + outEmission, uOpacity );
+			outColor = vec4( lit + outEmission, uOpacity );
 
 		#endif
 

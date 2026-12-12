@@ -93,7 +93,6 @@ void main( void ) {
 | `outEmission` | `vec3` | `vec3( 0.0 )` | 発光の色です。1 を超える値も使えます。 |
 | `outNormal` | `vec3` | 面の法線 | 面の向きです。ライトの当たり方が変わります。 |
 | `outEnv` | `float` | `1.0` | 環境マップから受ける光の強さです。 |
-| `outSSS` | `float` | `0.0` | 表面下散乱の強さです。レンダラーの `pipeline/sss/enabled` が有効なときだけ効きます。 |
 | `outTransmission` | `float` | `0.0` | 裏から当たった光を表へ通す割合です。 |
 | `outPos` | `vec3` | 面の位置 | 面のワールド座標です。 |
 

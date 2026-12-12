@@ -46,7 +46,6 @@ const createRenderTarget = ( backend: GLBackend ): RenderCameraTarget => {
 	const shadingBuffer = backend.createFrameBuffer( { disableDepthBuffer: true } );
 	shadingBuffer.setTexture( [
 		backend.createTexture().setting( { type: GL.FLOAT, internalFormat: GL.RGBA16F, format: GL.RGBA } ),
-		backend.createTexture().setting( { type: GL.FLOAT, internalFormat: GL.RGBA16F, format: GL.RGBA } ),
 	] );
 
 	const forwardBuffer = backend.createFrameBuffer( { disableDepthBuffer: true } );
@@ -160,9 +159,7 @@ export class RenderView implements RenderViewContract {
 			ssao: config.ssao,
 			lightShaft: config.lightShaft,
 			ssr: config.ssr,
-			sss: config.sss,
 		} );
-		this.deferredRenderer.setSSSRadius( config.sssRadius ?? 0.05 );
 		this.pipelinePostProcess.setPassEnabled( {
 			motionBlur: config.motionBlur,
 			dof: config.dof,

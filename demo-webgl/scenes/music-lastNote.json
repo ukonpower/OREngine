@@ -267,8 +267,7 @@
 		"pipeline/dof/enabled": false,
 		"pipeline/lightShaft/enabled": false,
 		"pipeline/toneMap/enabled": true,
-		"pipeline/bloom/enabled": false,
-		"pipeline/sss/enabled": false
+		"pipeline/bloom/enabled": false
 	},
 	"timeline/duration": 480,
 	"timeline/fps": 60
