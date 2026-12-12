@@ -43,6 +43,32 @@
 	}
 }
 
+// オン・オフの札。オンは明るい字と灯り、オフは溝の地に無効の字で、色を足さずに明るさで見分ける
+.chip[data-pressed="true"] {
+	--chip-color: var(--or-fg-strong);
+
+	background-color: var(--or-surface-raised);
+}
+
+.chip[data-pressed="false"] {
+	--chip-color: var(--or-fg-disabled);
+
+	background-color: var(--or-surface-sunken);
+}
+
+.lamp {
+	flex-shrink: 0;
+	width: 6px;
+	height: 6px;
+	margin-right: var(--or-space);
+	border-radius: 1px;
+	background-color: var(--or-surface-raised);
+
+	.chip[data-pressed="true"] & {
+		background-color: var(--or-accent);
+	}
+}
+
 .label {
 	display: inline-flex;
 	align-items: center;

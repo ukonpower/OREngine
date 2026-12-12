@@ -17,6 +17,8 @@ import { MinusIcon } from './MinusIcon';
 import { PauseIcon } from './PauseIcon';
 import { PlayIcon } from './PlayIcon';
 import { PlusIcon } from './PlusIcon';
+import { ResetIcon } from './ResetIcon';
+import { SearchIcon } from './SearchIcon';
 import { ShaderIcon } from './ShaderIcon';
 import { TextureIcon } from './TextureIcon';
 
@@ -64,6 +66,8 @@ const icons: { label: string, node: React.ReactNode }[] = [
 	{ label: 'PlayIcon', node: <PlayIcon /> },
 	{ label: 'PlusIcon', node: <PlusIcon /> },
 	{ label: 'MinusIcon', node: <MinusIcon /> },
+	{ label: 'ResetIcon', node: <ResetIcon /> },
+	{ label: 'SearchIcon', node: <SearchIcon /> },
 	{ label: 'ShaderIcon', node: <ShaderIcon /> },
 	{ label: 'TextureIcon', node: <TextureIcon /> },
 ];

@@ -16,6 +16,22 @@
 		align-items: stretch;
 	}
 
+	// 見出しの列の幅を固定し、値の左端を行ごとにそろえる
+	&[data-split="true"] {
+		.label {
+			flex: 0 0 38%;
+			min-width: 0;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+			font-size: var(--or-font-sm);
+		}
+
+		.item {
+			min-width: 0;
+		}
+	}
+
 }
 
 .label {
@@ -35,4 +51,14 @@
 	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 	overflow-wrap: anywhere;
+}
+
+// 行の右端の印の列。幅は行の高さに関係なく、小さなアイコン 1 つぶん
+.decorator {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	justify-content: center;
+	width: calc(var(--or-space) * 3);
+	color: var(--or-fg-subtle);
 }

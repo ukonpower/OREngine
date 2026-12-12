@@ -5,7 +5,7 @@ import * as MTP from 'mathpower';
 import { Camera } from '../../core/Components/Camera';
 import { Light } from '../../core/Components/Light';
 import { Mesh } from '../../core/Components/Mesh';
-import { TONE_MAP_TYPES } from '../../core/Contracts/RenderViewContract';
+import { TONE_MAP_TYPES, createDefaultPipelineConfig } from '../../core/Contracts/RenderViewContract';
 import { Entity, EntityUpdateEvent } from '../../core/Entity';
 import { isOfflineTimeJump } from '../../core/utils/TimeJump';
 import { GL, GLBackend } from '../backend/GLBackend';
@@ -30,24 +30,6 @@ type EnvMapCamera = {
 	entity: Entity,
 	camera: Camera,
 }
-
-// scene.json に renderer/pipeline が無いときの値。reset でもここへ戻る
-const createDefaultPipelineConfig = (): PipelineConfig => ( {
-	motionBlur: true,
-	motionBlurPower: 1.0,
-	ssr: true,
-	ssao: true,
-	lightShaft: true,
-	dof: true,
-	exposure: 0,
-	toneMap: true,
-	toneMapType: 'aces',
-	bloom: true,
-	bloomThreshold: 1.0,
-	bloomBrightness: 0.1,
-	sss: false,
-	sssRadius: 0.05,
-} );
 
 const byRenderOrder = ( a: Entity, b: Entity ) => getMaterial( a.getComponent( Mesh )! ).renderOrder - getMaterial( b.getComponent( Mesh )! ).renderOrder;
 

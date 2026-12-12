@@ -60,6 +60,17 @@ const stat = ( values: number[] ): ProfileStat => {
 
 };
 
+// 測る対象のビュー。シーンカメラで見ているビューポート、無ければ先頭のビューポート。ビューポートが無ければ null（全部のビューを数える）。
+// Renderer パネルがパスの時間を出すときも同じビューを数える
+export const profileTargetView = ( editor: Editor ): MXP.RenderViewContract | null => {
+
+	const viewports = editor.viewports;
+	const sceneView = viewports.find( v => v.view.camera === null );
+
+	return ( sceneView || viewports[ 0 ] )?.view || null;
+
+};
+
 // エディタのフレームの CPU の時間とパスごとの GPU の時間を集め、直近のフレームの平均・最大を出す。
 // Profiler パネルとシーン CLI の profile が使う
 export class Profiler {
@@ -87,13 +98,9 @@ export class Profiler {
 
 	}
 
-	// 測る対象のビュー。シーンカメラで見ているビューポート、無ければ先頭のビューポート。ビューポートが無ければ null（全部のビューを数える）
 	public get targetView(): MXP.RenderViewContract | null {
 
-		const viewports = this._editor.viewports;
-		const sceneView = viewports.find( v => v.view.camera === null );
-
-		return ( sceneView || viewports[ 0 ] )?.view || null;
+		return profileTargetView( this._editor );
 
 	}
 

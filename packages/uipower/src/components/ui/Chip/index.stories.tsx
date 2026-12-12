@@ -59,3 +59,11 @@ export const Struck: Story = {
 export const Removable: Story = {
 	args: { children: 'main', onRemove: noop, removeTitle: 'Remove' },
 };
+
+// pressed を渡すとオン・オフの札になる。オフは溝の色に沈む
+export const Pressed: Story = {
+	render: () => <>
+		<Chip pressed={true} onClick={noop}>SSAO</Chip>
+		<Chip pressed={false} onClick={noop}>Light shaft</Chip>
+	</>,
+};
