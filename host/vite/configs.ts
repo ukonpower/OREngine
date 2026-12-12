@@ -135,6 +135,21 @@ export const wgslModuleDirs = ( projectDir: string ) => [
 	path.join( orengineRoot, 'packages/maxpower/webgpu/shaderModules' ),
 ];
 
+// GLSL の一括 minify に入れるシェーダーの探し先。OREngine 全体を探すと、開いていない demo や tests のシェーダーまで
+// 同じ回に混ざり、minifier が全ファイル通しで割り当てる名前が変わって player の出力が変わる
+const shaderScanDirs = ( projectDir: string ) => [
+	path.join( orengineRoot, 'packages' ),
+	projectDir,
+];
+
+// クラスフィールドを useDefineForClassFields: false 相当で変換する。oxc は tsconfig が効かないファイル（node_modules の中・
+// tsconfig の exclude にある demo）を define 方式で変換するので、置き場所によらずエンジンと作品のコードを同じ変換にそろえる。
+// tsconfig が useDefineForClassFields: true（か ES2022 以上の target）を書いているとそちらが勝つので、作品の tsconfig も false にする（scripts/init.ts）
+const sharedOxc = {
+	typescript: { removeClassFieldsWithoutInitializer: true },
+	assumptions: { setPublicClassFields: true },
+};
+
 export const sharedCss = () => ( {
 	modules: {
 		generateScopedName( name: string, filename: string, css: string ) {
@@ -199,13 +214,14 @@ export const createDevConfig = ( opts: OrengineConfigOptions ): UserConfig => {
 			],
 		},
 		resolve: sharedResolve( opts.projectDir, renderer, opts.scene ),
+		oxc: sharedOxc,
 		css: sharedCss(),
 		plugins: [
 			// WebGPUはsecure context必須のため、webgpu起動時はHTTPS（証明書は自動生成・キャッシュ）で立てる。
 			// basic-ssl は server.https の cert/key を自己署名証明書で上書きするため、証明書が渡されたときは入れない
 			...( renderer === 'webgpu' && ! opts.https ? [ basicSsl() ] : [] ),
 			react(),
-			ShaderBuilder( { scanDirs: [ orengineRoot, opts.projectDir ] } ),
+			ShaderBuilder( { scanDirs: shaderScanDirs( opts.projectDir ) } ),
 			TexLoader(),
 			WgslLoader( { moduleDirs: wgslModuleDirs( opts.projectDir ) } ),
 			ProjectWatchReload( opts.projectDir ),
@@ -357,13 +373,14 @@ export const createPlayerConfig = ( opts: PlayerConfigOptions ): UserConfig => {
 			},
 		},
 		resolve: sharedResolve( opts.projectDir, playerRenderer, opts.scene, playerLite ),
+		oxc: sharedOxc,
 		css: {
 			preprocessorOptions: {
 				scss: { api: 'modern' },
 			},
 		},
 		plugins: [
-			ShaderBuilder( { scanDirs: [ orengineRoot, opts.projectDir ], groupShaders: true, undefinedNames: playerUndefinedNames } ),
+			ShaderBuilder( { scanDirs: shaderScanDirs( opts.projectDir ), groupShaders: true, undefinedNames: playerUndefinedNames } ),
 			TexLoader(),
 			WgslLoader( {
 				moduleDirs: wgslModuleDirs( opts.projectDir ),
@@ -402,10 +419,11 @@ export const createStaticConfig = ( opts: StaticConfigOptions ): UserConfig => {
 			},
 		},
 		resolve: sharedResolve( opts.projectDir, resolveRenderer( opts ), opts.scene ),
+		oxc: sharedOxc,
 		css: sharedCss(),
 		plugins: [
 			react(),
-			ShaderBuilder( { scanDirs: [ orengineRoot, opts.projectDir ] } ),
+			ShaderBuilder( { scanDirs: shaderScanDirs( opts.projectDir ) } ),
 			TexLoader(),
 			WgslLoader( { moduleDirs: wgslModuleDirs( opts.projectDir ) } ),
 		],

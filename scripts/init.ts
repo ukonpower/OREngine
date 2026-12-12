@@ -75,7 +75,7 @@ const setupTsconfig = ( orengine: string ) => {
 	const tsconfig = {
 		compilerOptions: {
 			target: 'ES2020',
-			useDefineForClassFields: true,
+			useDefineForClassFields: false,
 			lib: [ 'ES2020', 'DOM', 'DOM.Iterable', 'ES2021' ],
 			module: 'ESNext',
 			skipLibCheck: true,
