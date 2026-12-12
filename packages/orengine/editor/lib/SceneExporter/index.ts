@@ -42,7 +42,7 @@ export class SceneExporter {
 		this._engine.setSize( resolution );
 
 		// 書き出し中だけの専用ビュー。offscreen でないので render の最後でエンジンの canvas に出る
-		const view = this._engine.createView();
+		const view = this._engine.createView( { export: true } );
 
 		const target = new BufferTarget();
 		const output = new Output( {

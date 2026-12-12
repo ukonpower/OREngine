@@ -42,6 +42,7 @@ import { Lights, ShadowRender } from './Lights';
 import { PipelinePostProcess } from './PipelinePostProcess';
 import { RenderView } from './RenderView';
 import presentWgsl from './shaders/present.wgsl';
+import resolveWgsl from './shaders/resolve.wgsl';
 import { ENVMAP_BINDING, ENVMAP_SAMPLER_BINDING, LIGHTSHAFT_BINDING, SSAO_BINDING, SSR_BINDING, buildShadingSource } from './shaders/shading';
 import { Sky } from './Sky';
 
@@ -59,6 +60,7 @@ let hotPipelinePostProcess = PipelinePostProcess;
 let hotEnvMap = EnvMap;
 let hotBuildShadingSource = buildShadingSource;
 let hotPresentWgsl = presentWgsl;
+let hotResolveWgsl = resolveWgsl;
 
 if ( import.meta.hot ) {
 
@@ -89,6 +91,14 @@ if ( import.meta.hot ) {
 	import.meta.hot.accept( './shaders/present.wgsl', ( m ) => {
 
 		if ( m ) hotPresentWgsl = m.default;
+
+		requestShaderReload();
+
+	} );
+
+	import.meta.hot.accept( './shaders/resolve.wgsl', ( m ) => {
+
+		if ( m ) hotResolveWgsl = m.default;
 
 		requestShaderReload();
 
@@ -201,6 +211,8 @@ export class Renderer extends Serializable implements RendererContract {
 	private _prevTimeElapsed?: number;
 	private _shadingPipeline: GPURenderPipeline | null;
 	private _presentPipeline: GPURenderPipeline | null;
+	// スーパーサンプリングの縮小。倍率ごとに作る（倍率は override 定数）
+	private _resolvePipelines: Map<string, GPURenderPipeline>;
 	private _refractionSampler: GPUSampler | null;
 	private _emptyMaterialBindGroup: GPUBindGroup | null;
 
@@ -286,6 +298,7 @@ export class Renderer extends Serializable implements RendererContract {
 		this._envMap = null;
 		this._shadingPipeline = null;
 		this._presentPipeline = null;
+		this._resolvePipelines = new Map();
 		this._refractionSampler = null;
 		this._emptyMaterialBindGroup = null;
 
@@ -439,6 +452,21 @@ export class Renderer extends Serializable implements RendererContract {
 				}, { step: 0.01 } );
 
 			}
+
+		} );
+
+		// 中間バッファを出力の scale 倍で描いて縮める。exportOnly なら書き出し（MP4・shot / frames）だけに掛ける
+		const superSampling = pipeline.dir( 'superSampling' );
+
+		superSampling.field( 'scale', () => this.pipelineConfig.superSampling ?? 1, ( v: number ) => {
+
+			this.applyPipelineConfig( { superSampling: Math.max( 1, Math.round( v ) ) } );
+
+		}, { min: 1, max: 4, step: 1 } );
+
+		superSampling.field( 'exportOnly', () => this.pipelineConfig.superSamplingExportOnly ?? false, ( v: boolean ) => {
+
+			this.applyPipelineConfig( { superSamplingExportOnly: v } );
 
 		} );
 
@@ -667,8 +695,13 @@ export class Renderer extends Serializable implements RendererContract {
 		}
 
 		const size = view.size || this.resolution;
+		const width = Math.floor( size.x );
+		const height = Math.floor( size.y );
 
-		this._setTargetSize( device, view, Math.floor( size.x ), Math.floor( size.y ) );
+		// 中間バッファがテクスチャの上限を超えない倍率に抑える
+		const maxScale = Math.floor( device.limits.maxTextureDimension2D / Math.max( width, height, 1 ) );
+
+		this._setTargetSize( device, view, width, height, Math.max( 1, Math.min( view.superSampling, maxScale ) ) );
 
 	}
 
@@ -686,6 +719,8 @@ export class Renderer extends Serializable implements RendererContract {
 			fragment: { module: shadingModule, entryPoint: 'fsMain', targets: [ { format: SCENE_FORMAT }, { format: SCENE_FORMAT } ] },
 			primitive: { topology: 'triangle-list' },
 		} );
+
+		this._resolvePipelines.clear();
 
 		const presentModule = device.createShaderModule( { label: 'present', code: hotPresentWgsl } );
 
@@ -708,6 +743,7 @@ export class Renderer extends Serializable implements RendererContract {
 		const view = new RenderView( {
 			sceneConfig: this.pipelineConfig,
 			offscreen: opt?.offscreen ?? false,
+			export: opt?.export ?? false,
 			onDispose: ( v ) => {
 
 				this._views.splice( this._views.indexOf( v ), 1 );
@@ -896,6 +932,14 @@ export class Renderer extends Serializable implements RendererContract {
 		this._encodeFocusReadback( device, encoder, view, camera );
 
 		let output = pipeline.renderPost( device, encoder, frameBindGroup, view.targets.sceneView!, onPass );
+
+		// スーパーサンプリング中は、ここで出力の大きさへ縮める。プロジェクト側のポストプロセス（フィルムの粒など画素単位のもの）と
+		// エディタの重ね描きは、出力の大きさで掛ける
+		if ( view.targets.scale > 1 ) {
+
+			output = this._renderResolve( device, encoder, view, output );
+
+		}
 
 		// プロジェクト側が差し込んだポストプロセス（どの視点で見ていてもシーンカメラのものを掛ける）
 		const userPipeline = ( this._sceneCamera || cameraEntity ).getComponent( PostProcessPipeline );
@@ -1375,6 +1419,93 @@ export class Renderer extends Serializable implements RendererContract {
 
 	}
 
+	// スーパーサンプリングの中間バッファの絵を、出力の大きさへ縮めて返す。
+	// offscreen のビューは、エディタの重ね描き（出力の大きさ）が深度テストに使う深度も縮める
+	private _renderResolve( device: GPUDevice, encoder: GPUCommandEncoder, view: RenderView, source: GPUTextureView ) {
+
+		const targets = view.targets;
+		const colorPipeline = this._getResolvePipeline( device, 'color', targets.scale );
+
+		const pass = encoder.beginRenderPass( {
+			label: 'resolve',
+			colorAttachments: [ {
+				view: targets.resolveView!,
+				clearValue: { r: 0, g: 0, b: 0, a: 1 },
+				loadOp: 'clear',
+				storeOp: 'store',
+			} ],
+		} );
+
+		pass.setPipeline( colorPipeline );
+		pass.setBindGroup( 0, device.createBindGroup( {
+			label: 'resolve',
+			layout: colorPipeline.getBindGroupLayout( 0 ),
+			entries: [ { binding: 0, resource: source } ],
+		} ) );
+		pass.draw( 3 );
+		pass.end();
+
+		if ( view.offscreen ) {
+
+			const depthPipeline = this._getResolvePipeline( device, 'depth', targets.scale );
+
+			const depthPass = encoder.beginRenderPass( {
+				label: 'resolve/depth',
+				colorAttachments: [],
+				depthStencilAttachment: {
+					view: targets.outputDepthView!,
+					depthClearValue: 1,
+					depthLoadOp: 'clear',
+					depthStoreOp: 'store',
+				},
+			} );
+
+			depthPass.setPipeline( depthPipeline );
+			depthPass.setBindGroup( 0, device.createBindGroup( {
+				label: 'resolve/depth',
+				layout: depthPipeline.getBindGroupLayout( 0 ),
+				entries: [ { binding: 1, resource: targets.depthView! } ],
+			} ) );
+			depthPass.draw( 3 );
+			depthPass.end();
+
+		}
+
+		this._emitPass( targets.resolveView, targets.outputWidth, targets.outputHeight, 'resolve' );
+
+		return targets.resolveView!;
+
+	}
+
+	// 縮小のパイプライン（色 / 深度）を倍率ごとに作り置きする
+	private _getResolvePipeline( device: GPUDevice, kind: 'color' | 'depth', scale: number ) {
+
+		const key = `${kind}/${scale}`;
+
+		let pipeline = this._resolvePipelines.get( key );
+
+		if ( pipeline ) return pipeline;
+
+		const module = device.createShaderModule( { label: 'resolve', code: hotResolveWgsl } );
+		const constants = { SCALE: scale };
+
+		pipeline = device.createRenderPipeline( {
+			label: `resolve/${kind}`,
+			layout: 'auto',
+			vertex: { module, entryPoint: 'vsMain' },
+			fragment: kind === 'color'
+				? { module, entryPoint: 'fsColor', constants, targets: [ { format: SCENE_FORMAT } ] }
+				: { module, entryPoint: 'fsDepth', constants, targets: [] },
+			depthStencil: kind === 'depth' ? { format: DEPTH_FORMAT, depthWriteEnabled: true, depthCompare: 'always' } : undefined,
+			primitive: { topology: 'triangle-list' },
+		} );
+
+		this._resolvePipelines.set( key, pipeline );
+
+		return pipeline;
+
+	}
+
 	// view の最終出力をキャンバスへ出す。参照先が変わったときだけbind groupを作り直す。
 	// offscreen ビューを任意の canvas へ出す EditorDraw からも呼ばれる
 	public renderPresent( device: GPUDevice, encoder: GPUCommandEncoder, canvasView: GPUTextureView, view: RenderView ) {
@@ -1559,14 +1690,16 @@ export class Renderer extends Serializable implements RendererContract {
 		Resource
 	-------------------------------*/
 
-	// 解像度にビューの中間バッファを合わせ、参照するbind groupを作り直す
-	private _setTargetSize( device: GPUDevice, view: RenderView, width: number, height: number ) {
+	// 出力の大きさと倍率にビューの中間バッファを合わせ、参照するbind groupを作り直す
+	private _setTargetSize( device: GPUDevice, view: RenderView, width: number, height: number, scale: number ) {
 
 		if ( width < 1 || height < 1 ) return;
 
-		if ( view.targets.width === width && view.targets.height === height ) return;
+		const targets = view.targets;
 
-		view.targets.setSize( device, width, height );
+		if ( targets.outputWidth === width && targets.outputHeight === height && targets.scale === scale ) return;
+
+		targets.setSize( device, width, height, scale );
 
 		this._connectTargets( device, view );
 
@@ -1604,7 +1737,7 @@ export class Renderer extends Serializable implements RendererContract {
 
 		const chain = new PostProcessChain( device, this._uniformLayout!, passes );
 
-		chain.setSize( device, view.targets.width, view.targets.height );
+		chain.setSize( device, view.targets.outputWidth, view.targets.outputHeight );
 
 		view.userPostProcess = chain;
 

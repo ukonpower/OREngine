@@ -13,6 +13,7 @@ type RenderViewParams = {
 	// Renderer のシーン設定と同じオブジェクト（Renderer 側で書き換わる）。上書きと合成した実効値をパスへ流す
 	sceneConfig: PipelineConfig;
 	offscreen: boolean;
+	export: boolean;
 	onDispose: ( view: RenderView ) => void;
 }
 
@@ -27,6 +28,9 @@ export class RenderView implements RenderViewContract {
 
 	// true なら最終出力を outputView に留め canvas へ出さない（エディタが重ね描きしてから出す）
 	public readonly offscreen: boolean;
+
+	// 書き出し（MP4・shot / frames）のビュー。superSamplingExportOnly のスーパーサンプリングが掛かる
+	public readonly export: boolean;
 
 	public readonly targets: RenderTargets;
 	public pipeline: PipelinePostProcess | null;
@@ -69,6 +73,7 @@ export class RenderView implements RenderViewContract {
 		this.camera = null;
 		this.size = null;
 		this.offscreen = params.offscreen;
+		this.export = params.export;
 		this._pipelineOverride = null;
 		this._sceneConfig = params.sceneConfig;
 		this._onDispose = params.onDispose;
@@ -125,10 +130,28 @@ export class RenderView implements RenderViewContract {
 
 	}
 
+	// シーン設定に上書きを重ねた実効値
+	public get pipelineConfig(): PipelineConfig {
+
+		return { ...this._sceneConfig, ...this._pipelineOverride };
+
+	}
+
 	// シーン設定に上書きを重ねた実効値をパスへ流す
 	public applyPipelineConfig() {
 
-		this.pipeline?.applyPipelineConfig( { ...this._sceneConfig, ...this._pipelineOverride } );
+		this.pipeline?.applyPipelineConfig( this.pipelineConfig );
+
+	}
+
+	// このビューで描く倍率（スーパーサンプリング）
+	public get superSampling() {
+
+		const config = this.pipelineConfig;
+
+		if ( config.superSamplingExportOnly && ! this.export ) return 1;
+
+		return Math.max( 1, Math.round( config.superSampling ?? 1 ) );
 
 	}
 
