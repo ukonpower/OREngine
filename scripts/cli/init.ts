@@ -137,15 +137,23 @@ export const runInit = ( args: string[], options: AgentOptions ) => {
 
 	}
 
+	// 既にあった package.json・tsconfig.json に、雛形と同じ設定が無ければ足し方を案内する
 	if ( skipped.includes( 'package.json' ) ) {
 
-		console.log( `[orengine] package.json に次を足してください:\n${JSON.stringify( { scripts: packageJson( name ).scripts }, null, 2 )}` );
+		const scripts = JSON.parse( fs.readFileSync( path.join( root, 'package.json' ), 'utf-8' ) ).scripts ?? {};
+		const missing = Object.entries( packageJson( name ).scripts ).filter( ( [ key ] ) => scripts[ key ] === undefined );
+
+		if ( missing.length > 0 ) {
+
+			console.log( `[orengine] package.json の scripts に次を足してください:\n${JSON.stringify( Object.fromEntries( missing ), null, 2 )}` );
+
+		}
 
 	}
 
-	if ( skipped.includes( 'tsconfig.json' ) ) {
+	if ( skipped.includes( 'tsconfig.json' ) && ! fs.readFileSync( path.join( root, 'tsconfig.json' ), 'utf-8' ).includes( `${ORENGINE_DIR}/tsconfig.json` ) ) {
 
-		console.log( `[orengine] tsconfig.json は "extends": "./${ORENGINE_DIR}/tsconfig.json" にしてください（中身は npx orengine sync が書き出します）` );
+		console.log( `[orengine] tsconfig.json を "extends": "./${ORENGINE_DIR}/tsconfig.json" にしてください（中身は npx orengine sync が書き出します）` );
 
 	}
 
