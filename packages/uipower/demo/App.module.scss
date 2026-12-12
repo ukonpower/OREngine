@@ -1,0 +1,19 @@
+// ページ全体を画面の高さに固定し、はみ出した分は各パネルの中でスクロールさせる
+.page {
+	display: flex;
+	flex-direction: column;
+	width: 100%;
+	height: 100dvh;
+	overflow: hidden;
+	background-color: var(--or-surface-sunken);
+}
+
+.title {
+	font-size: var(--or-font-md);
+	font-weight: bold;
+}
+
+.main {
+	flex: 1 1 auto;
+	min-height: 0;
+}

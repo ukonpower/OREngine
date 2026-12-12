@@ -1,0 +1,74 @@
+@use '../../../../styles' as *;
+
+// 前に付く文字があるときは、枠をこちらで描いて文字と入力欄を横に並べる
+.inputText {
+	&[data-prefix="true"] {
+		display: flex;
+		align-items: center;
+		border-radius: var(--or-radius);
+		background-color: var(--or-surface-raised);
+
+		&[data-lo="true"] {
+			background-color: transparent;
+		}
+
+		// 値は前に付く文字に続けて左から書く
+		.input {
+			flex: 1;
+			min-width: 0;
+			padding-left: 0;
+			background-color: transparent;
+			text-align: left;
+		}
+	}
+}
+
+// 前に付く、変えられない文字。InputNumber の単位と同じ色にする
+.prefix {
+	flex-shrink: 0;
+	padding: var(--or-input-padding);
+	padding-right: 0;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-input-font-size);
+	white-space: nowrap;
+	cursor: default;
+
+	// 無効の入力欄（opacity: 0.5）と同じ薄さにする
+	&[data-disabled="true"] {
+		opacity: 0.5;
+	}
+}
+
+.input {
+	@include input-frame;
+
+	width: 100%;
+	text-align: center;
+	font-size: var(--or-input-font-size);
+
+	&:disabled {
+		opacity: 0.5;
+	}
+
+	&:read-only {
+		color: var(--or-fg-default);
+		cursor: default;
+		outline: none;
+
+		&[data-lo="true"] {
+			background-color: transparent;
+		}
+
+	}
+}
+
+// フォーカスの枠は、前に付く文字ごと囲む
+.inputText[data-prefix="true"] {
+	&:focus-within {
+		outline: var(--or-focus) 1px solid;
+	}
+
+	.input:focus {
+		outline: none;
+	}
+}

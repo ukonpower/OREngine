@@ -1,0 +1,38 @@
+// ラベルと中身の間隔は container の gap だけで取る。子に向き依存の margin を持たせると、
+// 縦並び（vertical）にしたとき横向きの余白だけが残って上下が詰まるため
+.container {
+	display: flex;
+	gap: var(--or-space);
+	margin-bottom: 3px;
+	align-items: center;
+
+	// 補足があると中身の列が下へ伸びるので、見出しは列の中央ではなく中身の 1 行目にそろえる
+	&[data-hint="true"] {
+		align-items: baseline;
+	}
+
+	&[data-vertical="true"] {
+		flex-direction: column;
+		align-items: stretch;
+	}
+
+}
+
+.label {
+	min-width: 20%;
+	color: var(--or-fg-subtle);
+	word-break: break-all;
+	font-size: var(--or-font-xs);
+}
+
+.item {
+	flex: 1;
+}
+
+// 中身の下に出す補足。長い語もはみ出さずに折り返す
+.hint {
+	margin-top: calc(var(--or-space) * 0.5);
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	overflow-wrap: anywhere;
+}

@@ -1,0 +1,91 @@
+.tree {
+	display: flex;
+	flex-direction: column;
+}
+
+// 子に落とす枠と、前後に落とす線の位置の基準
+.row {
+	position: relative;
+
+	// まとめて動かしている行は薄くして、どれを掴んでいるかを見せる
+	&[data-dragging="true"] {
+		opacity: 0.5;
+	}
+
+	// 子に落とすときは、落とす先の行を枠で囲む
+	&[data-drop="inside"]::after {
+		position: absolute;
+		inset: 0;
+		border: 1px solid var(--or-focus);
+		content: "";
+		pointer-events: none;
+	}
+}
+
+.item {
+	font-size: var(--or-font-sm);
+	color: var(--or-fg-default);
+	user-select: none;
+}
+
+// 字下げ・矢印・中身を並べる。縦線と落とす線の位置の基準にもする
+.content {
+	position: relative;
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+	height: var(--or-list-row-height);
+}
+
+// 幅は index.tsx の INDENT_PX と揃える
+.fold {
+	display: flex;
+	flex-shrink: 0;
+	width: 16px;
+	height: 100%;
+
+	&_button {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.label {
+	display: flex;
+	flex: 1;
+	align-items: center;
+	min-width: 0;
+	overflow: hidden;
+}
+
+// 子の行の左に引く縦線。どの親の子かを目で追えるようにする
+.guide {
+	position: absolute;
+	top: 0;
+	width: 1px;
+	height: 100%;
+	background-color: var(--or-fg-subtle);
+	opacity: 0.4;
+	pointer-events: none;
+}
+
+// 前後に落とす線。left は index.tsx で落とす先の字下げから決める
+.dropLine {
+	position: absolute;
+	right: 0;
+	height: 2px;
+	background-color: var(--or-focus);
+	pointer-events: none;
+
+	&[data-position="before"] {
+		top: 0;
+	}
+
+	&[data-position="after"] {
+		bottom: 0;
+	}
+}

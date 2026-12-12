@@ -1,0 +1,71 @@
+// 色は Badge と同じく tone ごとに --chip-color へ入れ、地と枠はその色を薄めて作る
+.chip {
+	--chip-color: var(--or-fg-default);
+
+	display: inline-flex;
+	flex-shrink: 0;
+	align-items: stretch;
+	// Badge と並べられるよう同じ高さにする
+	height: 16px;
+	overflow: hidden;
+	border: 1px solid transparent;
+	border-radius: var(--or-radius);
+	background-color: color-mix(in srgb, var(--chip-color) 20%, transparent);
+	color: var(--chip-color);
+	font-size: var(--or-font-xs);
+	line-height: 1;
+	white-space: nowrap;
+
+	&[data-tone="danger"] {
+		--chip-color: var(--or-accent-danger);
+	}
+
+	&[data-tone="waiting"] {
+		--chip-color: var(--or-status-waiting);
+	}
+
+	&[data-tone="running"] {
+		--chip-color: var(--or-status-running);
+	}
+
+	&[data-tone="new"] {
+		--chip-color: var(--or-status-new);
+	}
+
+	&[data-variant="outline"] {
+		border-color: color-mix(in srgb, var(--chip-color) 50%, transparent);
+		background-color: transparent;
+	}
+
+	// 強調の枠は tone の色に寄せず、フォーカス枠と同じ色にして「今ここ」を示す
+	&[data-active="true"] {
+		border-color: var(--or-focus);
+	}
+}
+
+.label {
+	display: inline-flex;
+	align-items: center;
+	padding: 0 var(--or-space);
+	color: inherit;
+	font: inherit;
+}
+
+button.label:hover,
+.remove:hover {
+	background-color: color-mix(in srgb, var(--chip-color) 20%, transparent);
+}
+
+.chip[data-struck="true"] .label {
+	color: var(--or-fg-disabled);
+	text-decoration: line-through;
+}
+
+.remove {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 14px;
+	color: inherit;
+	font: inherit;
+}

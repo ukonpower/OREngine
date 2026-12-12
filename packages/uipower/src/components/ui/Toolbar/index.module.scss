@@ -1,0 +1,8 @@
+// 縮めない。幅が足りないときはタブの列ごとの横スクロールに任せる
+.toolbar {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	height: var(--or-tool-height);
+	gap: 2px;
+}

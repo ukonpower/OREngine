@@ -1,0 +1,25 @@
+# PR ごとに npm run check・ライブラリビルド・Storybook とデモページのビルドを走らせる。
+# private リポジトリは GitHub Free だと required status checks を設定できないため、
+# 落ちてもマージは止まらない（結果は PR 上で確認する）
+name: ci
+
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      # エイリアスや sass の loadPaths 無しでビルドが通るか（利用側がソースをそのまま読めるか）の検証
+      - run: npm run build
+      # stories の import 切れは tsc では分かっても、Storybook の vite 設定の不備はビルドでしか分からないため
+      - run: npm run storybook:build
+      # Pages へ置くのは main への push のときだけなので、デモの壊れは PR の時点でここで見つける
+      - run: npm run demo:build

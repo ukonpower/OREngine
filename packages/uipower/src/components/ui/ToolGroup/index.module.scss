@@ -1,0 +1,7 @@
+// 組の中のボタンは詰めて並べ、Toolbar の並びの間隔より狭くして1つの組に見せる
+.toolGroup {
+	display: flex;
+	align-items: center;
+	flex-shrink: 0;
+	gap: 1px;
+}

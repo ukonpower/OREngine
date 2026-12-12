@@ -1,0 +1,6 @@
+// 部品の地（ボタン・入力欄）と同じ色にして、あとから出る中身と明るさをそろえる
+.skeleton {
+	width: 100%;
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-raised);
+}

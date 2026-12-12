@@ -1,0 +1,117 @@
+@use '../../../styles' as *;
+
+.menu {
+	// Popover の外に置かれても項目の幅に収まるようにする
+	width: max-content;
+	min-width: 100px;
+	padding: var(--or-space);
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-overlay);
+}
+
+.title {
+	padding: var(--or-space) 0;
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+}
+
+// 幅は項目の並びに合わせ、検索欄の既定の横幅で箱が広がらないようにする（size=1 と対）
+.search {
+	@include input-frame;
+
+	display: block;
+	width: 100%;
+	margin-bottom: var(--or-space);
+	font-size: var(--or-input-font-size);
+	outline: none;
+}
+
+// 項目が多いときは箱の中でスクロールさせる。サブメニューは fixed なのでこの overflow に切られない
+.list {
+	max-height: 300px;
+	overflow-y: auto;
+	overflow-x: hidden;
+}
+
+// 項目の間の区切り線
+.separator {
+	height: 1px;
+	margin: calc(var(--or-space) * 0.5) 0;
+	background-color: var(--or-surface-raised);
+}
+
+// 取り消しにくい操作の項目。押せないときは下の無効の色が勝つ
+.node[data-danger="true"] .item {
+	color: var(--or-accent-danger);
+
+	.item_icon {
+		color: var(--or-accent-danger);
+	}
+}
+
+// 押せない項目。ListItem のホバーの地を消し、文字・アイコン・チェックを無効の色にする
+.node[data-disabled="true"] .item {
+	color: var(--or-fg-disabled);
+	cursor: default;
+
+	&:hover {
+		background-color: transparent;
+	}
+
+	.item_icon,
+	.item_check,
+	.item_shortcut {
+		color: var(--or-fg-disabled);
+	}
+}
+
+.item {
+	gap: var(--or-space);
+	padding: 0 calc(var(--or-space) * 0.5);
+
+	// チェックの欄。CheckIcon は親いっぱいに描かれるので、この箱で大きさを決める
+	&_check {
+		display: flex;
+		flex-shrink: 0;
+		width: 10px;
+		height: 10px;
+		color: var(--or-fg-default);
+
+		svg {
+			width: 100%;
+			height: 100%;
+		}
+
+		// CheckIcon は塗りの色を持っているので、前景色で塗り直す
+		rect {
+			fill: currentColor;
+		}
+	}
+
+	// アイコンは前景色を継ぐ。縮めずにラベルの左へ置く
+	&_icon {
+		display: flex;
+		flex-shrink: 0;
+		align-items: center;
+		color: var(--or-fg-default);
+	}
+
+	&_label {
+		flex: 1;
+		white-space: nowrap;
+	}
+
+	// ショートカットの表示。ラベルとの間を空けて右端に置く
+	&_shortcut {
+		flex-shrink: 0;
+		margin-left: var(--or-space);
+		color: var(--or-fg-subtle);
+		font-size: var(--or-font-xs);
+		white-space: nowrap;
+	}
+
+	// 枝の印。サブメニューが左に折り返しても向きは変えない（OS のメニューと同じ）
+	&_arrow {
+		color: var(--or-fg-subtle);
+	}
+}

@@ -1,0 +1,30 @@
+.arrow {
+	display: inline-block;
+
+	svg {
+		transition: transform .3s;
+
+		path {
+			fill: var(--or-fg-default);
+		}
+	}
+
+	&[data-direction="down"] svg {
+		transform: rotate(90deg);
+	}
+
+	&[data-direction="left"] svg {
+		transform: rotate(180deg);
+	}
+
+	&[data-direction="up"] svg {
+		transform: rotate(-90deg);
+	}
+
+	&[data-open="true"] {
+
+		svg {
+			transform: rotate(90deg);
+		}
+	}
+}
