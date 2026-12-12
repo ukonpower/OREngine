@@ -34,7 +34,7 @@ export const writeShotPng = ( outPath: string, result: unknown ) => {
 
 	if ( stats.flat ) {
 
-		process.stderr.write( `[orengine-cli] 撮った絵が一色です（平均の色 ${stats.mean.join( ',' )}）: ${file}。カメラ・読み込み・シーンのエラー（errors）を確かめてください\n` );
+		process.stderr.write( `[orengine] 撮った絵が一色です（平均の色 ${stats.mean.join( ',' )}）: ${file}。カメラ・読み込み・シーンのエラー（errors）を確かめてください\n` );
 
 	}
 

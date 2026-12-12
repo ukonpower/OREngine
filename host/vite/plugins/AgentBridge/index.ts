@@ -31,7 +31,7 @@ export type AgentBridgeOptions = {
 	projectDir: string;
 	renderer: RendererName;
 	// null なら登録簿（host/devServerRegistry）に載せない。URL を自分で知っている呼び出し側（tests/scene-shots）が、
-	// orengine-cli の接続先の候補に入らないようにする
+	// シーン CLI の接続先の候補に入らないようにする
 	owner: DevServerOwner | null;
 };
 

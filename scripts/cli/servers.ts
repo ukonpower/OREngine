@@ -48,7 +48,7 @@ export type ServerOptions = {
 	url: string | null;
 	project: string | null;
 	renderer: string | null;
-	// false なら立っているものが無くても自分用を立てずにエラーにする（dev list 等）
+	// false なら立っているものが無くても自分用を立てずにエラーにする（server list 等）
 	allowStart: boolean;
 };
 
@@ -308,7 +308,7 @@ export const startOwnServer = async ( project: string | null, renderer: string |
 	const logFile = path.join( DEV_SERVER_REGISTRY_DIR, `own-${Date.now()}.log` );
 	const log = fs.openSync( logFile, 'w' );
 
-	process.stderr.write( `[orengine-cli] 立っている dev サーバーが無いので、自分用の dev サーバーを立てます（${path.basename( projectDir )} / ${rendererName}）\n` );
+	process.stderr.write( `[orengine] 立っている dev サーバーが無いので、自分用の dev サーバーを立てます（${path.basename( projectDir )} / ${rendererName}）\n` );
 
 	const child = spawn( process.execPath, [ '--import', 'tsx', OWN_SERVER_SCRIPT, projectDir, rendererName, logFile ], {
 		cwd: repoRoot,
@@ -401,7 +401,7 @@ export const stopOwnServers = async () => {
 
 };
 
-// status・dev list に出す、dev サーバー1台ぶんの要約
+// status・server list に出す、dev サーバー1台ぶんの要約
 export const describeCandidate = ( candidate: ServerCandidate ) => {
 
 	const entry = candidate.entry;
@@ -447,7 +447,7 @@ export const connectionLine = ( resolved: ResolvedServer ) => {
 
 	}
 
-	let line = `[orengine-cli] 接続先: ${resolved.url}（${info.project} / ${info.renderer} / ${ownerLabel( info.owner )}）`;
+	let line = `[orengine] 接続先: ${resolved.url}（${info.project} / ${info.renderer} / ${ownerLabel( info.owner )}）`;
 
 	if ( others.length > 0 ) line += ` ほかに立っている dev サーバー: ${others.join( '、' )}`;
 

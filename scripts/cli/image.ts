@@ -4,7 +4,7 @@ import zlib from 'node:zlib';
 
 import { CliError } from './args.ts';
 
-// orengine-cli の画像の処理（PNG の読み書き・差分・切り抜き・画素・並べる）。
+// シーン CLI の画像の処理（PNG の読み書き・差分・切り抜き・画素・並べる）。
 // 端末に PIL・ImageMagick が入っているかに頼らないよう、Node の zlib だけで PNG を扱う
 
 export type Image = {

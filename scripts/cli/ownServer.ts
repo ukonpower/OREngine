@@ -9,7 +9,7 @@ import { fetchServerInfo } from './http.ts';
 
 import type { RendererName } from '../../host/vite/configs.ts';
 
-// orengine-cli が自分用に立てる dev サーバー（servers.ts の startOwnServer が切り離して起動する）。
+// シーン CLI が自分用に立てる dev サーバー（servers.ts の startOwnServer が切り離して起動する）。
 //   node --import tsx scripts/cli/ownServer.ts <projectDir> <renderer> <logFile>
 // headless Chromium でエディタを開いたままにし、コマンドを受けなくなって IDLE_CLOSE_MS たったら全部閉じて終わる。
 // 出力は logFile へ書かれる（起動に失敗したときに CLI が末尾を見せる）。閉じるときに消す
@@ -27,7 +27,7 @@ const IDLE_CHECK_MS = 30 * 1000;
 
 const [ projectDir, renderer, logFile ] = process.argv.slice( 2 ) as [ string, RendererName, string ];
 
-const log = ( message: string ) => console.log( `[orengine-cli own-server] ${new Date().toISOString()} ${message}` );
+const log = ( message: string ) => console.log( `[orengine own-server] ${new Date().toISOString()} ${message}` );
 
 const devServer = await runDev( {
 	projectDir,
@@ -116,5 +116,5 @@ const idleTimer = setInterval( async () => {
 // 外して、こちらの閉じる処理だけにする
 process.removeAllListeners( 'SIGTERM' );
 process.removeAllListeners( 'SIGINT' );
-process.on( 'SIGTERM', () => shutdown( 'SIGTERM（orengine-cli dev stop）' ) );
+process.on( 'SIGTERM', () => shutdown( 'SIGTERM（orengine server stop）' ) );
 process.on( 'SIGINT', () => shutdown( 'SIGINT' ) );

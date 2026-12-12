@@ -5,17 +5,17 @@ import { fileURLToPath } from 'node:url';
 import type { RendererName } from './vite/configs';
 
 // 立っている dev サーバーの登録簿。dev サーバー（host/vite/plugins/AgentBridge）が起動時に1台1ファイルで書き、閉じるときに消す。
-// orengine-cli（scripts/cli）がこれを読んで接続先を選ぶ。dev サーバーが落ちてファイルだけ残ることがあるので、読む側が pid で生死を確かめる
+// シーン CLI（scripts/cli）がこれを読んで接続先を選ぶ。dev サーバーが落ちてファイルだけ残ることがあるので、読む側が pid で生死を確かめる
 
 const orengineRoot = path.resolve( fileURLToPath( import.meta.url ), '../..' );
 
 export const DEV_SERVER_REGISTRY_DIR = path.join( orengineRoot, 'tmp/dev-servers' );
 
 // 本人が dev サーバーを立てたプロジェクトと、最後に立てた時刻。
-// orengine-cli が自分用の dev サーバーを立てるとき、--project が無ければ最後のものを、名前だけ渡されたらここから探す
+// シーン CLI が自分用の dev サーバーを立てるとき、--project が無ければ最後のものを、名前だけ渡されたらここから探す
 const PROJECT_HISTORY_FILE = path.join( DEV_SERVER_REGISTRY_DIR, 'projects.json' );
 
-// user: 本人が npm run dev 等で立てたもの。cli: orengine-cli が自分用に立てたもの（使われなくなったら自分で閉じる）
+// user: 本人が npm run dev 等で立てたもの。cli: シーン CLI が自分用に立てたもの（使われなくなったら自分で閉じる）
 export type DevServerOwner = 'user' | 'cli';
 
 export type DevServerEntry = {

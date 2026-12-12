@@ -122,9 +122,9 @@ const setupPackageJson = ( orengine: string ) => {
 		: { name: path.basename( consumerRoot ), private: true };
 
 	const scripts: Record<string, string> = {
-		'dev': `tsx ${orengine}/scripts/run.ts dev --project project`,
-		'player:build': `tsx ${orengine}/scripts/run.ts player:build --project project`,
-		'editor:build': `tsx ${orengine}/scripts/run.ts editor:build --project project`,
+		'dev': `node ${orengine}/scripts/cli/bin.js dev`,
+		'player:build': `node ${orengine}/scripts/cli/bin.js build`,
+		'editor:build': `node ${orengine}/scripts/cli/bin.js build --editor`,
 	};
 
 	pkg.scripts = pkg.scripts ?? {};

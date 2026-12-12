@@ -23,7 +23,7 @@ export const AGENT_NO_TAB_STATUS = 503;
 export const AGENT_BASELINE_ENDPOINT = '/__agent-baseline';
 
 // CLI が headless で開くエディタ URL に付けるクエリ。ページはこれで自分が headless だと知る。
-// 値が AGENT_HEADLESS_KEEP なら orengine-cli の自分用 dev サーバーが開いたままにするページ（undo 履歴がコマンドをまたいで残る）
+// 値が AGENT_HEADLESS_KEEP なら シーン CLI の自分用 dev サーバーが開いたままにするページ（undo 履歴がコマンドをまたいで残る）
 export const AGENT_HEADLESS_PARAM = 'agent-headless';
 export const AGENT_HEADLESS_KEEP = 'keep';
 
@@ -101,7 +101,7 @@ export type AgentResponseChunk = {
 
 // 書き込み系コマンドの書き込み先。保存は接続先によらず応答の前に済んでいる。
 // headless は1コマンドごとに閉じるので undo / redo が効かない。その区別のために返す
-// tab: 本人のタブ / headless: CLI が1コマンドだけ開いたページ / own: orengine-cli の自分用 dev サーバーが開いたままにしているページ
+// tab: 本人のタブ / headless: CLI が1コマンドだけ開いたページ / own: シーン CLI の自分用 dev サーバーが開いたままにしているページ
 export type AgentConnection = 'tab' | 'headless' | 'own';
 
 export type AgentWriteInfo = {
@@ -114,7 +114,7 @@ export type AgentResult =
 	| { ok: true; result: unknown; write?: AgentWriteInfo }
 	| { ok: false; error: string; candidates?: unknown; interrupted?: boolean };
 
-// GET ${AGENT_ENDPOINT} の応答。orengine-cli が接続先を選ぶのと status に使う
+// GET ${AGENT_ENDPOINT} の応答。シーン CLI が接続先を選ぶのと status に使う
 export type AgentTabInfo = {
 	id: string;
 	url: string;

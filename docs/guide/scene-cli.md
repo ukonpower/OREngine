@@ -1,6 +1,6 @@
 # シーン CLI で編集する
 
-シーン CLI（`orengine-cli`）を使うと、ターミナルからエディタのシーンを調べ、エンティティ・コンポーネント・フィールド・キーフレームを編集できます。結果は JSON で返るので、Claude Code などのコーディングエージェントにも編集させられます。
+シーン CLI（`orengine` コマンド）を使うと、ターミナルからエディタのシーンを調べ、エンティティ・コンポーネント・フィールド・キーフレームを編集できます。結果は JSON で返るので、Claude Code などのコーディングエージェントにも編集させられます。
 
 ## 1. コマンドを登録する
 
@@ -9,19 +9,19 @@
 ```json
 {
   "bin": {
-    "orengine-cli": "orengine/scripts/cli/bin.js"
+    "orengine": "orengine/scripts/cli/bin.js"
   }
 }
 ```
 
-`npx orengine-cli` で、作品のリポジトリのルートから実行できるようになります。追加でインストールするものはありません。
+`npx orengine` で、作品のリポジトリのルートから実行できるようになります。追加でインストールするものはありません。
 
 ## 2. エディタを開いてつなぐ
 
 `npm run dev` でエディタを開いた状態で、次のコマンドを実行します。
 
 ```bash
-npx orengine-cli status
+npx orengine status
 ```
 
 シーン CLI は、立っている開発サーバーのうち、最後に操作したエディタのタブにつなぎます。`status` は、つないだ先のシーンの名前・選択中のエンティティ・再生時刻・未保存の変更があるかを返します。どこにつないだかは、毎回ターミナルに1行で表示されます。
@@ -30,11 +30,11 @@ npx orengine-cli status
 
 | コマンド | 内容 |
 | --- | --- |
-| `npx orengine-cli tree` | すべてのエンティティの名前のパス・ワールド座標・向き・コンポーネント |
-| `npx orengine-cli get Root/Camera` | エンティティのフィールドと、付いているコンポーネントのフィールドの値 |
-| `npx orengine-cli get Root/Camera Camera --field fov` | 1つのフィールドの値だけ |
-| `npx orengine-cli components` | 登録されているコンポーネントの名前と、フィールドの既定値・選択肢 |
-| `npx orengine-cli errors` | シェーダーのエラーと、コンソールに出たエラー |
+| `npx orengine tree` | すべてのエンティティの名前のパス・ワールド座標・向き・コンポーネント |
+| `npx orengine get Root/Camera` | エンティティのフィールドと、付いているコンポーネントのフィールドの値 |
+| `npx orengine get Root/Camera Camera --field fov` | 1つのフィールドの値だけ |
+| `npx orengine components` | 登録されているコンポーネントの名前と、フィールドの既定値・選択肢 |
+| `npx orengine errors` | シェーダーのエラーと、コンソールに出たエラー |
 
 エンティティは、ルートのエンティティの名前から始まるパス（`Root/Camera`）か uuid で指定します。パスの大文字と小文字は区別されます。ルートの名前はシーンごとに違うので、`tree` の先頭のパスで確かめます。
 
@@ -43,10 +43,10 @@ npx orengine-cli status
 次のコマンドは、`Root` の下に `KeyLight` を追加し、`Light` を付けて、位置と強さを設定します。
 
 ```bash
-npx orengine-cli add-entity Root --name KeyLight
-npx orengine-cli add-component Root/KeyLight Light
-npx orengine-cli set Root/KeyLight position 3,3,3
-npx orengine-cli set Root/KeyLight Light intensity 2
+npx orengine add-entity Root --name KeyLight
+npx orengine add-component Root/KeyLight Light
+npx orengine set Root/KeyLight position 3,3,3
+npx orengine set Root/KeyLight Light intensity 2
 ```
 
 | コマンド | 内容 |
@@ -82,7 +82,7 @@ npx orengine-cli set Root/KeyLight Light intensity 2
 `batch` は、1行に1つずつ書いたコマンドを順に実行します。途中で失敗すると、それまでの書き込みをすべて取り消します。成功すると、全体が取り消し1回分にまとまり、保存も1回になります。
 
 ```bash
-npx orengine-cli batch <<'EOF'
+npx orengine batch <<'EOF'
 add-entity Root --name Box
 add-component Root/Box SampleCube
 set Root/Box position 0,1,0
@@ -96,9 +96,9 @@ EOF
 `key-insert` は、指定した時刻（秒）にキーを打ちます。`--value` を省くと、フィールドの今の値で打ちます。初めてキーを打つエンティティには、`Animation` が自動で付きます。
 
 ```bash
-npx orengine-cli key-insert Root/Box position --time 0 --value 0,0,0
-npx orengine-cli key-insert Root/Box position --time 2 --value 0,3,0
-npx orengine-cli key-insert Root/KeyLight Light intensity --time 1 --value 5
+npx orengine key-insert Root/Box position --time 0 --value 0,0,0
+npx orengine key-insert Root/Box position --time 2 --value 0,3,0
+npx orengine key-insert Root/KeyLight Light intensity --time 1 --value 5
 ```
 
 - 時刻は、Timeline パネルの `fps` のコマにそろえられます。
@@ -113,9 +113,9 @@ Blender から BLidge で送ったアニメーションのキーは編集でき�
 `shot` は、シーンのカメラから見た描画を PNG に書き出します。
 
 ```bash
-npx orengine-cli shot tmp/shot/a.png
-npx orengine-cli shot tmp/shot/b.png --time 2
-npx orengine-cli shot tmp/shot/c.png --from 0,3,5 --to 0,0,0 --size 960x540
+npx orengine shot tmp/shot/a.png
+npx orengine shot tmp/shot/b.png --time 2
+npx orengine shot tmp/shot/c.png --from 0,3,5 --to 0,0,0 --size 960x540
 ```
 
 | オプション | 内容 |
@@ -146,18 +146,18 @@ npx orengine-cli shot tmp/shot/c.png --from 0,3,5 --to 0,0,0 --size 960x540
 (cd orengine && npx playwright install chromium)
 ```
 
-開発サーバーも立っていないときは、シーン CLI が自分用の開発サーバーを 3400 番台のポートで起動します。10 分コマンドを受けないと閉じ、`npx orengine-cli dev stop` ですぐに閉じられます。このときは、`--project` で作品のプロジェクトを指定します。
+開発サーバーも立っていないときは、シーン CLI が自分用の開発サーバーを 3400 番台のポートで起動します。10 分コマンドを受けないと閉じ、`npx orengine server stop` ですぐに閉じられます。このときは、`--project` で作品のプロジェクトを指定します。
 
 ```bash
-npx orengine-cli status --project project
+npx orengine status --project project
 ```
 
 ## Claude Code から使う
 
-Claude Code に `npx orengine-cli` を実行させると、エディタを開いたまま、シーンの編集を頼めます。シーン CLI の書き込みはエディタの操作と同じ履歴に入るので、頼んだ編集はエディタの Ctrl+Z で取り消せます。
+Claude Code に `npx orengine` を実行させると、エディタを開いたまま、シーンの編集を頼めます。シーン CLI の書き込みはエディタの操作と同じ履歴に入るので、頼んだ編集はエディタの Ctrl+Z で取り消せます。
 
-- `npx orengine-cli help` は、すべてのコマンドと引数の説明を表示します。Claude Code に最初に読ませると、使えるコマンドが分かります。
-- `npx orengine-cli changes` は、シーン CLI が最後に書き込んでから、エディタの画面で変えた値を返します。手で調整した値を、Claude Code が次の編集の前に知ることができます。
+- `npx orengine help` は、すべてのコマンドと引数の説明を表示します。Claude Code に最初に読ませると、使えるコマンドが分かります。
+- `npx orengine changes` は、シーン CLI が最後に書き込んでから、エディタの画面で変えた値を返します。手で調整した値を、Claude Code が次の編集の前に知ることができます。
 - `shot` で書き出した PNG を Claude Code に読ませると、編集の結果を画像で確かめさせられます。
 
 ## 関連ページ

@@ -2,7 +2,7 @@
 name: orengine
 description: >
   OREngine でコンポーネントを開発し、シーンを組むためのワークフロースキル（WebGL / GLSL と WebGPU / WGSL の両バックエンド対応）。
-  シーンは dev サーバー経由でエディタタブを操作するシーン CLI（npx orengine-cli）で
+  シーンは dev サーバー経由でエディタタブを操作するシーン CLI（npx orengine）で
   観測・編集する（EditorAPI を通るので undo が効き、書き込みはその場でファイルへ保存される）。
   タブが無ければ CLI が headless Chromium で代わりに開き、dev サーバーが無ければ自分用の dev サーバーを立てる。
   見た目のあるオブジェクトはカスタムコンポーネント内で Geometry + Material + Mesh を組み立てるか、
@@ -15,7 +15,7 @@ description: >
   component development, GLSL / WGSL shader programming, or 3D object placement in OREngine.
   Do NOT use for general TypeScript/JavaScript questions, GLSL / WGSL syntax reference,
   developing the OREngine engine itself, or non-OREngine 3D engine work.
-allowed-tools: Read, Write, Edit, Glob, Grep, Bash(npx orengine-cli:*), Bash(npm run typecheck:*), Bash(git diff:*), Bash(python3:*)
+allowed-tools: Read, Write, Edit, Glob, Grep, Bash(npx orengine:*), Bash(npm run typecheck:*), Bash(git diff:*), Bash(python3:*)
 metadata:
   author: ukonpower
   version: 6.0.0
@@ -33,7 +33,7 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 
 - OREngine の中で作業しているとき: そのまま（`packages/maxpower/...`）
 - 外部プロジェクト（OREngine を `orengine/` に submodule で取り込んだ構成。例: ORShorts）: 先頭に `orengine/` を付けて読む（`orengine/packages/maxpower/...`）
-- シーン CLI はどちらでも `npx orengine-cli`（OREngine の package.json の bin。外部プロジェクトは自分の package.json に `"bin": { "orengine-cli": "orengine/scripts/cli/bin.js" }` を書く）
+- シーン CLI はどちらでも `npx orengine <command>`（OREngine の package.json の bin。外部プロジェクトは自分の package.json に `"bin": { "orengine": "orengine/scripts/cli/bin.js" }` を書く）。同じ bin の `dev` / `build` は本人の dev サーバー・ビルド用なので、シーンの作業では使わない
 - `<projectDir>` はプロジェクトディレクトリ（`orengine.json` / `Resources/` / `scenes/` / `editor.json` があるところ）。OREngine 内なら `demo-webgl/` / `demo-webgpu/`、ORShorts なら `project/`
 
 ### バックエンドの判定
@@ -70,12 +70,12 @@ OREngine でコンポーネントを作り、シーンを組むためのスキ�
 推測で `set` すると、名前パス・コンポーネント名・フィールドの path の食い違いで失敗したり、本人が画面で変えた値を上書きしたりするので、先に CLI で今の状態を見る。
 
 ```bash
-npx orengine-cli status       # 接続先・シーン名・選択・再生時刻（フレームと秒）・コードの版（code.upToDate）・未保存（unsaved）・本人が画面で変えた値の数（userChanges）
-npx orengine-cli changes      # 本人が画面で変えた値（シーン CLI の最後の書き込みから）。userChanges が 1 以上なら作業の前に見る
-npx orengine-cli tree         # 全エンティティ（uuid・名前パス・ワールド座標・向き・境界ボックス・コンポーネント）
-npx orengine-cli components   # 登録済みコンポーネント名とフィールド定義（path・型・選択肢）
-npx orengine-cli get root/Camera                    # hidden のフィールドと uuid を外した短い形。--all で書式・選択肢・uuid も
-npx orengine-cli get root/Camera Camera --field fov # 値だけ
+npx orengine status       # 接続先・シーン名・選択・再生時刻（フレームと秒）・コードの版（code.upToDate）・未保存（unsaved）・本人が画面で変えた値の数（userChanges）
+npx orengine changes      # 本人が画面で変えた値（シーン CLI の最後の書き込みから）。userChanges が 1 以上なら作業の前に見る
+npx orengine tree         # 全エンティティ（uuid・名前パス・ワールド座標・向き・境界ボックス・コンポーネント）
+npx orengine components   # 登録済みコンポーネント名とフィールド定義（path・型・選択肢）
+npx orengine get root/Camera                    # hidden のフィールドと uuid を外した短い形。--all で書式・選択肢・uuid も
+npx orengine get root/Camera Camera --field fov # 値だけ
 ```
 
 エンティティの名前パス / uuid、実在するコンポーネント名、フィールドの path と現在値を CLI で確かめてから編集する。コンポーネントのフィールドはこのスキルに書き写していないので、`components` / `get` で見る。
@@ -83,24 +83,24 @@ npx orengine-cli get root/Camera Camera --field fov # 値だけ
 - 名前パスはルートエンティティの名前から始まり、大文字小文字を区別する
 - ルートの名前はシーンごとに違う（demo の `main.json` は `root`、テンプレート・エディタで新規作成したシーンは `Root`）。このスキルの例は `root/...` で書いているので、`tree` の先頭の `path` を見て読み替える
 - `tree` には BLidge / glb が作ったエンティティ（`initiator: "script"`）も出る。これらはシーン JSON に載らない
-- 接続先は立っている dev サーバーから CLI が選ぶ（本人のタブが最後にフォーカスされたもの）。毎回 stderr の `[orengine-cli] 接続先: …` の1行にどれへ繋いだかが出るので、触りたいプロジェクトか確かめる。違えば `--project <ディレクトリ>` で絞る
-- dev サーバーが1台も無ければ、CLI が自分用の dev サーバー（3400 番台。本人のものとぶつからない）を立てて使う。10 分コマンドを送らなければ自分で閉じ、`npx orengine-cli dev stop` で今すぐ閉じられる。本人の dev サーバーは止めない・触らない。自分用のものでは headless のページを開いたままにするので、undo がコマンドをまたいで効く
+- 接続先は立っている dev サーバーから CLI が選ぶ（本人のタブが最後にフォーカスされたもの）。毎回 stderr の `[orengine] 接続先: …` の1行にどれへ繋いだかが出るので、触りたいプロジェクトか確かめる。違えば `--project <ディレクトリ>` で絞る
+- dev サーバーが1台も無ければ、CLI が自分用の dev サーバー（3400 番台。本人のものとぶつからない）を立てて使う。10 分コマンドを送らなければ自分で閉じ、`npx orengine server stop` で今すぐ閉じられる。本人の dev サーバーは止めない・触らない。自分用のものでは headless のページを開いたままにするので、undo がコマンドをまたいで効く
 - コードを保存した直後のコマンドは、タブがリロード・HMR を反映してシーン（BLidge のエンティティなど後から作られるものも）を読み込み終えるまで CLI 側で待つ。`sleep` を挟まない。本人のタブが未保存の確認でリロードを止めているときはエラーで理由が返る
-- 複数の書き込みは `npx orengine-cli batch` にまとめる（1行1コマンド。途中で失敗したら全部取り消し、成功したら undo 1回ぶん）
-- コマンド一覧は `npx orengine-cli help`
+- 複数の書き込みは `npx orengine batch` にまとめる（1行1コマンド。途中で失敗したら全部取り消し、成功したら undo 1回ぶん）
+- コマンド一覧は `npx orengine help`
 
 ## Flow 1: シーン編集（シーン CLI）
 
 ```bash
-npx orengine-cli add-entity root --name KeyLight                  # コンポーネントの無いエンティティ（--name 省略時は Empty）。uuid と path を返す
-npx orengine-cli add-component root/KeyLight Light                # ライト・カメラも add-component で付ける（Light / Camera）
-npx orengine-cli set root/KeyLight position 3,3,3                 # エンティティのフィールド: name / position / euler / scale
-npx orengine-cli set root/KeyLight Light intensity 2              # コンポーネントのフィールドは <component> を挟む
-npx orengine-cli add-component root/Box MyBox                     # 名前は components の name
-npx orengine-cli remove-component root/Box MyBox
-npx orengine-cli reparent root/Box root/Group                    # 親を付け替える（ワールド座標を保つ。名前がぶつかれば Box.001）
-npx orengine-cli remove-entity root/Box
-npx orengine-cli undo                                             # / redo
+npx orengine add-entity root --name KeyLight                  # コンポーネントの無いエンティティ（--name 省略時は Empty）。uuid と path を返す
+npx orengine add-component root/KeyLight Light                # ライト・カメラも add-component で付ける（Light / Camera）
+npx orengine set root/KeyLight position 3,3,3                 # エンティティのフィールド: name / position / euler / scale
+npx orengine set root/KeyLight Light intensity 2              # コンポーネントのフィールドは <component> を挟む
+npx orengine add-component root/Box MyBox                     # 名前は components の name
+npx orengine remove-component root/Box MyBox
+npx orengine reparent root/Box root/Group                    # 親を付け替える（ワールド座標を保つ。名前がぶつかれば Box.001）
+npx orengine remove-entity root/Box
+npx orengine undo                                             # / redo
 ```
 
 書き込みはすべてエディタの `EditorAPI` を通るので、GUI の操作と同じ扱いになる。
@@ -135,11 +135,11 @@ npx orengine-cli undo                                             # / redo
 1プロジェクトは `scenes/<name>.json` を複数持てる。CLI の編集対象は常に「タブ（か headless）が今開いているシーン」なので、別のシーンを編集するときは先に `scene-open` する。
 
 ```bash
-npx orengine-cli scenes                          # 一覧・タブが開いているシーン（opened）・editor.local.json の最後に開いたシーン（lastOpened）
-npx orengine-cli scene-get main                  # シーンファイルの中身
-npx orengine-cli scene-create short1 --open      # 空のシーンを作って開く（--from main で main を複製）
-npx orengine-cli scene-open main                 # タブが開くシーンを切り替える
-npx orengine-cli scene-delete short1             # 開いているシーンは削除できない
+npx orengine scenes                          # 一覧・タブが開いているシーン（opened）・editor.local.json の最後に開いたシーン（lastOpened）
+npx orengine scene-get main                  # シーンファイルの中身
+npx orengine scene-create short1 --open      # 空のシーンを作って開く（--from main で main を複製）
+npx orengine scene-open main                 # タブが開くシーンを切り替える
+npx orengine scene-delete short1             # 開いているシーンは削除できない
 ```
 
 - `scenes` / `scene-get` はファイルを読むだけで、タブも headless も使わない
@@ -153,17 +153,17 @@ npx orengine-cli scene-delete short1             # 開いているシーンは�
 - 既定値を変えても置き済みのシーンの値は変わらない。変えたいシーンには `set` で入れる
 
 ```bash
-npx orengine-cli unknown-fields        # 開いているシーンの、定義に無いフィールドの値
-npx orengine-cli drop-unknown-fields   # それを消して保存する（undo では戻らない）
+npx orengine unknown-fields        # 開いているシーンの、定義に無いフィールドの値
+npx orengine drop-unknown-fields   # それを消して保存する（undo では戻らない）
 ```
 
 ### 設定（renderer / scene / editor）
 
 ```bash
-npx orengine-cli settings                                       # 全部。settings renderer のように絞れる
-npx orengine-cli set-setting scene timeline/duration 300        # フレーム数
-npx orengine-cli set-setting scene resolution/width 1080        # 出力の解像度（シーンごと）
-npx orengine-cli set-setting renderer pipeline/ssao/enabled false
+npx orengine settings                                       # 全部。settings renderer のように絞れる
+npx orengine set-setting scene timeline/duration 300        # フレーム数
+npx orengine set-setting scene resolution/width 1080        # 出力の解像度（シーンごと）
+npx orengine set-setting renderer pipeline/ssao/enabled false
 ```
 
 - `renderer`（空の色・ポストエフェクト等）と `scene`（`timeline/duration` / `timeline/fps` / `resolution/width` / `resolution/height`）は開いているシーンのファイルに、`editor`（`viewports/<id>/resolutionScale` / `frameLoop/*`）は gitignore の `editor.local.json` に入る。出力の `file` が保存先
@@ -176,17 +176,17 @@ npx orengine-cli set-setting renderer pipeline/ssao/enabled false
 エンティティ・コンポーネントのフィールドにキーを打つと、player でも再生される。カーブ（キー列）はシーンの `curves` に、フィールドとカーブの結びつき（リンク）はエンティティの `Animation` コンポーネントに入る。どちらも CLI が作るので、`Animation` を `add-component` したり `links` を `set` したりはしない（`set … Animation links` はエラー）。
 
 ```bash
-npx orengine-cli key-insert root/Box position --time 0                         # 今の値でキーを打つ（数値配列は全要素）
-npx orengine-cli key-insert root/Box position --time 2 --value 0,3,0           # 値を指定して打つ
-npx orengine-cli key-insert root/KeyLight Light intensity --time 1 --value 5  # コンポーネントのフィールドは <component> を挟む
-npx orengine-cli key-insert root/Box euler/1 --time 4 --value 3.14             # 要素1つだけ（euler/1 = y）
-npx orengine-cli key-delete root/Box position --time 2
-npx orengine-cli curves                                                        # カーブの一覧（ID・名前・キー数・使っているフィールド）
-npx orengine-cli curve-get c2                                                  # カーブの中身（JSON）
-npx orengine-cli curve-set c2 '<curve-get と同じ形の JSON>'                    # キーの移動・値・補間・ハンドルをまとめて書き換える
-npx orengine-cli curve-paste root/Box2 position/1 c2 --link                    # 同じカーブを共有する（--copy は複製して独立させる）
-npx orengine-cli curve-unlink root/Box2 position/1                             # 共有をやめる（複製して指し直す）
-npx orengine-cli curve-link-settings root/Box position/1 --scale 2 --offset 0.5 --name bounce   # 値 = カーブ × scale + offset
+npx orengine key-insert root/Box position --time 0                         # 今の値でキーを打つ（数値配列は全要素）
+npx orengine key-insert root/Box position --time 2 --value 0,3,0           # 値を指定して打つ
+npx orengine key-insert root/KeyLight Light intensity --time 1 --value 5  # コンポーネントのフィールドは <component> を挟む
+npx orengine key-insert root/Box euler/1 --time 4 --value 3.14             # 要素1つだけ（euler/1 = y）
+npx orengine key-delete root/Box position --time 2
+npx orengine curves                                                        # カーブの一覧（ID・名前・キー数・使っているフィールド）
+npx orengine curve-get c2                                                  # カーブの中身（JSON）
+npx orengine curve-set c2 '<curve-get と同じ形の JSON>'                    # キーの移動・値・補間・ハンドルをまとめて書き換える
+npx orengine curve-paste root/Box2 position/1 c2 --link                    # 同じカーブを共有する（--copy は複製して独立させる）
+npx orengine curve-unlink root/Box2 position/1                             # 共有をやめる（複製して指し直す）
+npx orengine curve-link-settings root/Box position/1 --scale 2 --offset 0.5 --name bounce   # 値 = カーブ × scale + offset
 ```
 
 - 時刻は秒。`--time` は `timeline/fps` のコマに揃えられる（出力の `time` が実際に打った時刻）。タブの再生時刻は動かない
@@ -302,15 +302,15 @@ export class CubeMesh extends MXP.Component {
 3. 見た目は `shot` で PNG に書き出し、Read で見る。出力先は `tmp/shot/` の下（OREngine・ORShorts とも `tmp/` は gitignore 済み）
 
 ```bash
-npx orengine-cli shot tmp/shot/scene.png                                   # シーンカメラ・今の時刻
-npx orengine-cli shot tmp/shot/cam.png --camera root/MainCamera            # シーン内の別のカメラ
-npx orengine-cli shot tmp/shot/top.png --from 0,10,0.01 --to 0,0,0         # 観測用の一時カメラ（シーンには残らない）
-npx orengine-cli shot tmp/shot/t2.png --time 2                             # 時刻 2 秒
-npx orengine-cli shot tmp/shot/f58.png --frame 58                          # フレーム 58（fps によらず 秒 × 60）
-npx orengine-cli shot tmp/shot/gbuf.png --view gBuffer_1                   # パスの出力（ラベルはバックエンドごとに違う。一覧は views）
-npx orengine-cli frames tmp/shot/seq --start 0 --end 120 --step 2          # 連続したコマ。tmp/shot/seq/sheet.png に番号入りで並ぶ
-npx orengine-cli img diff tmp/shot/a.png tmp/shot/b.png --out tmp/shot/d.png   # 2枚の差（crop / pixel / stats / sheet もある）
-npx orengine-cli profile --time 2                                          # 重さ: CPU の工程ごと・GPU のパスごとの時間（60 フレームの平均・最大。ms）
+npx orengine shot tmp/shot/scene.png                                   # シーンカメラ・今の時刻
+npx orengine shot tmp/shot/cam.png --camera root/MainCamera            # シーン内の別のカメラ
+npx orengine shot tmp/shot/top.png --from 0,10,0.01 --to 0,0,0         # 観測用の一時カメラ（シーンには残らない）
+npx orengine shot tmp/shot/t2.png --time 2                             # 時刻 2 秒
+npx orengine shot tmp/shot/f58.png --frame 58                          # フレーム 58（fps によらず 秒 × 60）
+npx orengine shot tmp/shot/gbuf.png --view gBuffer_1                   # パスの出力（ラベルはバックエンドごとに違う。一覧は views）
+npx orengine frames tmp/shot/seq --start 0 --end 120 --step 2          # 連続したコマ。tmp/shot/seq/sheet.png に番号入りで並ぶ
+npx orengine img diff tmp/shot/a.png tmp/shot/b.png --out tmp/shot/d.png   # 2枚の差（crop / pixel / stats / sheet もある）
+npx orengine profile --time 2                                          # 重さ: CPU の工程ごと・GPU のパスごとの時間（60 フレームの平均・最大。ms）
 ```
 
 - **重さは `profile` で測る**。直す前と後で同じ `--time` で測って比べる。`interval` はフレームの間隔、`gpu.passes` は時間の長い順。WebGL は測っている間 GPU を待つので、`interval` は普段より長くなる（`cpu` からは待った分を除いている）
@@ -334,16 +334,16 @@ npx orengine-cli profile --time 2                                          # 重
 2. `components` に `CubeMesh` が出てから:
 
 ```bash
-npx orengine-cli add-entity root --name Cube
-npx orengine-cli add-component root/Cube CubeMesh
-npx orengine-cli add-entity root --name Light
-npx orengine-cli add-component root/Light Light
-npx orengine-cli set root/Light position 3,3,3
-npx orengine-cli add-entity root --name MainCamera
-npx orengine-cli add-component root/MainCamera Camera
-npx orengine-cli set root/MainCamera position 5,3,5
-npx orengine-cli add-component root/MainCamera LookAt
-npx orengine-cli set root/MainCamera LookAt target <Cube の uuid>
+npx orengine add-entity root --name Cube
+npx orengine add-component root/Cube CubeMesh
+npx orengine add-entity root --name Light
+npx orengine add-component root/Light Light
+npx orengine set root/Light position 3,3,3
+npx orengine add-entity root --name MainCamera
+npx orengine add-component root/MainCamera Camera
+npx orengine set root/MainCamera position 5,3,5
+npx orengine add-component root/MainCamera LookAt
+npx orengine set root/MainCamera LookAt target <Cube の uuid>
 ```
 
 3. ライトの向きは `euler` を `set` し、`tree` の `up` が光源側（ライト位置 − 照らしたい点の向き）を向いたかで確かめる
