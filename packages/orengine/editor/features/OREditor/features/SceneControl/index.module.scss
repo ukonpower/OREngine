@@ -15,13 +15,13 @@
 	padding: var(--or-input-padding);
 	border: none;
 	border-radius: var(--or-radius);
-	background-color: var(--or-bg-surface);
-	color: var(--or-text-muted);
+	background-color: var(--or-surface-raised);
+	color: var(--or-fg-default);
 	font-size: var(--or-input-font-size);
 	cursor: pointer;
 
 	&:hover {
-		background-color: var(--or-bg-hover);
+		background-color: var(--or-hover);
 	}
 
 	&_name {

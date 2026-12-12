@@ -141,7 +141,7 @@ export const sharedCss = () => ( {
 	preprocessorOptions: {
 		// loadPaths: scss から `@use 'styles' as *` で uipower の共有 partial を参照するため
 		// （相対パスは階層移動に弱い。package.json の typecheck の --load-path と一致させること）
-		scss: { api: 'modern', loadPaths: [ path.join( orengineRoot, 'packages/uipower' ) ] },
+		scss: { api: 'modern', loadPaths: [ path.join( orengineRoot, 'packages/uipower/src' ) ] },
 	},
 } );
 

@@ -6,12 +6,12 @@
 	width: calc(var(--or-list-row-height) * 10);
 	padding: var(--or-space);
 	border-radius: var(--or-radius);
-	background-color: var(--or-bg-base);
+	background-color: var(--or-surface-sunken);
 }
 
 .title {
 	padding: var(--or-space) 0;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 }
 

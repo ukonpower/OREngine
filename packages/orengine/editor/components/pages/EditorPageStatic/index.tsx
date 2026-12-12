@@ -5,8 +5,8 @@ import { Engine } from "orengine";
 import { OREditor, type FieldUIDefinition, type PanelDefinition } from "../../../features/OREditor";
 import { OREngineProvider } from "../../../features/OREngine/providers/OREngineProvider";
 
-import "uipower/styles/fonts.css";
 import "uipower/styles/style.scss";
+import "../../../styles/fonts.css";
 import "../../../styles/tokens.scss";
 
 

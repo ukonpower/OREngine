@@ -5,14 +5,14 @@
 	bottom: 0;
 	overflow: hidden;
 	border-radius: var(--or-radius);
-	background-color: var(--or-bg-active);
-	box-shadow: inset 0 0 0 1px var(--or-bg-hover);
-	color: var(--or-text-dim);
+	background-color: var(--or-selected);
+	box-shadow: inset 0 0 0 1px var(--or-hover);
+	color: var(--or-fg-subtle);
 	cursor: grab;
 
 	&[data-selected="true"] {
 		box-shadow: inset 0 0 0 1px var(--or-key-selected);
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&[data-active="true"] {

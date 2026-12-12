@@ -47,10 +47,10 @@
         "./packages/mathpower"
       ],
       "uipower": [
-        "./packages/uipower"
+        "./packages/uipower/src"
       ],
       "uipower/*": [
-        "./packages/uipower/*"
+        "./packages/uipower/src/*"
       ],
       "maxpower": [
         "./packages/maxpower/webgl"
@@ -101,6 +101,7 @@
   "exclude": [
     "node_modules",
     "dist",
+    "packages/uipower",
     "demo-webgl",
     "scripts",
     "tests/scene-shots",

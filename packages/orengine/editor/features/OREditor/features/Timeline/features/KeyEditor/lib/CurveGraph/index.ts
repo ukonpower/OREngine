@@ -8,7 +8,7 @@ const AXIS_COLORS = [ "var(--or-axis-x)", "var(--or-axis-y)", "var(--or-axis-z)"
 
 export const curveColor = ( element: number | null ) => {
 
-	if ( element === null || element >= AXIS_COLORS.length ) return "var(--or-text-muted)";
+	if ( element === null || element >= AXIS_COLORS.length ) return "var(--or-fg-default)";
 
 	return AXIS_COLORS[ element ];
 

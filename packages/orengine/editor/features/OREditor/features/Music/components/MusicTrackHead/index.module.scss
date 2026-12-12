@@ -6,13 +6,13 @@
 	width: 100%;
 	height: 100%;
 	padding: 0 var(--or-space);
-	background-color: var(--or-bg-surface);
-	box-shadow: inset 0 -1px var(--or-bg-base);
+	background-color: var(--or-surface-raised);
+	box-shadow: inset 0 -1px var(--or-surface-sunken);
 	cursor: grab;
 
 	// ミュート・ほかのトラックのソロで鳴っていない
 	&[data-silent="true"] .name {
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	// ドラッグ中に落とすと移る先の行（Hierarchy の行と同じ見せ方）
@@ -45,8 +45,8 @@
 		padding: 0 var(--or-space);
 		border: none;
 		border-radius: var(--or-radius);
-		background-color: var(--or-bg-base);
-		color: var(--or-text);
+		background-color: var(--or-surface-sunken);
+		color: var(--or-fg-strong);
 		font-size: inherit;
 	}
 }
@@ -59,13 +59,13 @@
 
 .kind {
 	flex-shrink: 0;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 }
 
 .label {
 	flex-shrink: 0;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 }
 

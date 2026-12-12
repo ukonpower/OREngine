@@ -16,7 +16,7 @@
 
 	// Blender で付けたキーフレームは選べないので、暗く出して押せる見た目にしない
 	&[data-readonly="true"] .key {
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 		cursor: default;
 	}
 }
@@ -26,7 +26,7 @@
 	top: 50%;
 	display: flex;
 	transform: translate(-50%, -50%);
-	color: var(--or-text-muted);
+	color: var(--or-fg-default);
 	cursor: pointer;
 
 	// 見た目より広くクリックを拾う。Blender のドープシートと同じく横は中心から ±7px ほど（--or-space の1.5倍）、縦は行の高さいっぱい。

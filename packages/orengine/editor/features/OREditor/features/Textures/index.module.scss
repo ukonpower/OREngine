@@ -20,8 +20,8 @@
 .preview {
 	width: 80px;
 	height: 80px;
-	background: var(--or-bg-surface);
-	border: 1px solid var(--or-bg-active);
+	background: var(--or-surface-raised);
+	border: 1px solid var(--or-selected);
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -38,13 +38,13 @@
 .placeholder {
 	width: 100%;
 	height: 100%;
-	background: repeating-linear-gradient( 45deg, var(--or-bg-active), var(--or-bg-active) 4px, var(--or-bg-surface) 4px, var(--or-bg-surface) 8px );
+	background: repeating-linear-gradient( 45deg, var(--or-selected), var(--or-selected) 4px, var(--or-surface-raised) 4px, var(--or-surface-raised) 8px );
 }
 
 .name {
 	width: 100%;
 	font-size: var(--or-font-xs);
-	color: var(--or-text);
+	color: var(--or-fg-strong);
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;

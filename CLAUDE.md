@@ -17,7 +17,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `basepower`（`packages/basepower`）: EventEmitter・ID・共有型など。他パッケージに依存しない
 - `mathpower`（`packages/mathpower`）: 数学。basepower のみに依存
 - `glpower`（`packages/glpower`）: 素の WebGL ラッパー。basepower / mathpower のみに依存
-- `uipower`（`packages/uipower`）: エディタ UI プリミティブとデザイントークン。react 以外に依存しない（エンジン・editor への依存は禁止）。`npm run uipower:build` で単独ビルドでき CI でも走る。使い方は `packages/uipower/README.md`
+- `uipower`（`packages/uipower`）: エディタ UI プリミティブとデザイントークン。react 以外に依存しない（エンジン・editor への依存は禁止）。uipower リポジトリを git subtree（`--squash`）で取り込んだもので、ソースは `packages/uipower/src`。OREngine の typecheck・lint・Storybook の対象から外しており、uipower 自身の検証（ビルド・stories・VRT）は uipower リポジトリで行う。使い方は `packages/uipower/README.md`
 - `maxpower`（`packages/maxpower/webgl`）: エンジン本体（core + WebGL バックエンド）。`packages/maxpower` は `core` / `webgl` / `webgpu` / `headless` の4分割。`maxpower/webgpu` は WebGPU バックエンド
 - `@or-renderer`: 選択中レンダラーのバックエンド。vite がビルド時に `maxpower/webgl` か `webgpu` へ固定する（player への WebGPU コード混入を防ぐ）。tsconfig 上は webgl 固定
 - `orengine`（`packages/orengine/index.ts`）: **ランタイム専用エントリ**。エディタ関心事を含まない
@@ -100,7 +100,6 @@ npm run dev          # 開発サーバー（express + vite）。本人が使う
 npm run wgpu         # WebGPU + demo-webgpu の開発サーバー
 npm run player:build # player のビルドと自己解凍 html へのパック（dist/player/out.html）
 npm run editor:build # エディタ込み HTML（GitHub Pages のデモ）
-npm run uipower:build # uipower の単独ビルド
 npm run storybook:dev # Storybook（port 6006）
 npm run docs:dev     # ドキュメントサイト（VitePress。他のホストからも開ける）。/editor/ で作業中のコードのエディタのデモ（static）も配信し、ドキュメントのリンクはそこを開く
 npm run docs:build   # ドキュメントサイトのビルド（docs/.vitepress/dist）
@@ -110,7 +109,7 @@ npm run render-correctness # 描画の正しさのテスト（ローカル Mac �
 npm run lint
 npm run typecheck    # 型チェック + 全 scss のコンパイル検証
 ```
-- stories はコンポーネントと同居（`packages/uipower/**/*.stories.tsx` / `packages/orengine/editor/**/*.stories.tsx`）。Storybook の設定は `.storybook/`、VRT は `tests/vrt/`（Playwright）
+- stories はコンポーネントと同居（`packages/orengine/editor/**/*.stories.tsx`）。Storybook の設定は `.storybook/`、VRT は `tests/vrt/`（Playwright）
 
 ## コーディング規約
 

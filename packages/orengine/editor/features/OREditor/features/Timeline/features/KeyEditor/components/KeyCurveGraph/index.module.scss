@@ -12,7 +12,7 @@
 }
 
 .tick {
-	stroke: var(--or-bg-surface);
+	stroke: var(--or-surface-raised);
 }
 
 .curve {
@@ -20,13 +20,13 @@
 }
 
 .handleLine {
-	stroke: var(--or-text-dim);
+	stroke: var(--or-fg-subtle);
 }
 
 .tickLabel,
 .sharedLabel {
 	position: absolute;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 	white-space: nowrap;
 	pointer-events: none;
@@ -64,7 +64,7 @@
 }
 
 .point {
-	background-color: var(--or-text);
+	background-color: var(--or-fg-strong);
 
 	&[data-selected="true"] {
 		background-color: var(--or-key-selected);
@@ -77,7 +77,7 @@
 
 .handle {
 	border-radius: 50%;
-	background-color: var(--or-text-muted);
+	background-color: var(--or-fg-default);
 
 	&[data-selected="true"] {
 		background-color: var(--or-key-selected);

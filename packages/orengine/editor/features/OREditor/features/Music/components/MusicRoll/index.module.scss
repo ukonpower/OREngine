@@ -8,7 +8,7 @@
 	min-height: 0;
 	display: flex;
 	flex-direction: column;
-	box-shadow: inset 0 1px var(--or-bg-base);
+	box-shadow: inset 0 1px var(--or-surface-sunken);
 }
 
 .header {
@@ -25,10 +25,10 @@
 	width: var(--music-head-width);
 	padding: 0 var(--or-space);
 	background-color: var(--or-timeline-ruler);
-	box-shadow: inset 0 -1px var(--or-bg-base);
+	box-shadow: inset 0 -1px var(--or-surface-sunken);
 
 	&_label {
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 		font-size: var(--or-font-xs);
 	}
 
@@ -60,7 +60,7 @@
 	display: flex;
 	flex-direction: column;
 	width: var(--music-head-width);
-	box-shadow: inset -1px 0 var(--or-bg-base);
+	box-shadow: inset -1px 0 var(--or-surface-sunken);
 }
 
 // 鍵盤。押すとその高さを鳴らす
@@ -71,17 +71,17 @@
 	justify-content: flex-end;
 	height: var(--music-key-height);
 	padding-right: var(--or-space);
-	background-color: var(--or-text-muted);
-	box-shadow: inset 0 -1px var(--or-bg-hover);
+	background-color: var(--or-fg-default);
+	box-shadow: inset 0 -1px var(--or-hover);
 	cursor: pointer;
 
 	&[data-black="true"] {
-		background-color: var(--or-bg-active);
+		background-color: var(--or-selected);
 		box-shadow: none;
 	}
 
 	&_label {
-		color: var(--or-bg-base);
+		color: var(--or-surface-sunken);
 		font-size: var(--or-font-xs);
 		line-height: 1;
 	}
@@ -101,14 +101,14 @@
 // 音高の行。黒鍵の行を暗くし、C の行の下に線を引く（オクターブの区切り）
 .row {
 	height: var(--music-key-height);
-	background-color: var(--or-bg-panel);
+	background-color: var(--or-surface-panel);
 
 	&[data-black="true"] {
-		background-color: var(--or-bg-base);
+		background-color: var(--or-surface-sunken);
 	}
 
 	&[data-octave="true"] {
-		box-shadow: inset 0 -1px var(--or-bg-active);
+		box-shadow: inset 0 -1px var(--or-selected);
 	}
 }
 
@@ -135,8 +135,8 @@
 	top: calc(var(--music-key-height) * var(--row));
 	height: var(--music-key-height);
 	border-radius: var(--or-radius);
-	background-color: var(--or-text-dim);
-	box-shadow: inset 0 0 0 1px var(--or-bg-base);
+	background-color: var(--or-fg-subtle);
+	box-shadow: inset 0 0 0 1px var(--or-surface-sunken);
 	cursor: grab;
 
 	&[data-selected="true"] {
@@ -165,8 +165,8 @@
 	top: calc(var(--music-key-height) * var(--row));
 	height: var(--music-key-height);
 	border-radius: var(--or-radius);
-	background-color: var(--or-text-dim);
-	box-shadow: inset 0 0 0 1px var(--or-bg-base);
+	background-color: var(--or-fg-subtle);
+	box-shadow: inset 0 0 0 1px var(--or-surface-sunken);
 	opacity: 0.5;
 	pointer-events: none;
 }

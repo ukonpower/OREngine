@@ -21,10 +21,10 @@
 	left: 0;
 	top: 0;
 	padding: 2px 8px;
-	background-color: var(--or-bg-active);
-	border: 1px solid var(--or-bg-hover);
+	background-color: var(--or-selected);
+	border: 1px solid var(--or-hover);
 	border-radius: var(--or-radius);
-	color: var(--or-text);
+	color: var(--or-fg-strong);
 	font-size: var(--or-tab-font-size);
 	white-space: nowrap;
 }

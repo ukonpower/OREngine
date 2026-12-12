@@ -5,8 +5,8 @@
 	display: flex;
 	gap: 4px;
 	padding: 4px;
-	background-color: var(--or-bg-base);
-	border-top: 1px solid var(--or-bg-panel);
+	background-color: var(--or-surface-sunken);
+	border-top: 1px solid var(--or-surface-panel);
 }
 
 .btn {
@@ -18,16 +18,16 @@
 	white-space: nowrap;
 	user-select: none;
 	cursor: pointer;
-	color: var(--or-text);
-	background-color: var(--or-bg-panel);
+	color: var(--or-fg-strong);
+	background-color: var(--or-surface-panel);
 	border-radius: var(--or-radius);
 
 	&:active {
-		background-color: var(--or-bg-surface);
+		background-color: var(--or-surface-raised);
 	}
 
 	&[data-active='true'] {
-		background-color: var(--or-bg-active);
+		background-color: var(--or-selected);
 	}
 
 	&[data-disabled='true'] {

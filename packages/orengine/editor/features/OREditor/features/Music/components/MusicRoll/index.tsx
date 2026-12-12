@@ -492,7 +492,7 @@ export const MusicRoll = ( props: MusicRollProps ) => {
 	const backgroundImage = [];
 	const backgroundSize = [];
 	const backgroundPosition = [];
-	const lineColors = [ "var(--or-bg-hover)", "var(--or-bg-active)", "var(--or-bg-surface)" ];
+	const lineColors = [ "var(--or-hover)", "var(--or-selected)", "var(--or-surface-raised)" ];
 
 	for ( let i = 0; i < lineSteps.length; i ++ ) {
 
