@@ -103,7 +103,7 @@ export class Spin extends MXP.Component {
 シーンを HTML ファイル1つに出力します。
 
 ```bash
-npm run player:build
+npm run build
 ```
 
 `project/dist/player/out.html` が作成されます。ログの最後に、圧縮する前と後の大きさが表示されます。

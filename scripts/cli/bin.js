@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // orengine の入口（package.json の bin）。本体は TypeScript なので tsx を読み込んでから実行する。
-// tsx は OREngine の devDependencies にあり、submodule で取り込んだ外部プロジェクト（package.json の bin でこのファイルを指す）からも orengine/node_modules から解決される
+// tsx は OREngine の dependencies にあるので、npm 版でも submodule + workspaces 版でも、このファイルの場所から解決できる
 import { register } from 'tsx/esm/api';
 
 register();

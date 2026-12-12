@@ -79,6 +79,10 @@ const GITIGNORE = [
 	'.env.local',
 	// エディタの操作の状態（開いているシーン・選択・パネルの配置など）
 	'editor.local.json',
+	// シェーダーの minify の作業ファイル（ShaderBuilder が実行した場所に書く）
+	'tmp',
+	// player ビルドに含まれたコードの内訳（rollup-plugin-visualizer が実行した場所に書く）
+	'stats.html',
 	'',
 ].join( '\n' );
 

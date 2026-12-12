@@ -4,7 +4,7 @@
 
 ## 大きさを測る
 
-`npm run player:build` のログの最後に、次の行が表示されます。
+`npm run build` のログの最後に、次の行が表示されます。
 
 ```text
 Input size: 114,968 bytes

@@ -20,7 +20,7 @@ OREngine は、64KB intro を作るための 3D エンジンとエディタで�
 
 ### 3. HTML ファイル1つに出力する
 
-`npm run player:build` を実行すると、`project/dist/player/out.html` が作成されます。この出力を player ビルドと呼びます。`out.html` にはシーンで使っているコンポーネントだけが含まれ、エディタのコードは含まれません。シェーダーは minify してから含まれます。
+`npm run build` を実行すると、`project/dist/player/out.html` が作成されます。この出力を player ビルドと呼びます。`out.html` にはシーンで使っているコンポーネントだけが含まれ、エディタのコードは含まれません。シェーダーは minify してから含まれます。
 
 ## 用語
 
@@ -32,4 +32,4 @@ OREngine は、64KB intro を作るための 3D エンジンとエディタで�
 
 ## 組み込み方
 
-OREngine は npm パッケージとして公開していません。作品のリポジトリに git submodule として追加して使います。作品のリポジトリには、プロジェクトのデータ（シーン・コンポーネント・テクスチャ）と npm scripts だけを置きます。開発サーバー・エディタ・ビルドは submodule の OREngine が提供します。手順は[インストール](./installation)にあります。
+OREngine は、作品のリポジトリに依存パッケージとして追加して使います。npm で GitHub のリリースのタグを指定して追加するか、git submodule で追加します。作品のリポジトリには、プロジェクトのデータ（シーン・コンポーネント・テクスチャ）と `package.json` の scripts だけを置きます。開発サーバー・エディタ・ビルドは OREngine の `orengine` コマンドが提供します。手順は[インストール](./installation)にあります。

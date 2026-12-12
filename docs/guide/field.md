@@ -187,7 +187,7 @@ export const fieldUIs = defineFieldUIs( FieldCube, {
 開いたシーンの `Ball` に付いた `FieldUISample` は、数値の変化をグラフで表示する部品に差し替えた例です。
 
 ::: info 情報
-`uipower` は、エディタと同じ見た目のボタンや入力欄の部品です。プロジェクトの `tsconfig.json` の `paths` に `uipower` を足すと import できます。
+`uipower` は、エディタと同じ見た目のボタンや入力欄の部品です。`uipower` から import できます。
 :::
 
 ## フィールドの名前を変えたとき

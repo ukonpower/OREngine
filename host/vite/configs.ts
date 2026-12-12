@@ -46,7 +46,7 @@ export interface OrengineConfigOptions {
 	// ユーザーの dev サーバーと同時に動かすもの（tests/scene-shots）は別の場所を渡す
 	cacheDir?: string;
 	// dev 専用。dev サーバーの登録簿（host/devServerRegistry）に載せるときの持ち主（省略時は user）。
-	// null なら載せない。自分で立てた dev サーバーの URL を知っている呼び出し側（tests/scene-shots）が、orengine-cli の接続先の候補に入らないように
+	// null なら載せない。自分で立てた dev サーバーの URL を知っている呼び出し側（tests/scene-shots）が、シーン CLI の接続先の候補に入らないように
 	devServerOwner?: DevServerOwner | null;
 }
 
