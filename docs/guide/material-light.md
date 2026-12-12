@@ -109,6 +109,7 @@ Hierarchy パネルの `root` を右クリックし、**Add Entity › Built-in 
 | `color` | 光の色です。 |
 | `intensity` | 光の強さです。単位は Blender と同じで、`directional` は W/m²（Sun の Strength）、`spot` は W（Spot の Power）です。 |
 | `castShadow` | 影を落とすかどうかです。 |
+| `shadowMapSize` | シャドウマップの1辺のピクセル数です。大きいほど影が細かくなります。 |
 | `angle` | `spot` の光の広がりの角度（ラジアン）です。円錐の頂点の角度です。 |
 | `blend` | `spot` の光の縁のぼかしです。0 で縁がくっきりし、1 で中心から縁までなだらかに暗くなります。 |
 | `distance` | `spot` の影を計算する距離です。光はこの距離で切れず、距離の2乗に反比例して弱くなります。 |
