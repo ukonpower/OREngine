@@ -8,10 +8,11 @@ export type CommandSpec = {
 	write?: boolean;
 };
 
-// プロジェクトの dev サーバー・ビルド（project.ts）。dev サーバーへは繋がない
+// プロジェクトの dev サーバー・ビルド（project.ts）と、要るツールのインストール（setup.ts）。dev サーバーへは繋がない
 const PROJECT_COMMANDS: { usage: string; description: string }[] = [
 	{ usage: 'dev [--project <dir>]', description: 'エディタの dev サーバーを立てる。--project の省略時は ./project（orengine.json のあるディレクトリ）。シーンは ORENGINE_SCENE（省略時 main）、描画方式の上書きは ORENGINE_RENDERER' },
 	{ usage: 'build [--project <dir>] [--editor]', description: 'player をビルドして自己解凍 HTML にパックする（<project>/dist/player/out.html）。--editor でエディタ込みの静的 HTML（サブパスへ置くときは BASE_PATH）。シーン・描画方式の指定は dev と同じ' },
+	{ usage: 'setup', description: 'player ビルドの minify に要る shader_minifier（と mono）と、シーン CLI の headless に要る Playwright の Chromium を入れる（macOS / Linux）。入っているものは入れ直さない' },
 ];
 
 // シーン CLI。dev サーバー経由でエディタのタブに実行させる

@@ -93,7 +93,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ### コマンド
 ```bash
-npm run shader-minifier:setup # shader_minifier + mono のセットアップ（macOS / Linux。CI と同じ 1.6.0）
+npx orengine setup   # shader_minifier（CI と同じ 1.6.0）+ mono と Playwright の Chromium を入れる（macOS / Linux。置き場は host/ShaderMinifier）
 npm run dev          # 開発サーバー（express + vite）。本人が使う
 npm run wgpu         # WebGPU + demo-webgpu の開発サーバー
 npm run player:build # player のビルドと自己解凍 html へのパック（dist/player/out.html）

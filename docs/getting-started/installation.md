@@ -6,8 +6,8 @@ OREngine は、作品のリポジトリに git submodule として追加して�
 
 - Node.js 24
 - Git
-- macOS または Linux。手順 2 のセットアップスクリプトは、この2つに対応しています。
-- shader_minifier と mono。手順 2 でインストールします。
+- macOS または Linux。手順 2 の `orengine setup` は、この2つに対応しています。
+- shader_minifier・mono・Playwright の Chromium。手順 2 でインストールします。
 
 ## 手順
 
@@ -22,15 +22,26 @@ git submodule add https://github.com/ukonpower/OREngine.git orengine
 (cd orengine && npm install)
 ```
 
-### 2. shader_minifier をインストールする
+### 2. ツールをインストールする
 
-シェーダーを minify する shader_minifier と、その実行に使う mono をインストールします。
+次の3つをインストールします。
+
+- シェーダーを minify する shader_minifier
+- shader_minifier の実行に使う mono
+- [シーン CLI](../guide/scene-cli) がエディタのタブの無いときに使う、Playwright の Chromium
 
 ```bash
-(cd orengine && npm run shader-minifier:setup)
+(cd orengine && npx orengine setup)
 ```
 
-shader_minifier は `~/Documents/application/shader_minifier/` に置かれます。mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。
+mono が無いときは、macOS では Homebrew で、Linux では apt-get でインストールします。すでにインストールされているものは、インストールし直しません。
+
+shader_minifier は次の場所に置かれます。
+
+| OS | 場所 |
+| --- | --- |
+| macOS | `~/Library/Caches/orengine/shader_minifier/<版>/` |
+| Linux | `$XDG_CACHE_HOME/orengine/shader_minifier/<版>/`（`XDG_CACHE_HOME` が無いときは `~/.cache/orengine/...`） |
 
 shader_minifier を実行できない環境でも、エディタと player ビルドは動きます。ただし、シェーダーが minify されないので、`out.html` は本来の大きさより大きくなります。
 
@@ -110,7 +121,9 @@ stats.html
 
 shader_minifier を実行できていません。手順 2 をやり直します。
 
-shader_minifier を別の場所に置いたときや、Linux で実行できないときは、実行するコマンドを環境変数 `ORENGINE_SHADER_MINIFIER` で指定します。Linux では、手順 2 で置いた場所を指定する必要があります。
+以前の `npm run shader-minifier:setup` でインストールした shader_minifier は `~/Documents/application/shader_minifier/` にあり、今は使われません。手順 2 の `orengine setup` を実行すると、新しい場所にインストールされます。
+
+shader_minifier を別の場所に置いたときは、実行するコマンドを環境変数 `ORENGINE_SHADER_MINIFIER` で指定します。
 
 ```bash
 ORENGINE_SHADER_MINIFIER="mono ~/Documents/application/shader_minifier/shader_minifier.exe" npm run dev

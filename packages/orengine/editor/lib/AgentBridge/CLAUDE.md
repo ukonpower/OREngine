@@ -86,7 +86,7 @@ EOF
   - シーンの読み込み: タブはエンジンの `loaded` の後、`MXP.waitRenderReady()`（BLidge のエンティティなど、読み込み後に非同期で作られるものを `MXP.addRenderWait` で登録したもの）を待ってから `orengine:agent:ready` を送る。headless はさらに描画を2フレーム待つ（シェーダーのエラーを errors に出すため）。本人のタブは背景だと rAF が止まるのでフレームは待たない
   - 実行中にタブが切れたら、応答は `interrupted: true` のエラー（HTTP 502）。タブも、実行中に `vite:beforeUpdate` / `vite:beforeFullReload` を受けた読み取り系のコマンドは結果を捨てて `interrupted` を返す（古いコードと新しいコードの混ざった shot を返さないため）。CLI は読み取り系なら3回までやり直し、書き込み系は「反映されたかは分からない」エラーにする
   - AgentBridge 自体のモジュールが HMR で読み直されたら、ページごとリロードする（古いモジュールの受付が残って同じ tabId で2つが名乗るため。vite 8 の `hot.decline()` は何もしないので `hot.data` で見分ける）
-- **本人の dev サーバーにタブが1つも無ければ、headless Chromium で1コマンドだけ開いて代わりに接続する**（`scripts/headlessEditor.ts`）。Playwright で `--enable-unsafe-webgpu --use-angle=metal` を付けて起動し（無いと WebGPU の canvas が真っ黒になる。#80 の実測）、同じエディタ URL に `?agent-headless` を付けて開く。ローカルの Mac 専用（GPU の無い Linux CI では動かない）。Chromium が無ければ `npx playwright install chromium`
+- **本人の dev サーバーにタブが1つも無ければ、headless Chromium で1コマンドだけ開いて代わりに接続する**（`scripts/headlessEditor.ts`）。Playwright で `--enable-unsafe-webgpu --use-angle=metal` を付けて起動し（無いと WebGPU の canvas が真っ黒になる。#80 の実測）、同じエディタ URL に `?agent-headless` を付けて開く。ローカルの Mac 専用（GPU の無い Linux CI では動かない）。Chromium が無ければ `npx orengine setup`
   - 1コマンドごとにブラウザを閉じる。保存は応答の前に済んでいるので、CLI は応答を受けたらすぐ閉じる。`scene-open` で editor.local.json の `scene` が切り替わるので、次のコマンドの headless は切り替え先のシーンを開く。undo 履歴はコマンドごとに消えるので、`undo` / `redo` は意味を持たない（複数の書き込みを1回で戻したいなら `batch`）
   - `status` の `connection` が `"headless"` になる（本人のタブなら `"tab"`、自分用の dev サーバーのページなら `"own"`）
   - ウィンドウサイズは 1920x1080・deviceScaleFactor 1 に固定している。1920x1080 は一般的なデスクトップの画面サイズで、editor.json のパネル配置がそのまま収まる。`shot`（#83）の出力サイズはシーンの `resolution/*`（`--size` を渡せばその大きさ）で決まり、ウィンドウサイズには依存しない
