@@ -21,7 +21,7 @@ export function buildAddTabMenu( panels: PanelDefinition[], onSelect: ( def: Pan
 
 				for ( const item of items ) {
 
-					if ( item.label === name && "children" in item ) {
+					if ( "children" in item && item.label === name ) {
 
 						branch = item;
 						break;

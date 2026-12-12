@@ -340,7 +340,6 @@ player ビルドで出力される `out.html` の packed サイズが 64KB Intro
 | --- | --- |
 | `npm run storybook:dev` | Storybook 開発サーバー (port 6006) |
 | `npm run scene-shots` | エンジンの仕組みごとのシーンを WebGL / WebGPU で撮り、`tests/scene-shots` の PNG と比べる |
-| `npm run uipower:build` | エディタの UI 部品 uipower を単独のパッケージとしてビルド |
 | `npm run vrt` | スクリーンショット比較テスト (VRT) の実行 |
 | `npm run vrt:update` | VRT の基準スクリーンショット更新 |
 | `npm run lint` | ESLint |

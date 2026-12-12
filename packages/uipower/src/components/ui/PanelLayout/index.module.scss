@@ -1,0 +1,39 @@
+// pane の当たり判定用の包み（data-pane-id の持ち主）。見た目には関わらない
+.pane {
+	width: 100%;
+	height: 100%;
+}
+
+.overlay {
+	position: fixed;
+	inset: 0;
+	z-index: var(--or-z-drag);
+	pointer-events: none;
+}
+
+// コンテンツ領域に落としたときの合流先・分割先
+.zone {
+	position: fixed;
+	background-color: var(--or-drop-zone);
+	border: 1px solid var(--or-drop-zone-border);
+}
+
+// タブヘッダーに落としたときの挿入位置の縦線
+.insert {
+	position: fixed;
+	background-color: var(--or-focus);
+}
+
+// ポインタに付いてくるタブ名
+.ghost {
+	position: fixed;
+	left: 0;
+	top: 0;
+	padding: 2px 8px;
+	background-color: var(--or-selected);
+	border: 1px solid var(--or-hover);
+	border-radius: var(--or-radius);
+	color: var(--or-fg-strong);
+	font-size: var(--or-tab-font-size);
+	white-space: nowrap;
+}

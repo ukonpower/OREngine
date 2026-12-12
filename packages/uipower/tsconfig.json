@@ -1,5 +1,3 @@
-// uipower を単独で型チェックする設定。ルートの tsconfig を extends しないのは、
-// ルートの paths（uipower 以外のパッケージへのエイリアス）を持ち込まず、外への依存を型エラーで検知するため
 {
   "compilerOptions": {
     "target": "ES2020",
@@ -15,9 +13,12 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
     // *.module.scss の型宣言のため
-    "types": [ "vite/client" ]
+    "types": [ "vite/client", "node" ],
+    // stories だけが使う Storybook の足場。src の本体からは使わない（利用側はソースを直接読むので、
+    // 本体にエイリアスを入れると利用側で解決できない。eslint で禁止している）
+    "paths": {
+      "@storybook-support/*": [ "./.storybook/*" ]
+    }
   },
-  "include": [ "**/*.ts", "**/*.tsx" ],
-  // stories はリポジトリの Storybook（@or-storybook/*）に依存するので、ライブラリ本体の検査から外す
-  "exclude": [ "**/*.stories.tsx", "vite.config.ts", "dist" ]
+  "include": [ "src", ".storybook", "demo", "tests", "vite.config.ts" ]
 }

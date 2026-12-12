@@ -30,27 +30,27 @@ export interface OREngineThemeConfig extends DefaultTheme.Config {
 }
 
 // コードの色。白黒だけにし、明るさで役割を分ける（キーワードと記号は暗く、関数と型はいちばん明るく）。
-// 値は uipower のトークン（packages/uipower/styles/_tokens.scss）を CSS 変数のまま参照し、サイトに書き写さない
+// 値は uipower のトークン（packages/uipower/src/styles/_tokens.scss）を CSS 変数のまま参照し、サイトに書き写さない
 const codeTheme = {
 	name: 'orengine',
 	type: 'dark' as const,
 	colors: {
-		'editor.foreground': 'var(--or-text-muted)',
-		'editor.background': 'var(--or-bg-panel)',
+		'editor.foreground': 'var(--or-fg-default)',
+		'editor.background': 'var(--or-surface-panel)',
 	},
 	tokenColors: [
 		{
 			scope: [ 'punctuation', 'meta.brace', 'keyword.operator' ],
-			settings: { foreground: 'var(--or-text-dim)' },
+			settings: { foreground: 'var(--or-fg-subtle)' },
 		},
 		{
 			// GLSL の型（float・void）は、関数の外では storage.type.glsl、中では C の文法の storage.type.built-in.primitive.c になる
 			scope: [ 'keyword', 'storage', 'storage.type', 'storage.modifier', 'variable.language', 'constant.language', 'keyword.operator.new', 'keyword.operator.expression', 'keyword.control.directive', 'punctuation.definition.directive', 'meta.preprocessor', 'storage.type.glsl', 'storage.type.built-in.primitive.c' ],
-			settings: { foreground: 'var(--or-text-dim)' },
+			settings: { foreground: 'var(--or-fg-subtle)' },
 		},
 		{
 			scope: [ 'string', 'punctuation.definition.string', 'constant.numeric', 'constant.other' ],
-			settings: { foreground: 'var(--or-text)' },
+			settings: { foreground: 'var(--or-fg-strong)' },
 		},
 		{
 			scope: [ 'entity.name.function', 'support.function', 'variable.function', 'meta.function-call entity.name.function', 'entity.name.type', 'entity.name.class', 'entity.other.inherited-class', 'support.type', 'support.class' ],
@@ -58,11 +58,11 @@ const codeTheme = {
 		},
 		{
 			scope: [ 'variable.parameter', 'variable.other', 'meta.object-literal.key', 'variable.other.property' ],
-			settings: { foreground: 'var(--or-text-muted)' },
+			settings: { foreground: 'var(--or-fg-default)' },
 		},
 		{
 			scope: [ 'comment', 'punctuation.definition.comment' ],
-			settings: { foreground: 'color-mix(in srgb, var(--or-text-dim) 70%, var(--or-bg-panel))', fontStyle: 'italic' },
+			settings: { foreground: 'color-mix(in srgb, var(--or-fg-subtle) 70%, var(--or-surface-panel))', fontStyle: 'italic' },
 		},
 	],
 };
@@ -96,8 +96,8 @@ export default defineConfigWithTheme<OREngineThemeConfig>( {
 			alias: {
 				// 例の画像は tests/scene-shots の PNG をそのまま使う
 				'@scene-shots': path.join( repoRoot, 'tests/scene-shots' ),
-				// トークン（style.scss）とフォント（theme/index.ts）を uipower のパッケージ名で読む
-				uipower: path.join( repoRoot, 'packages/uipower' ),
+				// トークン（style.scss）を uipower のパッケージ名で読む
+				uipower: path.join( repoRoot, 'packages/uipower/src' ),
 			},
 		},
 	},

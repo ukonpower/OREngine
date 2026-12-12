@@ -4,53 +4,53 @@
 :root {
 	// uipower に無いのは強調（リンクのホバー・主ボタン・選択中の項目）の明るいグレーだけ
 	--or-docs-accent: #e8e8e8;
-	--or-docs-accent-ink: var(--or-bg-base);
+	--or-docs-accent-ink: var(--or-surface-sunken);
 
 	--vp-font-family-base: var(--or-font-family);
 	--vp-font-family-mono: var(--or-font-family-mono);
 
-	--vp-c-bg: var(--or-bg-base);
-	--vp-c-bg-alt: var(--or-bg-panel);
-	--vp-c-bg-elv: var(--or-bg-panel);
-	--vp-c-bg-soft: var(--or-bg-panel);
+	--vp-c-bg: var(--or-surface-sunken);
+	--vp-c-bg-alt: var(--or-surface-panel);
+	--vp-c-bg-elv: var(--or-surface-panel);
+	--vp-c-bg-soft: var(--or-surface-panel);
 
-	--vp-c-text-1: var(--or-text);
-	--vp-c-text-2: var(--or-text-muted);
-	--vp-c-text-3: var(--or-text-dim);
+	--vp-c-text-1: var(--or-fg-strong);
+	--vp-c-text-2: var(--or-fg-default);
+	--vp-c-text-3: var(--or-fg-subtle);
 
-	--vp-c-border: var(--or-bg-surface);
-	--vp-c-divider: var(--or-bg-panel);
-	--vp-c-gutter: var(--or-bg-base);
+	--vp-c-border: var(--or-surface-raised);
+	--vp-c-divider: var(--or-surface-panel);
+	--vp-c-gutter: var(--or-surface-sunken);
 
 	--vp-c-brand-1: var(--or-docs-accent);
-	--vp-c-brand-2: var(--or-text);
-	--vp-c-brand-3: var(--or-text-muted);
-	--vp-c-brand-soft: var(--or-bg-surface);
+	--vp-c-brand-2: var(--or-fg-strong);
+	--vp-c-brand-3: var(--or-fg-default);
+	--vp-c-brand-soft: var(--or-surface-raised);
 
-	--vp-c-default-soft: var(--or-bg-surface);
+	--vp-c-default-soft: var(--or-surface-raised);
 
-	--vp-c-warning-1: var(--or-text);
-	--vp-c-warning-soft: var(--or-bg-panel);
+	--vp-c-warning-1: var(--or-fg-strong);
+	--vp-c-warning-soft: var(--or-surface-panel);
 	--vp-c-danger-1: var(--or-accent-danger);
-	--vp-c-danger-soft: var(--or-bg-panel);
-	--vp-c-tip-1: var(--or-text);
-	--vp-c-tip-soft: var(--or-bg-panel);
+	--vp-c-danger-soft: var(--or-surface-panel);
+	--vp-c-tip-1: var(--or-fg-strong);
+	--vp-c-tip-soft: var(--or-surface-panel);
 
 	--vp-nav-height: 56px;
-	--vp-nav-bg-color: var(--or-bg-panel);
-	--vp-nav-screen-bg-color: var(--or-bg-panel);
-	--vp-local-nav-bg-color: var(--or-bg-panel);
-	--vp-sidebar-bg-color: var(--or-bg-base);
+	--vp-nav-bg-color: var(--or-surface-panel);
+	--vp-nav-screen-bg-color: var(--or-surface-panel);
+	--vp-local-nav-bg-color: var(--or-surface-panel);
+	--vp-sidebar-bg-color: var(--or-surface-sunken);
 	--vp-sidebar-width: 268px;
 	--vp-layout-max-width: 1280px;
 
-	--vp-code-color: var(--or-text);
+	--vp-code-color: var(--or-fg-strong);
 	--vp-code-bg: transparent;
-	--vp-code-block-bg: var(--or-bg-panel);
-	--vp-code-block-color: var(--or-text-muted);
-	--vp-code-copy-code-bg: var(--or-bg-surface);
-	--vp-code-copy-code-hover-bg: var(--or-bg-active);
-	--vp-code-lang-color: var(--or-text-dim);
+	--vp-code-block-bg: var(--or-surface-panel);
+	--vp-code-block-color: var(--or-fg-default);
+	--vp-code-copy-code-bg: var(--or-surface-raised);
+	--vp-code-copy-code-hover-bg: var(--or-selected);
+	--vp-code-lang-color: var(--or-fg-subtle);
 	--vp-code-line-height: 1.75;
 	--vp-code-font-size: 13.5px;
 
@@ -59,8 +59,8 @@
 }
 
 body {
-	background-color: var(--or-bg-base);
-	color: var(--or-text-muted);
+	background-color: var(--or-surface-sunken);
+	color: var(--or-fg-default);
 	font-size: 16px;
 	line-height: 1.8;
 }
@@ -72,7 +72,7 @@ body {
 .VPNavBar,
 .VPNavBar.has-sidebar .content-body,
 .VPNavBar .divider-line {
-	background-color: var(--or-bg-panel) !important;
+	background-color: var(--or-surface-panel) !important;
 }
 
 .VPNavBar .divider {
@@ -80,7 +80,7 @@ body {
 }
 
 .VPNavBarTitle .title {
-	color: var(--or-text);
+	color: var(--or-fg-strong);
 	font-size: 18px;
 	font-weight: 600;
 	letter-spacing: 0.04em;
@@ -90,7 +90,7 @@ body {
 .VPNavBarMenuLink {
 	font-size: 14px !important;
 	font-weight: 400 !important;
-	color: var(--or-text-muted) !important;
+	color: var(--or-fg-default) !important;
 
 	&:hover,
 	&.active {
@@ -113,12 +113,12 @@ body {
 	&__version {
 		font-family: var(--or-font-family-mono);
 		font-size: 12px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	&__link {
 		display: flex;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 
 		&:hover {
 			color: var(--or-docs-accent);
@@ -157,7 +157,7 @@ body {
 		font-size: 12px;
 		font-weight: 400;
 		line-height: 1.6;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 }
 
@@ -178,7 +178,7 @@ body {
 		font-size: 14px;
 		font-weight: 400;
 		line-height: 1.8;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 	}
 
 	.link:hover .text {
@@ -186,8 +186,8 @@ body {
 	}
 
 	&.is-active .text {
-		background-color: var(--or-bg-surface);
-		color: var(--or-text);
+		background-color: var(--or-surface-raised);
+		color: var(--or-fg-strong);
 	}
 }
 
@@ -207,19 +207,19 @@ body {
 	margin: 0 0 20px;
 	font-size: 13px;
 	line-height: 1.6;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 }
 
 .vp-doc {
 	font-size: 16px;
 	line-height: 1.8;
-	color: var(--or-text-muted);
+	color: var(--or-fg-default);
 
 	h1,
 	h2,
 	h3,
 	h4 {
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 		font-weight: 600;
 		letter-spacing: 0;
 	}
@@ -255,12 +255,12 @@ body {
 	}
 
 	strong {
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 		font-weight: 600;
 	}
 
 	a {
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 		font-weight: 400;
 		text-decoration: underline;
 		text-underline-offset: 3px;
@@ -273,7 +273,7 @@ body {
 	:not(pre) > code {
 		padding: 0;
 		font-size: 14px;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	a > code {
@@ -295,7 +295,7 @@ body {
 
 	img {
 		border-radius: var(--or-radius);
-		background-color: var(--or-bg-panel);
+		background-color: var(--or-surface-panel);
 	}
 
 	figure {
@@ -325,13 +325,13 @@ body {
 	th,
 	td {
 		border: none;
-		border-bottom: 1px solid var(--or-bg-panel);
+		border-bottom: 1px solid var(--or-surface-panel);
 		padding: 10px 14px;
 	}
 
 	th {
-		background-color: var(--or-bg-panel);
-		color: var(--or-text-dim);
+		background-color: var(--or-surface-panel);
+		color: var(--or-fg-subtle);
 		font-weight: 400;
 		font-size: 14px;
 		text-align: left;
@@ -345,13 +345,13 @@ body {
 		border: none;
 		border-radius: var(--or-radius);
 		padding: 14px 18px;
-		background-color: var(--or-bg-panel);
-		color: var(--or-text-muted);
+		background-color: var(--or-surface-panel);
+		color: var(--or-fg-default);
 		line-height: 1.8;
 
 		.custom-block-title {
 			font-weight: 600;
-			color: var(--or-text);
+			color: var(--or-fg-strong);
 		}
 
 		p {
@@ -359,7 +359,7 @@ body {
 		}
 
 		a {
-			color: var(--or-text);
+			color: var(--or-fg-strong);
 		}
 
 		&.danger .custom-block-title {
@@ -386,17 +386,17 @@ body {
 	border: none !important;
 	border-radius: var(--or-radius) !important;
 	padding: 14px 18px !important;
-	background-color: var(--or-bg-panel);
+	background-color: var(--or-surface-panel);
 
 	.desc {
 		font-size: 12px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	.title {
 		font-size: 16px;
 		font-weight: 400;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&:hover .title {
@@ -414,7 +414,7 @@ body {
 	.outline-title {
 		font-size: 12px;
 		font-weight: 400;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	.outline-marker {
@@ -423,7 +423,7 @@ body {
 
 	.outline-link {
 		font-size: 13px;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 
 		&:hover,
 		&.active {
@@ -442,13 +442,13 @@ body {
 	min-height: 44px;
 	padding: 0 22px;
 	border-radius: var(--or-radius);
-	background-color: var(--or-bg-surface);
-	color: var(--or-text);
+	background-color: var(--or-surface-raised);
+	color: var(--or-fg-strong);
 	font-size: 15px;
 	text-decoration: none;
 
 	&:hover {
-		background-color: var(--or-bg-active);
+		background-color: var(--or-selected);
 	}
 
 	&--primary {
@@ -457,7 +457,7 @@ body {
 		font-weight: 600;
 
 		&:hover {
-			background-color: var(--or-text);
+			background-color: var(--or-fg-strong);
 		}
 	}
 }
@@ -472,7 +472,7 @@ body {
 	padding: 0 32px;
 
 	a {
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	a:hover {
@@ -505,20 +505,20 @@ body {
 		font-size: 44px;
 		line-height: 1.35;
 		font-weight: 600;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__lead {
 		margin: 0;
 		font-size: 20px;
 		line-height: 1.7;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__desc {
 		margin: 0;
 		font-size: 16px;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 	}
 
 	&__actions {
@@ -539,7 +539,7 @@ body {
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 		text-decoration: none;
 
 		&:hover {
@@ -549,7 +549,7 @@ body {
 
 	&__version {
 		font-family: var(--or-font-family-mono);
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__figure {
@@ -562,7 +562,7 @@ body {
 			aspect-ratio: 16 / 9;
 			object-fit: cover;
 			border-radius: var(--or-radius);
-			background-color: var(--or-bg-panel);
+			background-color: var(--or-surface-panel);
 		}
 	}
 
@@ -577,7 +577,7 @@ body {
 		margin: 0;
 		font-size: 28px;
 		font-weight: 600;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__features {
@@ -589,14 +589,14 @@ body {
 			margin: 0 0 6px;
 			font-size: 18px;
 			font-weight: 600;
-			color: var(--or-text);
+			color: var(--or-fg-strong);
 		}
 
 		p {
 			margin: 0;
 			font-size: 15px;
 			line-height: 1.8;
-			color: var(--or-text-muted);
+			color: var(--or-fg-default);
 		}
 	}
 
@@ -620,18 +620,18 @@ body {
 		text-decoration: none;
 
 		&:hover img {
-			outline: 1px solid var(--or-text-dim);
+			outline: 1px solid var(--or-fg-subtle);
 		}
 	}
 
 	&__example-caption {
 		font-size: 14px;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__example-open {
 		font-size: 13px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	&__more {
@@ -639,7 +639,7 @@ body {
 		font-size: 15px;
 
 		a {
-			color: var(--or-text);
+			color: var(--or-fg-strong);
 			text-underline-offset: 3px;
 		}
 	}
@@ -660,7 +660,7 @@ body {
 
 .or-footer {
 	margin-top: 112px;
-	background-color: var(--or-bg-panel);
+	background-color: var(--or-surface-panel);
 	font-size: 14px;
 
 	&__inner {
@@ -674,7 +674,7 @@ body {
 	}
 
 	a {
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 		text-decoration: none;
 
 		&:hover {
@@ -683,7 +683,7 @@ body {
 	}
 
 	&__name {
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__spacer {
@@ -692,7 +692,7 @@ body {
 
 	&__license {
 		font-size: 13px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 }
 
@@ -719,16 +719,16 @@ body {
 	&__box {
 		padding: 14px 16px;
 		border-radius: var(--or-radius);
-		background-color: var(--or-bg-panel);
+		background-color: var(--or-surface-panel);
 
 		&--files {
-			outline: 1px solid var(--or-bg-surface);
+			outline: 1px solid var(--or-surface-raised);
 		}
 	}
 
 	.or-flow__name {
 		margin: 0 0 4px;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 		font-size: 15px;
 		line-height: 1.6;
 	}
@@ -737,7 +737,7 @@ body {
 		margin: 0;
 		font-size: 13px;
 		line-height: 1.6;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 	}
 
 	&__arrow {
@@ -746,7 +746,7 @@ body {
 		justify-content: center;
 		align-items: center;
 		gap: 4px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 		font-size: 18px;
 		line-height: 1.4;
 
@@ -783,7 +783,7 @@ body {
 }
 
 .vp-doc .or-button {
-	color: var(--or-text);
+	color: var(--or-fg-strong);
 
 	&--primary,
 	&--primary:hover {
@@ -828,42 +828,42 @@ body {
 		}
 
 		a:hover img {
-			outline: 1px solid var(--or-text-dim);
+			outline: 1px solid var(--or-fg-subtle);
 		}
 	}
 
 	&__title {
 		font-size: 14px;
 		line-height: 1.5;
-		color: var(--or-text);
+		color: var(--or-fg-strong);
 	}
 
 	&__description {
 		font-size: 13px;
 		line-height: 1.6;
-		color: var(--or-text-muted);
+		color: var(--or-fg-default);
 	}
 
 	&__related {
 		font-size: 13px;
 		line-height: 1.6;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 
 		a {
-			color: var(--or-text-muted);
+			color: var(--or-fg-default);
 
 			&:hover {
-				color: var(--or-text);
+				color: var(--or-fg-strong);
 			}
 		}
 	}
 
 	&__open {
 		font-size: 13px;
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 
 		&:hover {
-			color: var(--or-text);
+			color: var(--or-fg-strong);
 		}
 	}
 

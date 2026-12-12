@@ -107,13 +107,13 @@ export const laneGridStyle = ( viewStart: number, pxPerBeat: number, barStep: nu
 
 	const offsetPx = - viewStart * pxPerBeat;
 
-	const backgroundImage = [ "linear-gradient(to right, var(--or-bg-hover) 1px, transparent 1px)" ];
+	const backgroundImage = [ "linear-gradient(to right, var(--or-hover) 1px, transparent 1px)" ];
 	const backgroundSize = [ `${barStep * pxPerBeat}px 100%` ];
 	const backgroundPosition = [ `${offsetPx}px 0` ];
 
 	if ( beatStep > 0 ) {
 
-		backgroundImage.push( "linear-gradient(to right, var(--or-bg-active) 1px, transparent 1px)" );
+		backgroundImage.push( "linear-gradient(to right, var(--or-selected) 1px, transparent 1px)" );
 		backgroundSize.push( `${beatStep * pxPerBeat}px 100%` );
 		backgroundPosition.push( `${offsetPx}px 0` );
 

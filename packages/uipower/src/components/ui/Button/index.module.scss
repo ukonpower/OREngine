@@ -1,0 +1,59 @@
+// 幅は親が決める（全幅にしたい親は flex / grid で伸ばす）
+.button {
+	height: 100%;
+	background-color: var(--or-surface-raised);
+	border-radius: var(--or-radius);
+	padding: var(--or-btn-padding);
+	margin-bottom: 1px;
+	font-size: inherit;
+
+	&:hover:not(:disabled) {
+		background-color: var(--or-hover);
+	}
+
+	// 選ばれている見た目は default だけに付け、ほかの種類の色と混ざらないようにする
+	&[data-variant="default"][data-active="true"] {
+		background-color: var(--or-hover);
+		color: var(--or-fg-strong);
+	}
+
+	&[data-variant="primary"] {
+		background-color: var(--or-accent);
+		color: var(--or-accent-ink);
+
+		&:hover:not(:disabled) {
+			background-color: var(--or-accent-hover);
+		}
+	}
+
+	&[data-variant="danger"] {
+		color: var(--or-accent-danger);
+	}
+
+	// 赤で塗るのは確定のボタンだけにして、入口の danger（文字だけ赤）より強く見せる
+	&[data-variant="dangerSolid"] {
+		background-color: var(--or-accent-danger);
+		color: var(--or-accent-ink);
+
+		&:hover:not(:disabled) {
+			background-color: color-mix(in srgb, var(--or-accent-danger) 85%, var(--or-surface-raised));
+		}
+	}
+
+	// 中身（アイコン）を中央に置いた正方形。一辺はリストの行の高さに揃える
+	&[data-square="true"] {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: var(--or-list-row-height);
+		height: var(--or-list-row-height);
+		padding: 0;
+	}
+
+	// 無効のときは variant によらず default の無効の見た目にする
+	&:disabled {
+		background-color: var(--or-surface-raised);
+		color: var(--or-fg-disabled);
+		cursor: default;
+	}
+}

@@ -1,0 +1,53 @@
+// ふだんは地なし。タブの列の地（--or-surface-raised）の上に乗せる
+.toolButton {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: var(--or-tool-height);
+	height: var(--or-tool-height);
+	border-radius: var(--or-radius);
+	color: var(--or-fg-default);
+
+	&[data-labeled="true"] {
+		width: auto;
+		gap: 4px;
+		padding: 0 4px;
+	}
+
+	&:hover:not(:disabled) {
+		background-color: var(--or-hover);
+	}
+
+	// ホバーより後に置き、選んでいるものはホバー中も選んでいる見た目を保つ
+	&[data-active="true"] {
+		background-color: var(--or-selected);
+		color: var(--or-fg-strong);
+	}
+
+	&:disabled {
+		color: var(--or-fg-disabled);
+		cursor: default;
+	}
+}
+
+// アイコンは渡された大きさに関わらず 12px の箱に収める（SP で高さが変わっても同じ大きさ）
+.icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	width: 12px;
+	height: 12px;
+
+	svg {
+		width: 100%;
+		height: 100%;
+	}
+}
+
+.label {
+	font-size: var(--or-font-xs);
+	line-height: 1;
+	white-space: nowrap;
+}

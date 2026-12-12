@@ -1,0 +1,56 @@
+@use './tokens';
+
+* {
+	margin: 0;
+	box-sizing: border-box;
+	user-select: none;
+
+	&::-webkit-scrollbar {
+		width: 5px;
+		height: 5px;
+	}
+
+	&::-webkit-scrollbar-track {
+		background-color: var(--or-surface-panel);
+	}
+
+	&::-webkit-scrollbar-thumb {
+		background-color: var(--or-selected);
+	}
+
+	&::-webkit-scrollbar-corner {
+		background-color: transparent;
+	}
+}
+
+// タブを長押ししている間（hooks/useTabLongPress.ts が <html> に付ける属性）は、利用側が user-select: text にした所も含めて選べなくする。
+// iOS は押した要素が選べなくても近くの文字を選び始めるため
+[data-or-touch-hold] * {
+	-webkit-user-select: none !important;
+	user-select: none !important;
+}
+
+html,
+body {
+	background-color: var(--or-surface-sunken);
+	color: var(--or-fg-strong);
+	font-size: var(--or-font-sm);
+	width: 100%;
+	font-family: var(--or-font-family);
+}
+
+select:focus {
+	outline: var(--or-focus) 1px solid;
+}
+
+input:focus {
+	outline: var(--or-focus) 1px solid;
+}
+
+button {
+	background-color: transparent;
+	color: var(--or-fg-strong);
+	border: none;
+	padding: 0;
+	cursor: pointer;
+}

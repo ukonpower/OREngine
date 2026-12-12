@@ -5,11 +5,54 @@
   "description": "React だけに依存するエディタ向け UI プリミティブとデザイントークン",
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./styles/*": "./styles/*"
+    ".": "./src/index.ts",
+    "./styles/*": "./src/styles/*"
+  },
+  "scripts": {
+    "build": "vite build",
+    "storybook:dev": "storybook dev -p 6016",
+    "storybook:build": "storybook build",
+    "demo:dev": "vite -c demo/vite.config.ts",
+    "demo:build": "vite build -c demo/vite.config.ts",
+    "pages:build": "npm run demo:build && storybook build -o site/storybook",
+    "vrt": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts",
+    "vrt:update": "npm run storybook:build && playwright test -c tests/vrt/playwright.config.ts --update-snapshots",
+    "lint": "eslint --fix",
+    "lint:check": "eslint --max-warnings 0",
+    "typecheck": "tsc --noEmit && find src -name '*.scss' | xargs -I{} sass --no-source-map --quiet {} /dev/null",
+    "check": "npm run lint:check && npm run typecheck && npm run test",
+    "test": "vitest run tests/unit"
   },
   "peerDependencies": {
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
+  },
+  "devDependencies": {
+    "@eslint/compat": "^2.1.0",
+    "@eslint/eslintrc": "^3.2.0",
+    "@eslint/js": "^9.15.0",
+    "@playwright/test": "^1.62.1",
+    "@storybook/react-vite": "^10.5.7",
+    "@types/node": "^24.13.3",
+    "@types/react": "^19.2.18",
+    "@types/react-dom": "^19.2.4",
+    "@typescript-eslint/eslint-plugin": "^8.12.2",
+    "@typescript-eslint/parser": "^8.12.2",
+    "@vitejs/plugin-react": "^6.0.1",
+    "eslint": "^9.14.0",
+    "eslint-config-mdcs": "^5.0.0",
+    "eslint-import-resolver-typescript": "^4.4.5",
+    "eslint-plugin-boundaries": "^7.0.2",
+    "eslint-plugin-import": "^2.31.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.11.0",
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8",
+    "sass-embedded": "^1.80.6",
+    "storybook": "^10.5.7",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.3",
+    "vite": "^8.0.10",
+    "vitest": "^5.1.0"
   }
 }

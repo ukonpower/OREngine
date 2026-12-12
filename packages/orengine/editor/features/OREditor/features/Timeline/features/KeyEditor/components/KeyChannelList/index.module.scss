@@ -3,7 +3,7 @@
 	flex-direction: column;
 	width: 100%;
 	height: 100%;
-	background-color: var(--or-bg-panel);
+	background-color: var(--or-surface-panel);
 }
 
 // 右のタイムラインの目盛りの段と同じ高さ・色で1本の帯にする（TimelineScale の .band）。キーの行はこの下から始まる。
@@ -15,7 +15,7 @@
 	padding-bottom: 1px;
 	height: var(--or-list-row-height);
 	background-color: var(--or-timeline-ruler);
-	box-shadow: inset 0 -1px var(--or-bg-base);
+	box-shadow: inset 0 -1px var(--or-surface-sunken);
 }
 
 .list {
@@ -26,7 +26,7 @@
 
 .empty {
 	padding: var(--or-space);
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 }
 
 // 右のキーの行と同じ高さにそろえる（KeyDopeSheet の .row）
@@ -41,7 +41,7 @@
 	cursor: pointer;
 
 	&[data-depth="0"] {
-		background-color: var(--or-bg-surface);
+		background-color: var(--or-surface-raised);
 	}
 
 	&[data-depth="1"] {
@@ -53,16 +53,16 @@
 	}
 
 	&[data-active="true"] {
-		background-color: var(--or-bg-active);
+		background-color: var(--or-selected);
 	}
 
 	// Blender で付けたキーフレームの行。キーを見せるだけで編集できないことを、暗い文字で示す
 	&[data-readonly="true"] .label {
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 
 	&:hover {
-		background-color: var(--or-bg-hover);
+		background-color: var(--or-hover);
 	}
 }
 
@@ -74,7 +74,7 @@
 }
 
 .component {
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 }
 
 .label {
@@ -84,6 +84,6 @@
 
 .shared {
 	margin-left: auto;
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 }

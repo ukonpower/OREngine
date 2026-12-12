@@ -1,0 +1,8 @@
+// 高さは道具の列の 6 割
+.toolSeparator {
+	flex-shrink: 0;
+	width: 1px;
+	height: calc(var(--or-tool-height) * 0.6);
+	margin: 0 2px;
+	background-color: var(--or-fg-disabled);
+}

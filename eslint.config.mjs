@@ -26,7 +26,7 @@ const EDITOR_FEATURE_PUBLIC_API = {
 };
 
 export default [ {
-	ignores: [ "**/dist", "scripts/" ],
+	ignores: [ "**/dist", "scripts/", "packages/uipower/" ],
 }, ...fixupConfigRules( compat.extends(
 	"mdcs",
 	"eslint:recommended",

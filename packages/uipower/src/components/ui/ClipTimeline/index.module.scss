@@ -1,0 +1,161 @@
+// --x・--left・--width は index.tsx が表示範囲から計算して渡す（表示範囲の左端からの px）
+
+.timeline {
+	position: relative;
+	overflow: hidden;
+	min-width: 0;
+	user-select: none;
+	// SP で縦のスクロールはブラウザに任せ、横の動きだけを pointermove で受け取る
+	touch-action: pan-y;
+}
+
+/*-------------------------------
+	Labels
+-------------------------------*/
+
+// 名前の列を左に置くときの外枠。タイムラインは残りの幅に伸びる
+.withLabels {
+	display: flex;
+	min-width: 0;
+
+	.timeline {
+		flex: 1;
+	}
+}
+
+// トラックの名前の列。--label-width・--indent は index.tsx が渡す
+.labels {
+	flex-shrink: 0;
+	width: var(--label-width);
+	user-select: none;
+
+	// 目盛りの段と同じ高さ・地にして、行をそろえる
+	&_ruler {
+		height: var(--or-list-row-height);
+		background-color: var(--or-timeline-ruler);
+	}
+
+	&_item {
+		height: var(--or-list-row-height);
+		padding: 0 var(--or-space) 0 calc(var(--or-space) + var(--indent));
+		overflow: hidden;
+		color: var(--or-fg-default);
+		font-size: var(--or-font-sm);
+		line-height: var(--or-list-row-height);
+		white-space: nowrap;
+		text-overflow: ellipsis;
+	}
+}
+
+/*-------------------------------
+	Ruler
+-------------------------------*/
+
+// 目盛りの段。左に並べる一覧（ListItem）と行がそろうよう、高さは一覧の行に合わせる
+.ruler {
+	position: relative;
+	height: var(--or-list-row-height);
+	background-color: var(--or-timeline-ruler);
+	cursor: ew-resize;
+
+	// 数字は目盛りの位置から右へ書く。目盛りの位置は下端の短い線で示す
+	&_tick {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: var(--x);
+		display: flex;
+		align-items: center;
+		padding-left: 3px;
+		color: var(--or-fg-subtle);
+		font-size: var(--or-font-xs);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+
+		&::before {
+			content: "";
+			position: absolute;
+			bottom: 0;
+			left: 0;
+			width: 1px;
+			height: 4px;
+			background-color: var(--or-fg-subtle);
+		}
+	}
+}
+
+/*-------------------------------
+	Track
+-------------------------------*/
+
+.track {
+	position: relative;
+	height: var(--or-list-row-height);
+}
+
+// 帯。上下に隙間をあけて、隣の行の帯と離す
+.clip {
+	position: absolute;
+	top: 2px;
+	bottom: 2px;
+	left: var(--left);
+	width: var(--width);
+	display: flex;
+	align-items: center;
+	overflow: hidden;
+	border-radius: var(--or-radius);
+	background-color: var(--or-hover);
+	cursor: grab;
+
+	&[data-movable="false"] {
+		cursor: default;
+	}
+
+	// 枠は内側に描き、選んでも帯の大きさを変えない
+	&[data-selected="true"] {
+		box-shadow: inset 0 0 0 1px var(--or-accent);
+	}
+
+	// つまみと重ならないよう、つまみの幅より広く左右をあける
+	&_label {
+		min-width: 0;
+		padding: 0 calc(var(--or-space) * 2);
+		overflow: hidden;
+		color: var(--or-fg-default);
+		font-size: var(--or-font-xs);
+		white-space: nowrap;
+	}
+
+	&_handle {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 6px;
+		background-color: var(--or-accent);
+		cursor: col-resize;
+
+		&[data-edge="start"] {
+			left: 0;
+		}
+
+		&[data-edge="end"] {
+			right: 0;
+		}
+	}
+}
+
+/*-------------------------------
+	Playhead
+-------------------------------*/
+
+// 再生位置の線。目盛りの上端からトラックの下端まで通す
+.playhead {
+	position: absolute;
+	top: 0;
+	bottom: 0;
+	left: var(--x);
+	z-index: var(--or-z-content);
+	width: 1px;
+	background-color: var(--or-fg-strong);
+	pointer-events: none;
+}

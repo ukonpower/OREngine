@@ -6,13 +6,13 @@
 		width: 100%;
 		height: 48px;
 		border-radius: var(--or-radius);
-		background: var(--or-bg-surface);
+		background: var(--or-surface-raised);
 		cursor: ew-resize;
 		touch-action: none;
 	}
 
 	&_value {
 		font-size: var(--or-font-xs);
-		color: var(--or-text-dim);
+		color: var(--or-fg-subtle);
 	}
 }

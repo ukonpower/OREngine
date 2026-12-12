@@ -1,14 +1,13 @@
 import { defineConfig } from 'vite';
 
-// uipower を単独でビルドする設定。ホストの vite 設定（エイリアス・sass の loadPaths）を使わずに
-// ビルドが通ることで、uipower がリポジトリの他の場所へ暗黙に依存していないことを確かめる
+// uipower をライブラリとしてビルドする設定。利用側は今は src を直接読むので、
+// このビルドは「エイリアスや sass の loadPaths 無しで通るか」の検証を兼ねている
 export default defineConfig( {
-	root: import.meta.dirname,
 	build: {
 		outDir: 'dist',
 		emptyOutDir: true,
 		lib: {
-			entry: 'index.ts',
+			entry: 'src/index.ts',
 			formats: [ 'es' ],
 			fileName: 'uipower',
 			cssFileName: 'uipower',

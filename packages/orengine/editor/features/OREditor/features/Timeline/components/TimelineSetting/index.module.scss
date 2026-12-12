@@ -8,8 +8,8 @@
 	overflow: hidden;
 	padding: var(--or-space);
 	font-size: var(--or-font-sm);
-	background-color: var(--or-bg-panel);
-	border-bottom: 2px solid var(--or-bg-surface);
+	background-color: var(--or-surface-panel);
+	border-bottom: 2px solid var(--or-surface-raised);
 }
 
 .field {
@@ -20,7 +20,7 @@
 }
 
 .name {
-	color: var(--or-text-dim);
+	color: var(--or-fg-subtle);
 	font-size: var(--or-font-xs);
 	white-space: nowrap;
 }

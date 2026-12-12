@@ -1,0 +1,29 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat( auto-fill, minmax( 72px, 1fr ) );
+	gap: var(--or-space);
+}
+
+.cell {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 4px;
+	padding: var(--or-space);
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-raised);
+}
+
+// CrossIcon / CheckIcon は親の大きさいっぱいに描かれるので、枠側で寸法を決める（icons.stories.tsx と同じ 24px）
+.icon {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 24px;
+	height: 24px;
+}
+
+.label {
+	font-size: var(--or-font-xs);
+	color: var(--or-fg-default);
+}

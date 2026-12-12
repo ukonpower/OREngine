@@ -55,7 +55,7 @@ export const NumberScope = ( { value, beginEdit, target, path, opt }: FieldUIPro
 		const center = ( max + min ) / 2;
 
 		ctx.clearRect( 0, 0, width, height );
-		ctx.strokeStyle = getComputedStyle( canvas ).getPropertyValue( '--or-text' );
+		ctx.strokeStyle = getComputedStyle( canvas ).getPropertyValue( '--or-fg-strong' );
 		ctx.lineWidth = window.devicePixelRatio;
 		ctx.beginPath();
 

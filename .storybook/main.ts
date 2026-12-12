@@ -2,7 +2,6 @@ import type { StorybookConfig } from '@storybook/react-vite';
 
 const config: StorybookConfig = {
 	stories: [
-		'../packages/uipower/**/*.stories.@(ts|tsx)',
 		'../packages/orengine/editor/**/*.stories.@(ts|tsx)',
 	],
 	addons: [],

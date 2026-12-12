@@ -1,0 +1,43 @@
+// スクロールバーの分の幅を常に空けておく。出たり消えたりで幅が変わると列の数が揺れるため
+.thumbnailGrid {
+	width: 100%;
+	height: 100%;
+	overflow-y: auto;
+	scrollbar-gutter: stable;
+	-webkit-overflow-scrolling: touch;
+}
+
+.content {
+	position: relative;
+}
+
+.rows {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+.row {
+	display: grid;
+}
+
+// 余白は上下左右で同じ幅にする。そうすると中の枚の高さが「幅＋キャプションの行」のまま行に収まる
+.cell {
+	min-width: 0;
+	padding: calc(var(--or-space) / 2);
+	cursor: pointer;
+}
+
+// 並べ替えで動かしている枚。元の場所に薄く残して、どれを動かしているかを見せる
+.cell[data-dragging="true"] {
+	opacity: 0.4;
+}
+
+// 差し込む位置の印。フォーカス枠と同じ色の縦線を、列の境目に置く
+.marker {
+	position: absolute;
+	z-index: var(--or-z-content);
+	border-radius: 1px;
+	background-color: var(--or-focus);
+	pointer-events: none;
+}

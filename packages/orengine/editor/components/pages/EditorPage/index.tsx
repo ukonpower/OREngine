@@ -8,8 +8,8 @@ import { OREditor, type FieldUIDefinition, type PanelDefinition, type SceneSelec
 import { OREngineProvider } from "../../../features/OREngine/providers/OREngineProvider";
 import { AGENT_SCENE_PARAM } from "../../../lib/AgentBridge/Protocol";
 
-import "uipower/styles/fonts.css";
 import "uipower/styles/style.scss";
+import "../../../styles/fonts.css";
 import "../../../styles/tokens.scss";
 
 export interface EditorPageProps {

@@ -1,0 +1,65 @@
+// 重ねている間の見た目。枠だけのときと children に重ねるときで同じにする
+@mixin drag-state {
+	&[data-state="over"] {
+		background-color: var(--or-drop-zone);
+		border: 1px solid var(--or-drop-zone-border);
+	}
+
+	&[data-state="reject"] {
+		background-color: var(--or-drop-zone);
+		border: 1px solid var(--or-accent-danger);
+		color: var(--or-accent-danger);
+	}
+}
+
+// children が無いときの枠。大きさは置く場所が決める（親いっぱいに伸びる）
+.dropZone {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: var(--or-space);
+	width: 100%;
+	height: 100%;
+	padding: var(--or-space);
+	border: 1px dashed var(--or-fg-disabled);
+	border-radius: var(--or-radius);
+	color: var(--or-fg-default);
+	text-align: center;
+
+	@include drag-state;
+}
+
+.label {
+	overflow-wrap: anywhere;
+}
+
+.hint {
+	color: var(--or-fg-subtle);
+	font-size: var(--or-font-xs);
+	overflow-wrap: anywhere;
+}
+
+// children があるときの包み。重ねる label の位置の基準になる
+.container {
+	position: relative;
+	width: 100%;
+	height: 100%;
+}
+
+// 重ねている間だけ children の上に出す。ポインタを拾うと dragleave が余計に届くので拾わない
+.overlay {
+	position: absolute;
+	inset: 0;
+	z-index: var(--or-z-popover);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: var(--or-space);
+	border-radius: var(--or-radius);
+	color: var(--or-fg-strong);
+	text-align: center;
+	pointer-events: none;
+
+	@include drag-state;
+}

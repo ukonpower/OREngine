@@ -26,7 +26,7 @@
     "./glpower": "./packages/glpower/index.ts",
     "./mathpower": "./packages/mathpower/index.ts",
     "./basepower": "./packages/basepower/index.ts",
-    "./uipower": "./packages/uipower/index.ts",
+    "./uipower": "./packages/uipower/src/index.ts",
     "./player": "./packages/orengine/player/index.ts",
     "./package.json": "./package.json"
   },
@@ -35,7 +35,6 @@
     "wgpu": "ORENGINE_PROJECT=${ORENGINE_PROJECT:-demo-webgpu} npm run dev",
     "player:build": "node scripts/cli/bin.js build --project \"${ORENGINE_PROJECT:-demo-webgl}\"",
     "editor:build": "node scripts/cli/bin.js build --editor --project \"${ORENGINE_PROJECT:-demo-webgl}\"",
-    "uipower:build": "tsc -p packages/uipower && vite build -c packages/uipower/vite.config.ts",
     "storybook:dev": "storybook dev -p 6006",
     "storybook:build": "storybook build",
     "docs:dev": "vitepress dev docs --host",
@@ -45,7 +44,7 @@
     "scene-shots": "playwright test -c tests/scene-shots/playwright.config.ts",
     "render-correctness": "playwright test -c tests/render-correctness/playwright.config.ts",
     "lint": "eslint \"**/*.{ts,tsx}\" --report-unused-disable-directives --max-warnings 0",
-    "typecheck": "tsc --noEmit && find packages -name '*.scss' | xargs -I{} sass --load-path=packages/uipower --no-source-map --quiet {} /dev/null"
+    "typecheck": "tsc --noEmit && find packages -name '*.scss' -not -path 'packages/uipower/*' | xargs -I{} sass --load-path=packages/uipower/src --no-source-map --quiet {} /dev/null"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",

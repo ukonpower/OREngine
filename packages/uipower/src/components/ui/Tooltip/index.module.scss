@@ -1,0 +1,19 @@
+// 対象を包むだけの箱。中身の大きさのままにして、並びを変えない
+.tooltip {
+	display: inline-flex;
+}
+
+// メニューと同じ浮いて出る面。モーダルの中の対象にも付けるので、いちばん手前の層に置く
+.bubble {
+	z-index: var(--or-z-menu);
+	max-width: 240px;
+	padding: var(--or-space) 8px;
+	border: 1px solid var(--or-surface-raised);
+	border-radius: var(--or-radius);
+	background-color: var(--or-surface-overlay);
+	color: var(--or-fg-default);
+	font-size: var(--or-font-xs);
+	line-height: 1.6;
+	// 説明の上にポインタが乗っても、下の対象から外れたことにしない
+	pointer-events: none;
+}

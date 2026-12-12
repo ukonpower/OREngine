@@ -1,0 +1,98 @@
+// 地は塗らず、置いた先の地をそのまま見せる
+.screenHeader {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--or-space);
+	height: var(--or-screen-header-height);
+	padding: 0 var(--or-space);
+}
+
+.logo {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+}
+
+.start {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+}
+
+// 幅は中身によらず残りの幅いっぱいにする。この幅を使える幅として測る
+.trail {
+	position: relative;
+	display: flex;
+	flex: 1 1 0;
+	align-items: center;
+	gap: var(--or-space);
+	min-width: 0;
+	overflow: hidden;
+	font-size: var(--or-font-sm);
+	white-space: nowrap;
+}
+
+.item {
+	flex-shrink: 0;
+	color: var(--or-fg-subtle);
+	font: inherit;
+
+	&[data-clickable="true"] {
+		cursor: pointer;
+
+		&:hover {
+			color: var(--or-fg-default);
+		}
+	}
+
+	// 今いる階層。押せない
+	&[data-current="true"] {
+		color: var(--or-fg-strong);
+	}
+
+	// 先頭・「…」・末尾だけでも入らないときに末尾を縮める
+	&[data-shrink="true"] {
+		flex-shrink: 1;
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+}
+
+.separator {
+	flex-shrink: 0;
+	color: var(--or-fg-disabled);
+}
+
+// 項目の幅を測るための見えない行。表示中の並びと同じ文字の大きさと間隔にする
+.measure {
+	position: absolute;
+	left: 0;
+	top: 0;
+	display: flex;
+	gap: var(--or-space);
+	width: max-content;
+	visibility: hidden;
+	pointer-events: none;
+}
+
+.end {
+	display: flex;
+	flex-shrink: 0;
+	align-items: center;
+	gap: var(--or-space);
+}
+
+// 「…」のメニューを浮かせる層。Popover と同じく最前面に置く
+.menuLayer {
+	position: fixed;
+	inset: 0;
+	z-index: var(--or-z-menu);
+}
+
+// 外側のクリックを拾う透明な面。メニューは DOM 順で後ろなのでこの上に乗る
+.menuBackdrop {
+	position: absolute;
+	inset: 0;
+}

@@ -14,13 +14,13 @@
 	flex-shrink: 0;
 	padding: 2px 6px;
 	border-radius: var(--or-radius);
-	background-color: var(--or-bg-surface);
+	background-color: var(--or-surface-raised);
 	border: none;
-	color: var(--or-text-muted);
+	color: var(--or-fg-default);
 	font-size: var(--or-input-font-size);
 	cursor: pointer;
 
 	&:hover {
-		background-color: var(--or-bg-hover);
+		background-color: var(--or-hover);
 	}
 }
