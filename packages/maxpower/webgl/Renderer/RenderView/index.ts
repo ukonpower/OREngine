@@ -168,7 +168,7 @@ export class RenderView implements RenderViewContract {
 
 		this.pipelinePostProcess.setMotionBlurPower( config.motionBlurPower ?? 1 );
 		this.pipelinePostProcess.setExposure( config.exposure ?? 0 );
-		this.pipelinePostProcess.setAutoExposure( config.autoExposure ?? false, config.autoExposureSpeed ?? 2, config.autoExposureMin ?? - 6, config.autoExposureMax ?? 6 );
+		this.pipelinePostProcess.setAutoExposure( config.autoExposure ?? false, config.autoExposureSpeedUp ?? 3, config.autoExposureSpeedDown ?? 1, config.autoExposureMin ?? - 6, config.autoExposureMax ?? 6 );
 		this.pipelinePostProcess.setToneMap( config.toneMap ?? true, config.toneMapType ?? 'aces' );
 		this.pipelinePostProcess.setBloomParams( config.bloomThreshold ?? 1, config.bloomBrightness ?? 0.1 );
 

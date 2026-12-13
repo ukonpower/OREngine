@@ -397,9 +397,15 @@ export class Renderer extends Serializable implements RendererContract {
 
 		} );
 
-		exposure.field( 'speed', () => this.pipelineConfig.autoExposureSpeed ?? 2, ( v: number ) => {
+		exposure.field( 'speedUp', () => this.pipelineConfig.autoExposureSpeedUp ?? 3, ( v: number ) => {
 
-			this.applyPipelineConfig( { autoExposureSpeed: v } );
+			this.applyPipelineConfig( { autoExposureSpeedUp: v } );
+
+		}, { step: 0.1, min: 0 } );
+
+		exposure.field( 'speedDown', () => this.pipelineConfig.autoExposureSpeedDown ?? 1, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureSpeedDown: v } );
 
 		}, { step: 0.1, min: 0 } );
 

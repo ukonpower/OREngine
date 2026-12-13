@@ -62,8 +62,8 @@ export type PostProcessPassParam = {
 	fixedSize?: [ number, number ];
 	// 自分の出力を次のパスへ流さない（別の入力として名指しで使われるパス）
 	passThrough?: boolean;
-	// 指定すると描画先を2枚持ち、前フレームの結果をこの名前の入力として受け取る
-	pingPong?: string;
+	// 指定すると描画先を2枚持ち、前フレームの結果をこの名前の入力として受け取る（rgba32float の描画先なら filterable: false で宣言する）
+	pingPong?: PassInput;
 	// group2 にライト（uniform + シャドウマップ）を足す
 	lights?: GPUBindGroupLayout;
 	enabled?: boolean;
@@ -114,9 +114,9 @@ export class PostProcessPass {
 
 		this._wgsl = param.wgsl;
 		this._format = param.format || SCENE_FORMAT;
-		this._pingPong = param.pingPong || null;
+		this._pingPong = param.pingPong ? ( typeof param.pingPong == 'string' ? param.pingPong : param.pingPong.name ) : null;
 		this._lightLayout = param.lights || null;
-		const inputs: PassInput[] = ( param.inputs || [ BACK_BUFFER ] ).concat( this._pingPong ? [ this._pingPong ] : [] );
+		const inputs: PassInput[] = ( param.inputs || [ BACK_BUFFER ] ).concat( param.pingPong ? [ param.pingPong ] : [] );
 
 		this._inputNames = inputs.map( ( input ) => typeof input == 'string' ? input : input.name );
 		this._filterable = inputs.map( ( input ) => typeof input == 'string' ? true : input.filterable );

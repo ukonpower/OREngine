@@ -68,7 +68,6 @@ export class PipelinePostProcess {
 	private _exposureTargets: GLP.GLPowerFrameBuffer[];
 	private _luminancePasses: MXP.PostProcessPass[];
 	private _autoExposure: boolean;
-	private _autoExposureSpeed: number;
 	private _autoExposureParams: MTP.Vector;
 	// このビューで前に描いたときのタイムラインの時刻。続けて進んだときだけ露出を寄せる
 	private _prevTimeCode: number | undefined;
@@ -110,8 +109,15 @@ export class PipelinePostProcess {
 
 		}
 
-		const autoExposureParams = new MTP.Vector( 1, - 6, 6 );
-		const exposureTargets = [ createHdrTarget( backend ).setSize( 1, 1 ), createHdrTarget( backend ).setSize( 1, 1 ) ];
+		const autoExposureParams = new MTP.Vector( - 1, - 6, 6 );
+
+		// EV は 32bit で持つ（16bit だと目標の近くで1フレームの変化が丸めで消え、寄り切らずに止まる）。
+		// RGBA32F は LINEAR で引けない（テクスチャが不完全になる）ので NEAREST のまま texelFetch で読む
+		const createExposureTarget = () => backend.createFrameBuffer().setTexture( [
+			backend.createTexture().setting( { type: GL.FLOAT, internalFormat: GL.RGBA32F, format: GL.RGBA } ),
+		] ).setSize( 1, 1 );
+
+		const exposureTargets = [ createExposureTarget(), createExposureTarget() ];
 
 		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、チェーンの先頭で書く
 		const exposure = new MXP.PostProcessPass( backend, {
@@ -133,6 +139,10 @@ export class PipelinePostProcess {
 				uAutoExposure: {
 					value: autoExposureParams,
 					type: '3fv'
+				},
+				uAutoExposureSpeed: {
+					value: new MTP.Vector( 3, 1 ),
+					type: '2fv'
 				},
 			},
 			renderTarget: exposureTargets[ 0 ],
@@ -439,7 +449,6 @@ export class PipelinePostProcess {
 		this._exposureTargets = exposureTargets;
 		this._luminancePasses = luminancePasses;
 		this._autoExposure = false;
-		this._autoExposureSpeed = 2;
 		this._autoExposureParams = autoExposureParams;
 		this._prevTimeCode = undefined;
 		this._colorCollection = colorCollection;
@@ -463,14 +472,14 @@ export class PipelinePostProcess {
 
 	}
 
-	// 描画の前に呼び、自動露出を目標へ寄せる割合を決める。前に描いたときから時刻が timeDelta だけ進んだときだけ寄せ、
-	// それ以外（最初・シーク・一時停止・同じ時刻の描き直し）は目標へ合わせる
+	// 描画の前に呼び、自動露出を寄せる時間を決める。前に描いたときから時刻が timeDelta だけ進んだときだけ timeDelta だけ寄せ、
+	// それ以外（最初・シーク・一時停止・同じ時刻の描き直し）は負の値を渡して目標へ合わせる
 	public beforeRender( event: EntityUpdateEvent ): void {
 
 		const step = isTimeCodeStep( this._prevTimeCode, event );
 
 		this._prevTimeCode = event.timeCode;
-		this._autoExposureParams.x = step ? 1 - Math.exp( - this._autoExposureSpeed * event.timeDelta ) : 1;
+		this._autoExposureParams.x = step ? event.timeDelta : - 1;
 
 	}
 
@@ -570,9 +579,9 @@ export class PipelinePostProcess {
 	}
 
 	// 自動露出の設定。オン・オフは define（AUTO_EXPOSURE）が変わるのでシェーダーを作り直す
-	public setAutoExposure( enabled: boolean, speed: number, min: number, max: number ): void {
+	public setAutoExposure( enabled: boolean, speedUp: number, speedDown: number, min: number, max: number ): void {
 
-		this._autoExposureSpeed = speed;
+		( this._exposure.uniforms.uAutoExposureSpeed.value as MTP.Vector ).set( speedUp, speedDown );
 		this._autoExposureParams.y = min;
 		this._autoExposureParams.z = max;
 

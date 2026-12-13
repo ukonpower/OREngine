@@ -185,9 +185,15 @@ export class Renderer extends RenderCore implements RendererContract {
 
 		} );
 
-		exposure.field( "speed", () => this._pipelineConfig.autoExposureSpeed ?? 2, ( v: number ) => {
+		exposure.field( "speedUp", () => this._pipelineConfig.autoExposureSpeedUp ?? 3, ( v: number ) => {
 
-			this.applyPipelineConfig( { autoExposureSpeed: v } );
+			this.applyPipelineConfig( { autoExposureSpeedUp: v } );
+
+		}, { step: 0.1, min: 0 } );
+
+		exposure.field( "speedDown", () => this._pipelineConfig.autoExposureSpeedDown ?? 1, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureSpeedDown: v } );
 
 		}, { step: 0.1, min: 0 } );
 

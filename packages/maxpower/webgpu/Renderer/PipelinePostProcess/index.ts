@@ -115,7 +115,6 @@ export class PipelinePostProcess {
 
 	private _luminancePasses: PostProcessPass[];
 	private _exposure: PostProcessPass;
-	private _autoExposureSpeed: number;
 	// このビューで前に描いたときのタイムラインの時刻。続けて進んだときだけ露出を寄せる
 	private _prevTimeCode: number | undefined;
 	private _colorCollection: PostProcessPass;
@@ -254,21 +253,23 @@ export class PipelinePostProcess {
 		}
 
 		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、forward のあとの先頭で書く。
-		// 前フレームの EV から寄せるので、描画先を2枚持って入れ替える
+		// 前フレームの EV から寄せるので、描画先を2枚持って入れ替える。
+		// EV は 32bit で持つ（16bit だと目標の近くで1フレームの変化が丸めで消え、寄り切らずに止まる）
 		this._exposure = pass( {
 			name: 'exposure',
 			wgsl: exposureWgsl,
 			inputs: [ 'uLuminanceTex' ],
 			uniforms: {
 				uExposure: { value: 1, type: '1f' },
-				uAutoExposure: { value: new MTP.Vector( 1, - 6, 6, 0 ), type: '4fv' },
+				uAutoExposure: { value: new MTP.Vector( - 1, - 6, 6, 0 ), type: '4fv' },
+				uAutoExposureSpeed: { value: new MTP.Vector( 3, 1 ), type: '2fv' },
 			},
-			pingPong: 'uExposureHistory',
+			pingPong: NEAREST( 'uExposureHistory' ),
+			format: 'rgba32float',
 			fixedSize: [ 1, 1 ],
 			passThrough: true,
 		} );
 
-		this._autoExposureSpeed = 2;
 		this._prevTimeCode = undefined;
 
 		const dofUniforms: BSP.Uniforms = { uParams: { value: this._dofParams, type: '4fv' } };
@@ -348,7 +349,7 @@ export class PipelinePostProcess {
 		this._bright = pass( {
 			name: 'bloom/bright',
 			wgsl: bloomBrightWgsl,
-			inputs: [ 'uSceneHdr', 'uExposureTex' ],
+			inputs: [ 'uSceneHdr', NEAREST( 'uExposureTex' ) ],
 			uniforms: {
 				uThreshold: { value: 1.0, type: '1f' },
 				uBrightness: { value: 0.1, type: '1f' },
@@ -402,7 +403,7 @@ export class PipelinePostProcess {
 		this._colorCollection = pass( {
 			name: 'colorCollection',
 			wgsl: colorCollectionWgsl,
-			inputs: [ 'uBackBuffer0', 'uExposureTex' ],
+			inputs: [ 'uBackBuffer0', NEAREST( 'uExposureTex' ) ],
 			uniforms: { uToneMapType: { value: 1, type: '1f' } },
 		} );
 
@@ -493,13 +494,13 @@ export class PipelinePostProcess {
 
 	}
 
-	// 描画の前に呼び、自動露出を目標へ寄せる割合を決める（webgl 側の PipelinePostProcess.beforeRender と同じ判定）
+	// 描画の前に呼び、自動露出を寄せる時間を決める（webgl 側の PipelinePostProcess.beforeRender と同じ判定。負なら目標へ合わせる）
 	public beforeRender( event: EntityUpdateEvent ) {
 
 		const step = isTimeCodeStep( this._prevTimeCode, event );
 
 		this._prevTimeCode = event.timeCode;
-		( this._exposure.uniforms.uAutoExposure.value as MTP.Vector ).x = step ? 1 - Math.exp( - this._autoExposureSpeed * event.timeDelta ) : 1;
+		( this._exposure.uniforms.uAutoExposure.value as MTP.Vector ).x = step ? event.timeDelta : - 1;
 
 	}
 
@@ -555,7 +556,10 @@ export class PipelinePostProcess {
 
 		}
 
-		if ( config.autoExposureSpeed !== undefined ) this._autoExposureSpeed = config.autoExposureSpeed;
+		const speed = this._exposure.uniforms.uAutoExposureSpeed.value as MTP.Vector;
+
+		if ( config.autoExposureSpeedUp !== undefined ) speed.x = config.autoExposureSpeedUp;
+		if ( config.autoExposureSpeedDown !== undefined ) speed.y = config.autoExposureSpeedDown;
 		if ( config.autoExposureMin !== undefined ) autoExposure.y = config.autoExposureMin;
 		if ( config.autoExposureMax !== undefined ) autoExposure.z = config.autoExposureMax;
 

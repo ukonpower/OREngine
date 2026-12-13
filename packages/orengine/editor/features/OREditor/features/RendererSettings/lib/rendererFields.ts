@@ -23,7 +23,8 @@ const PASS_INFO = new Map<string, PassInfo>( [
 	[ 'exposure', { label: 'Exposure', group: 'Camera', timings: [ 'exposure', 'luminance' ], params: {
 		ev: { label: 'EV', config: 'exposure' },
 		auto: { label: 'Auto', config: 'autoExposure' },
-		speed: { label: 'Speed', config: 'autoExposureSpeed' },
+		speedUp: { label: 'Speed up', config: 'autoExposureSpeedUp' },
+		speedDown: { label: 'Speed down', config: 'autoExposureSpeedDown' },
 		min: { label: 'Min', config: 'autoExposureMin' },
 		max: { label: 'Max', config: 'autoExposureMax' },
 	} } ],
