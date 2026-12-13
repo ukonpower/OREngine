@@ -3,6 +3,7 @@ import * as MTP from 'mathpower';
 import * as MXP from 'maxpower';
 
 import { devName } from '../../../core/utils/DevName';
+import { isTimeCodeStep } from '../../../core/utils/TimeJump';
 import { GL, GLBackend } from '../../backend/GLBackend';
 import { toneMapDefines } from '../ToneMap';
 
@@ -16,11 +17,13 @@ import dofCompositeFrag from './shaders/dofComposite.fs';
 import exposureFrag from './shaders/exposure.fs';
 import fxaaFrag from './shaders/fxaa.fs';
 import gaussBlurFrag from './shaders/gaussBlur.fs';
+import luminanceReduceFrag from './shaders/luminanceReduce.fs';
 import motionBlurFrag from './shaders/motionBlur.fs';
 import motionBlurNeighborFrag from './shaders/motionBlurNeighbor.fs';
 import motionBlurTileFrag from './shaders/motionBlurTile.fs';
 
 import type { ToneMapType } from '../../../core/Contracts/RenderViewContract';
+import type { EntityUpdateEvent } from '../../../core/Entity';
 
 
 export type PipelinePostProcessPassConfig = {
@@ -38,6 +41,10 @@ const BLOOM_BLUR_SAMPLES = 8;
 // それだと描画解像度を下げるほどボケが画面に対して大きくなる。高さ 1080 のときの比で固定して解像度に依存させない。
 // 1080 より高い解像度ではサンプル同士のピクセル間隔が広がり、ボケに粒が出やすくなる
 const DOF_MAX_COC = 14 / 1080;
+
+// 自動露出の測光で、シェーディングバッファを 1/4 ずつ縮める段数。最後の段の全画素を露出のパスが平均する
+// （1x1 まで縮めると、最後の1画素が前の段の 4x4 しか読まない）。webgpu 側の PipelinePostProcess と一致させる
+const LUMINANCE_LEVELS = 3;
 
 // トーンマップより前のパスの描画先。HDR の値を 1 で切らずに持つ
 const createHdrTarget = ( backend: GLBackend ) => backend.createFrameBuffer().setTexture( [
@@ -57,6 +64,14 @@ export class PipelinePostProcess {
 	private _motionBlurTile: MXP.PostProcessPass;
 	private _motionBlurNeighbor: MXP.PostProcessPass;
 	private _exposure: MXP.PostProcessPass;
+	// 露出の 1x1 の2枚（今フレームに書く先と、前フレームの値）。フレームごとに入れ替える
+	private _exposureTargets: GLP.GLPowerFrameBuffer[];
+	private _luminancePasses: MXP.PostProcessPass[];
+	private _autoExposure: boolean;
+	private _autoExposureSpeed: number;
+	private _autoExposureParams: MTP.Vector;
+	// このビューで前に描いたときのタイムラインの時刻。続けて進んだときだけ露出を寄せる
+	private _prevTimeCode: number | undefined;
 	private _colorCollection: MXP.PostProcessPass;
 	// 今の colorCollection の define（変わったときだけ作り直す）
 	private _toneMapKey: string;
@@ -65,6 +80,38 @@ export class PipelinePostProcess {
 
 	// 描画元の G-Buffer はビュー固有なので、生成時に一度だけ繋ぐ
 	constructor( backend: GLBackend, renderTarget: MXP.RenderCameraTarget ) {
+
+		// 自動露出の測光。シェーディングバッファ（ブルームの抽出と同じ入力）の log2 輝度を 1/4 ずつ縮める
+		const luminancePasses: MXP.PostProcessPass[] = [];
+		let luminanceInput = renderTarget.shadingBuffer.textures[ 0 ];
+
+		for ( let i = 0; i < LUMINANCE_LEVELS; i ++ ) {
+
+			const luminance: MXP.PostProcessPass = new MXP.PostProcessPass( backend, {
+				name: devName( 'luminance/' + i ),
+				frag: luminanceReduceFrag,
+				uniforms: {
+					uSrc: {
+						value: luminanceInput,
+						type: '1i'
+					},
+				},
+				defines: i === 0 ? { LUMINANCE: '' } : {},
+				renderTarget: createHdrTarget( backend ),
+				resolutionRatio: Math.pow( 4, - ( i + 1 ) ),
+				passThrough: true,
+			} );
+
+			// 自動露出を入れるまで走らせない
+			luminance.enabled = false;
+
+			luminancePasses.push( luminance );
+			luminanceInput = luminance.renderTarget!.textures[ 0 ];
+
+		}
+
+		const autoExposureParams = new MTP.Vector( 1, - 6, 6 );
+		const exposureTargets = [ createHdrTarget( backend ).setSize( 1, 1 ), createHdrTarget( backend ).setSize( 1, 1 ) ];
 
 		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、チェーンの先頭で書く
 		const exposure = new MXP.PostProcessPass( backend, {
@@ -75,13 +122,25 @@ export class PipelinePostProcess {
 					value: 1,
 					type: '1f'
 				},
+				uLuminanceTex: {
+					value: luminanceInput,
+					type: '1i'
+				},
+				uExposureHistory: {
+					value: exposureTargets[ 1 ].textures[ 0 ],
+					type: '1i'
+				},
+				uAutoExposure: {
+					value: autoExposureParams,
+					type: '3fv'
+				},
 			},
-			renderTarget: createHdrTarget( backend ),
+			renderTarget: exposureTargets[ 0 ],
 			fixedResotluion: new MTP.Vector( 1, 1 ),
 			passThrough: true,
 		} );
 
-		const exposureTexture = exposure.renderTarget!.textures[ 0 ];
+		const exposureTexture = exposureTargets[ 0 ].textures[ 0 ];
 
 		// トーンマップを切っても露出と linear→sRGB は掛けるので、パスは常に走らせて define で式を切り替える
 		const colorCollection = new MXP.PostProcessPass( backend, {
@@ -355,6 +414,7 @@ export class PipelinePostProcess {
 		// 並びは webgpu 側と同じ（露出 → DoF / モーションブラー → ブルーム合成 → 露出 + トーンマップ + linear→sRGB → FXAA）。
 		// トーンマップより前は HDR のまま処理し、FXAA は sRGB の LDR に掛ける
 		this.postprocess = new MXP.PostProcess( { passes: [
+			...luminancePasses,
 			exposure,
 			dofCoc,
 			dofBokeh,
@@ -376,6 +436,12 @@ export class PipelinePostProcess {
 		this._motionBlurTile = motionBlurTile;
 		this._motionBlurNeighbor = motionBlurNeighbor;
 		this._exposure = exposure;
+		this._exposureTargets = exposureTargets;
+		this._luminancePasses = luminancePasses;
+		this._autoExposure = false;
+		this._autoExposureSpeed = 2;
+		this._autoExposureParams = autoExposureParams;
+		this._prevTimeCode = undefined;
 		this._colorCollection = colorCollection;
 		this._toneMapKey = '';
 		this._bloomBright = bloomBright;
@@ -397,8 +463,30 @@ export class PipelinePostProcess {
 
 	}
 
-	// 描画後に呼び、次フレーム用の DOF パラメータを進める
+	// 描画の前に呼び、自動露出を目標へ寄せる割合を決める。前に描いたときから時刻が timeDelta だけ進んだときだけ寄せ、
+	// それ以外（最初・シーク・一時停止・同じ時刻の描き直し）は目標へ合わせる
+	public beforeRender( event: EntityUpdateEvent ): void {
+
+		const step = isTimeCodeStep( this._prevTimeCode, event );
+
+		this._prevTimeCode = event.timeCode;
+		this._autoExposureParams.x = step ? 1 - Math.exp( - this._autoExposureSpeed * event.timeDelta ) : 1;
+
+	}
+
+	// 描画後に呼び、次フレーム用の DOF パラメータを進め、露出の書き先と履歴を入れ替える
 	public update( camera: MXP.Camera ): void {
+
+		// 露出（今フレームに書いた方が次フレームの履歴になる）
+
+		const exposureTargets = this._exposureTargets;
+
+		exposureTargets.reverse();
+
+		this._exposure.setRendertarget( exposureTargets[ 0 ] );
+		this._exposure.uniforms.uExposureHistory.value = exposureTargets[ 1 ].textures[ 0 ];
+		this._bloomBright.uniforms.uExposureTex.value = exposureTargets[ 0 ].textures[ 0 ];
+		this._colorCollection.uniforms.uExposureTex.value = exposureTargets[ 0 ].textures[ 0 ];
 
 		// dof params
 
@@ -478,6 +566,31 @@ export class PipelinePostProcess {
 	public setExposure( exposure: number ): void {
 
 		this._exposure.uniforms.uExposure.value = Math.pow( 2, exposure );
+
+	}
+
+	// 自動露出の設定。オン・オフは define（AUTO_EXPOSURE）が変わるのでシェーダーを作り直す
+	public setAutoExposure( enabled: boolean, speed: number, min: number, max: number ): void {
+
+		this._autoExposureSpeed = speed;
+		this._autoExposureParams.y = min;
+		this._autoExposureParams.z = max;
+
+		if ( enabled === this._autoExposure ) return;
+
+		this._autoExposure = enabled;
+
+		// オフの間の履歴は EV を持たないので、入れた直後は目標へ合わせる
+		this._prevTimeCode = undefined;
+
+		for ( const pass of this._luminancePasses ) {
+
+			pass.enabled = enabled;
+
+		}
+
+		this._exposure.defines = enabled ? { AUTO_EXPOSURE: '' } : {};
+		this._exposure.requestUpdate();
 
 	}
 

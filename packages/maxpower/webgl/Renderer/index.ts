@@ -171,9 +171,35 @@ export class Renderer extends RenderCore implements RendererContract {
 		const pipeline = this.fieldDir( "pipeline" );
 
 		// 露出はトーンマップを切っても掛かるので、トーンマップとは別のフォルダに置く
-		pipeline.dir( "exposure" ).field( "ev", () => this._pipelineConfig.exposure ?? 0, ( v: number ) => {
+		const exposure = pipeline.dir( "exposure" );
+
+		exposure.field( "ev", () => this._pipelineConfig.exposure ?? 0, ( v: number ) => {
 
 			this.applyPipelineConfig( { exposure: v } );
+
+		}, { step: 0.1 } );
+
+		exposure.field( "auto", () => this._pipelineConfig.autoExposure ?? false, ( v: boolean ) => {
+
+			this.applyPipelineConfig( { autoExposure: v } );
+
+		} );
+
+		exposure.field( "speed", () => this._pipelineConfig.autoExposureSpeed ?? 2, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureSpeed: v } );
+
+		}, { step: 0.1, min: 0 } );
+
+		exposure.field( "min", () => this._pipelineConfig.autoExposureMin ?? - 6, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureMin: v } );
+
+		}, { step: 0.1 } );
+
+		exposure.field( "max", () => this._pipelineConfig.autoExposureMax ?? 6, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureMax: v } );
 
 		}, { step: 0.1 } );
 
@@ -357,7 +383,7 @@ export class Renderer extends RenderCore implements RendererContract {
 	-------------------------------*/
 
 	// view の視点でシーンを描く。最終出力は view の uiBuffer（offscreen）か canvas。prepareScene の後に呼ぶ
-	public render( viewContract: RenderViewContract, _event: EntityUpdateEvent ) {
+	public render( viewContract: RenderViewContract, event: EntityUpdateEvent ) {
 
 		const view = viewContract as RenderView;
 
@@ -500,6 +526,8 @@ export class Renderer extends RenderCore implements RendererContract {
 		this.backend.setBlendEnabled( false );
 
 		// scene（トーンマップを切っていても後続のパスが HDR を受け取れるよう、入力にシェーディングバッファを渡す）
+
+		view.pipelinePostProcess.beforeRender( event );
 
 		this.renderPostProcess( view.pipelinePostProcess.postprocess, rt.shadingBuffer, resolution, { cameraOverride: {
 			viewMatrix: cameraComponent.viewMatrix,

@@ -2,6 +2,7 @@ import * as BSP from 'basepower';
 import * as MTP from 'mathpower';
 
 import { TONE_MAP_TYPES } from '../../../core/Contracts/RenderViewContract';
+import { isTimeCodeStep } from '../../../core/utils/TimeJump';
 import { PostProcessChain, PostProcessPass } from '../../PostProcess';
 
 import {
@@ -22,6 +23,7 @@ import dofCompositeWgsl from './shaders/dofComposite.wgsl';
 import exposureWgsl from './shaders/exposure.wgsl';
 import fxaaWgsl from './shaders/fxaa.wgsl';
 import lightShaftWgsl from './shaders/lightShaft.wgsl';
+import luminanceReduceWgsl from './shaders/luminanceReduce.wgsl';
 import motionBlurNeighborWgsl from './shaders/motionBlurNeighbor.wgsl';
 import ssrWgsl from './shaders/ssr.wgsl';
 import ssrTemporalWgsl from './shaders/ssrTemporal.wgsl';
@@ -29,6 +31,7 @@ import ssrTemporalWgsl from './shaders/ssrTemporal.wgsl';
 
 import type { Camera } from '../../../core/Components/Camera';
 import type { PipelineConfig } from '../../../core/Contracts/RenderViewContract';
+import type { EntityUpdateEvent } from '../../../core/Entity';
 import type { PostProcessPassParam } from '../../PostProcess';
 
 type PassCallback = ( pass: PostProcessPass ) => void;
@@ -58,6 +61,9 @@ const MOTION_BLUR_TILE = 16;
 // それだと描画解像度を下げるほどボケが画面に対して大きくなる。高さ 1080 のときの比で固定して解像度に依存させない。
 // 1080 より高い解像度ではサンプル同士のピクセル間隔が広がり、ボケに粒が出やすくなる
 const DOF_MAX_COC = 14 / 1080;
+
+// 自動露出の測光で、シーンを 1/4 ずつ縮める段数。webgl 側の PipelinePostProcess と一致させる
+const LUMINANCE_LEVELS = 3;
 
 // lightShaft と SSAO のジッタの巡回周期。蓄積されるフレーム数（lightShaft.wgsl / ssao.wgsl の 1 / TEMPORAL_BLEND）より十分長ければよい。
 // webgl 側 DeferredRenderer の LIGHT_SHAFT_JITTER_CYCLE と一致させる
@@ -107,7 +113,11 @@ export class PipelinePostProcess {
 	private _motionBlurNeighbor: PostProcessPass;
 	private _motionBlur: PostProcessPass;
 
+	private _luminancePasses: PostProcessPass[];
 	private _exposure: PostProcessPass;
+	private _autoExposureSpeed: number;
+	// このビューで前に描いたときのタイムラインの時刻。続けて進んだときだけ露出を寄せる
+	private _prevTimeCode: number | undefined;
 	private _colorCollection: PostProcessPass;
 	private _bright: PostProcessPass;
 	private _bloomLevels: PostProcessPass[];
@@ -226,15 +236,40 @@ export class PipelinePostProcess {
 			スクリーンスペース（露出 / DoF / モーションブラー）
 		-------------------------------*/
 
-		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、forward のあとの先頭で書く
+		// 自動露出の測光。シーンの HDR（ブルームの抽出と同じ入力）の log2 輝度を 1/4 ずつ縮める
+		this._luminancePasses = [];
+
+		for ( let i = 0; i < LUMINANCE_LEVELS; i ++ ) {
+
+			this._luminancePasses.push( pass( {
+				name: `luminance/${i}`,
+				wgsl: luminanceReduceWgsl,
+				inputs: [ 'uSrc' ],
+				uniforms: { uLuminance: { value: i === 0 ? 1 : 0, type: '1f' } },
+				resolutionRatio: Math.pow( 4, - ( i + 1 ) ),
+				passThrough: true,
+				enabled: false,
+			} ) );
+
+		}
+
+		// 露出の倍率（1x1）。ブルームの抽出と colorCollection が読むので、forward のあとの先頭で書く。
+		// 前フレームの EV から寄せるので、描画先を2枚持って入れ替える
 		this._exposure = pass( {
 			name: 'exposure',
 			wgsl: exposureWgsl,
-			inputs: [],
-			uniforms: { uExposure: { value: 1, type: '1f' } },
+			inputs: [ 'uLuminanceTex' ],
+			uniforms: {
+				uExposure: { value: 1, type: '1f' },
+				uAutoExposure: { value: new MTP.Vector( 1, - 6, 6, 0 ), type: '4fv' },
+			},
+			pingPong: 'uExposureHistory',
 			fixedSize: [ 1, 1 ],
 			passThrough: true,
 		} );
+
+		this._autoExposureSpeed = 2;
+		this._prevTimeCode = undefined;
 
 		const dofUniforms: BSP.Uniforms = { uParams: { value: this._dofParams, type: '4fv' } };
 
@@ -294,6 +329,7 @@ export class PipelinePostProcess {
 		} );
 
 		this._screenChain = new PostProcessChain( device, frameLayout, [
+			...this._luminancePasses,
 			this._exposure,
 			this._dofCoc,
 			this._dofBokeh,
@@ -400,8 +436,13 @@ export class PipelinePostProcess {
 		this._dofComposite.setInput( 'uBokeTex', this._dofBlur.targetView! );
 		this._motionBlur.setInput( 'uVelNeighborTex', this._motionBlurNeighbor.targetView! );
 
-		this._bright.setInput( 'uExposureTex', this._exposure.targetView! );
-		this._colorCollection.setInput( 'uExposureTex', this._exposure.targetView! );
+		for ( let i = 1; i < LUMINANCE_LEVELS; i ++ ) {
+
+			this._luminancePasses[ i ].setInput( 'uSrc', this._luminancePasses[ i - 1 ].targetView! );
+
+		}
+
+		this._exposure.setInput( 'uLuminanceTex', this._luminancePasses[ LUMINANCE_LEVELS - 1 ].targetView! );
 
 	}
 
@@ -425,6 +466,7 @@ export class PipelinePostProcess {
 	public setScene( scene: GPUTextureView, prevScene: GPUTextureView ) {
 
 		this._bright.setInput( 'uSceneHdr', scene );
+		this._luminancePasses[ 0 ].setInput( 'uSrc', scene );
 		this._ssr.setInput( 'uPrevScene', prevScene );
 
 	}
@@ -451,6 +493,16 @@ export class PipelinePostProcess {
 
 	}
 
+	// 描画の前に呼び、自動露出を目標へ寄せる割合を決める（webgl 側の PipelinePostProcess.beforeRender と同じ判定）
+	public beforeRender( event: EntityUpdateEvent ) {
+
+		const step = isTimeCodeStep( this._prevTimeCode, event );
+
+		this._prevTimeCode = event.timeCode;
+		( this._exposure.uniforms.uAutoExposure.value as MTP.Vector ).x = step ? 1 - Math.exp( - this._autoExposureSpeed * event.timeDelta ) : 1;
+
+	}
+
 	// gBufferから法線・lightShaft・SSAO・SSR を作る（シェーディングの前）
 	public renderDeferred( device: GPUDevice, encoder: GPUCommandEncoder, frameBindGroup: GPUBindGroup, input: GPUTextureView, lightBindGroup: GPUBindGroup, onPass?: PassCallback ) {
 
@@ -462,6 +514,10 @@ export class PipelinePostProcess {
 	public renderPost( device: GPUDevice, encoder: GPUCommandEncoder, frameBindGroup: GPUBindGroup, scene: GPUTextureView, onPass?: PassCallback ) {
 
 		const screen = this._screenChain.render( device, encoder, frameBindGroup, scene, undefined, onPass );
+
+		// 露出の描画先はフレームごとに入れ替わるので、今フレームに書いた方を読む側へ繋ぎ直す
+		this._bright.setInput( 'uExposureTex', this._exposure.targetView! );
+		this._colorCollection.setInput( 'uExposureTex', this._exposure.targetView! );
 
 		this._bloomChain.render( device, encoder, frameBindGroup, screen, undefined, onPass );
 
@@ -479,6 +535,29 @@ export class PipelinePostProcess {
 			this._exposure.uniforms.uExposure.value = Math.pow( 2, config.exposure );
 
 		}
+
+		const autoExposure = this._exposure.uniforms.uAutoExposure.value as MTP.Vector;
+
+		if ( config.autoExposure !== undefined ) {
+
+			const enabled = config.autoExposure ? 1 : 0;
+
+			// オフの間の履歴は EV を持たないので、入れた直後は目標へ合わせる
+			if ( enabled !== autoExposure.w ) this._prevTimeCode = undefined;
+
+			autoExposure.w = enabled;
+
+			for ( const luminancePass of this._luminancePasses ) {
+
+				luminancePass.enabled = config.autoExposure;
+
+			}
+
+		}
+
+		if ( config.autoExposureSpeed !== undefined ) this._autoExposureSpeed = config.autoExposureSpeed;
+		if ( config.autoExposureMin !== undefined ) autoExposure.y = config.autoExposureMin;
+		if ( config.autoExposureMax !== undefined ) autoExposure.z = config.autoExposureMax;
 
 		// 式の番号（colorCollection.wgsl の pp.uToneMapType）。文字列の表を引くと player の改名で壊れるので、配列の位置で決める
 		let toneMapType = 0;

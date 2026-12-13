@@ -42,6 +42,7 @@
 - `scene`: ルートエンティティ。uuid は常に `"0"`
 - `renderer`: レンダラーの field（空の色・ポストエフェクトの on/off 等）。キーはバックエンドで違う（`demo-webgpu/scenes/main.json` には `pipeline/lightShaft/intensity` 等が増えている）。CLI の `settings renderer` / `set-setting renderer <path> <value>` で読み書きする
   - `pipeline/exposure/ev`: 露出（EV）。ブルームの抽出とトーンマップの前に色へ 2^EV を掛ける。トーンマップを切っても掛かる
+  - `pipeline/exposure/auto` / `speed` / `min` / `max`: 自動露出（既定オフ・2・-6・6）。画面の明るさの平均（幾何平均）が 0.18 に来る EV（min〜max）へ、1秒あたり speed の速さで寄せる。自動のとき `ev` は補正として足す。軽量レンダラーには無い
   - `pipeline/toneMap/type`: トーンマップの式。`aces`（既定。ACES のフィット）/ `agx`（Blender の AgX の近似）/ `neutral`（Khronos PBR Neutral）。player にはシーンが選んだ式だけが入る
   - `pipeline/bloom/threshold` / `brightness`: 露出を掛けた後の明るさがしきい値を超えた分に brightness を掛けて足す
 - `resolution/width` / `resolution/height`: 出力の解像度（既定 1920x1080。無ければ既定値で読む）。エディタ・player・`shot` がこの大きさで描く。`set-setting scene resolution/width <値>` で変える

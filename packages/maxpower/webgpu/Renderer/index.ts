@@ -383,9 +383,35 @@ export class Renderer extends Serializable implements RendererContract {
 		const pipeline = this.fieldDir( 'pipeline' );
 
 		// 露出はトーンマップを切っても掛かるので、トーンマップとは別のフォルダに置く
-		pipeline.dir( 'exposure' ).field( 'ev', () => this.pipelineConfig.exposure ?? 0, ( v: number ) => {
+		const exposure = pipeline.dir( 'exposure' );
+
+		exposure.field( 'ev', () => this.pipelineConfig.exposure ?? 0, ( v: number ) => {
 
 			this.applyPipelineConfig( { exposure: v } );
+
+		}, { step: 0.1 } );
+
+		exposure.field( 'auto', () => this.pipelineConfig.autoExposure ?? false, ( v: boolean ) => {
+
+			this.applyPipelineConfig( { autoExposure: v } );
+
+		} );
+
+		exposure.field( 'speed', () => this.pipelineConfig.autoExposureSpeed ?? 2, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureSpeed: v } );
+
+		}, { step: 0.1, min: 0 } );
+
+		exposure.field( 'min', () => this.pipelineConfig.autoExposureMin ?? - 6, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureMin: v } );
+
+		}, { step: 0.1 } );
+
+		exposure.field( 'max', () => this.pipelineConfig.autoExposureMax ?? 6, ( v: number ) => {
+
+			this.applyPipelineConfig( { autoExposureMax: v } );
 
 		}, { step: 0.1 } );
 
@@ -817,7 +843,7 @@ export class Renderer extends Serializable implements RendererContract {
 	}
 
 	// view の視点でシーンを view の出力テクスチャまで描く。prepareScene の後に呼ぶ
-	public render( viewContract: RenderViewContract, _event: EntityUpdateEvent ) {
+	public render( viewContract: RenderViewContract, event: EntityUpdateEvent ) {
 
 		const device = this._device;
 		const lights = this._lights;
@@ -892,6 +918,8 @@ export class Renderer extends Serializable implements RendererContract {
 
 		// forwardもgBufferのpositionへ書くので、読み戻しはforwardの後に置く
 		this._encodeFocusReadback( device, encoder, view, camera );
+
+		pipeline.beforeRender( event );
 
 		let output = pipeline.renderPost( device, encoder, frameBindGroup, view.targets.sceneView!, onPass );
 
