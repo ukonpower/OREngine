@@ -25,10 +25,6 @@ export type PipelineConfig = {
 	bloom?: boolean;
 	bloomThreshold?: number;
 	bloomBrightness?: number;
-	// SSS（肌の表面下散乱）。albedo.w に強さを書いたディファードの物体の diffuse をぼかす。
-	// 半径はシーン全体で1つで、ワールド単位の散乱距離
-	sss?: boolean;
-	sssRadius?: number;
 	// スーパーサンプリング。ビューの解像度の superSampling 倍（整数）で描き、最後に superSampling × superSampling 画素の平均で縮める。
 	// 画素より細かい物（数 px の粒・細い線）のがたつきを、画素の中の面積で混ぜて抑える。WebGPU のみ。
 	// superSamplingExportOnly なら、書き出し用のビュー（RenderViewOptions.export）だけに掛け、エディタの画面・player は等倍で描く
@@ -50,8 +46,6 @@ export const createDefaultPipelineConfig = (): PipelineConfig => ( {
 	bloom: true,
 	bloomThreshold: 1.0,
 	bloomBrightness: 0.1,
-	sss: false,
-	sssRadius: 0.05,
 } );
 
 // readRenderImage で読み戻せる途中の絵の名前。バックエンドごとのパスのラベルに頼らず、同じ名前で同じ段の絵を指す。

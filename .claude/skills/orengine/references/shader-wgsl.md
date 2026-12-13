@@ -71,7 +71,6 @@ fn fsDeferred( input: VertexOutput ) -> GBufferOutput {
 | `metallic` | f32 | `0.0` |
 | `emission` | vec3f | `vec3f( 0.0 )` |
 | `envIntensity` | f32 | `1.0` |
-| `sss` | f32 | `0.0`（SSS の強さ 0〜1。albedo.w に入り、レンダラーの `pipeline/sss/enabled` が true のときだけ効く） |
 | `transmission` | f32 | `0.0`（葉・紙のような薄い面が、裏から当たった光を通す割合 0〜1。拡散のうち 1 − transmission を表へ返し、transmission ぶんは裏から抜けてきた光として面の色に染めて出す。material.z に入る。裏から見た面では法線を見ている側へ向けておく） |
 
 ## forward でライトを当てる
@@ -94,14 +93,14 @@ fn fsForward( input: VertexOutput ) -> @location(0) vec4f {
 	// 環境光。SSR は forward の面に当たらないので、当たりの色と割合は 0 で渡す
 	let lit = envLighting( normal, viewDir, info, direct, vec3f( 0.0 ), 0.0 );
 
-	return vec4f( lit.diffuse + lit.specular, 1.0 );
+	return vec4f( lit, 1.0 );
 
 }
 ```
 
 - 使えるのは forward 系（`fsForward`。`envMap` phase も含む）だけ。SSAO と光の筋は forward には掛からない（WebGL と同じ）
 - `envMap` phase では、directional のシャドウマップは前に描いたビューの範囲のものを読む
-- `<module:lighting>` は `PI` / `fresnel` / `SurfaceInfo` / `Reflectance` なども宣言するので、本体で同じ名前を宣言しない（WGSL は同じ名前を2回宣言できない）
+- `<module:lighting>` は `PI` / `fresnel` / `SurfaceInfo` なども宣言するので、本体で同じ名前を宣言しない（WGSL は同じ名前を2回宣言できない）
 
 ## 前置される名前
 

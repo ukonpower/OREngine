@@ -19,10 +19,8 @@ export const readRenderImage = async ( renderer: Renderer, view: RenderView, nam
 	const frameBuffer = view.renderTarget.shadingBuffer;
 	const pixels = new Float32Array( rect.width * rect.height * 4 );
 
-	// バッファは RGBA16F。float の色バッファは RGBA / FLOAT で読める（EXT_color_buffer_float）。
-	// シェーディングバッファは 1 番に SSS 用の diffuse も持つので、読む添付を明示する
+	// バッファは RGBA16F。float の色バッファは RGBA / FLOAT で読める（EXT_color_buffer_float）
 	gl.bindFramebuffer( gl.READ_FRAMEBUFFER, frameBuffer.getFrameBuffer() );
-	gl.readBuffer( gl.COLOR_ATTACHMENT0 );
 	gl.readPixels( rect.x, rect.y, rect.width, rect.height, gl.RGBA, gl.FLOAT, pixels );
 
 	// READ に束縛したまま残すと、後でこの FBO を消したときに canvas への描画が効かなくなる（ANGLE の不具合）

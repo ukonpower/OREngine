@@ -71,14 +71,8 @@ fn fresnel( d: f32 ) -> f32 {
 
 }
 
-// diffuse と specular を分けて持つ（SSS が diffuse だけをぼかすため）
-struct Reflectance {
-	diffuse: vec3f,
-	specular: vec3f,
-};
-
 // 1灯ぶんの反射（GGX + Smith + Schlick fresnel）
-fn reflectance( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direction: vec3f, color: vec3f ) -> Reflectance {
+fn reflectance( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direction: vec3f, color: vec3f ) -> vec3f {
 
 	let lightDir = normalize( direction );
 	let halfVec = normalize( viewDir + lightDir );
@@ -103,15 +97,14 @@ fn reflectance( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direction: 
 	let dNLBack = clamp( dot( - normal, lightDir ), 0.0, 1.0 );
 	let transmitted = surface.diffuseColor / PI * color * dNLBack * surface.transmission;
 
-	return Reflectance( diffuse * ( 1.0 - F ) * ( 1.0 - surface.transmission ) + transmitted, specular );
+	return diffuse * ( 1.0 - F ) * ( 1.0 - surface.transmission ) + transmitted + specular;
 
 }
 
 // directional / spot すべてのライトの直接光を、影を掛けて足し合わせる
-fn directLighting( position: vec3f, normal: vec3f, viewDir: vec3f, surface: SurfaceInfo ) -> Reflectance {
+fn directLighting( position: vec3f, normal: vec3f, viewDir: vec3f, surface: SurfaceInfo ) -> vec3f {
 
-	var diffuse = vec3f( 0.0 );
-	var specular = vec3f( 0.0 );
+	var lit = vec3f( 0.0 );
 
 	for ( var i = 0; i < lights.numLightDir; i ++ ) {
 
@@ -125,10 +118,7 @@ fn directLighting( position: vec3f, normal: vec3f, viewDir: vec3f, surface: Surf
 
 		}
 
-		let r = reflectance( normal, viewDir, surface, light.direction, light.color * shadow );
-
-		diffuse += r.diffuse;
-		specular += r.specular;
+		lit += reflectance( normal, viewDir, surface, light.direction, light.color * shadow );
 
 	}
 
@@ -160,26 +150,23 @@ fn directLighting( position: vec3f, normal: vec3f, viewDir: vec3f, surface: Surf
 		// 逆二乗の減衰。光源の位置で 0 除算しないよう下限を置く
 		let color = light.color * spotAttenuation / max( spotDistance * spotDistance, 0.0001 );
 
-		let r = reflectance( normal, viewDir, surface, spotDirection, color * shadow );
-
-		diffuse += r.diffuse;
-		specular += r.specular;
+		lit += reflectance( normal, viewDir, surface, spotDirection, color * shadow );
 
 	}
 
-	return Reflectance( diffuse, specular );
+	return lit;
 
 }
 
 // 直接光（direct）に環境光を混ぜる。鏡面反射に入ってくる光は、SSR が当たった分（ssrColor を ssrWeight の割合）は
 // 画面に映っている物、残りは環境マップから取る。SSR の無い forward は ssrWeight を 0 で渡す
-fn envLighting( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direct: Reflectance, ssrColor: vec3f, ssrWeight: f32 ) -> Reflectance {
+fn envLighting( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direct: vec3f, ssrColor: vec3f, ssrWeight: f32 ) -> vec3f {
 
 	let refDir = reflect( - viewDir, normal );
 	let dNV = clamp( dot( normal, viewDir ), 0.0, 1.0 );
 	let EF = mix( fresnel( dNV ), 1.0, surface.metallic );
 
-	// 環境の鏡面反射に置き換わる割合。直接光も含め diffuse / specular を同じ割合で減らす
+	// 環境の鏡面反射に置き換わる割合。直接光と拡散の環境光をこの割合で置き換える
 	let envReflect = EF * surface.specularColor * surface.envIntensity;
 
 	let envSpecular = mix( sampleEnvMap( refDir, surface.roughness ), ssrColor, ssrWeight );
@@ -187,10 +174,7 @@ fn envLighting( normal: vec3f, viewDir: vec3f, surface: SurfaceInfo, direct: Ref
 	// 拡散の環境光も直接光と同じく、表から返す分と裏から抜けてくる分を transmission で混ぜる
 	let envIrradiance = mix( sampleEnvMap( normal, 1.0 ), sampleEnvMap( - normal, 1.0 ), surface.transmission );
 
-	let diffuse = ( direct.diffuse + envIrradiance * surface.diffuseColor * surface.envIntensity ) * ( 1.0 - envReflect );
-	let specular = mix( direct.specular, envSpecular, envReflect );
-
-	return Reflectance( diffuse, specular );
+	return mix( direct + envIrradiance * surface.diffuseColor * surface.envIntensity, envSpecular, envReflect );
 
 }
 

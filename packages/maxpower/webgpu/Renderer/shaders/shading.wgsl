@@ -29,14 +29,8 @@ fn vsMain( @builtin(vertex_index) index: u32 ) -> @builtin(position) vec4f {
 
 }
 
-// diffuse は SSS がぼかす入力。color の中の diffuse をぼかしたものへ置き換える
-struct ShadingOutput {
-	@location(0) color: vec4f,
-	@location(1) diffuse: vec4f,
-};
-
 @fragment
-fn fsMain( @builtin(position) coord: vec4f ) -> ShadingOutput {
+fn fsMain( @builtin(position) coord: vec4f ) -> @location(0) vec4f {
 
 	let pixel = vec2i( coord.xy );
 
@@ -52,7 +46,7 @@ fn fsMain( @builtin(position) coord: vec4f ) -> ShadingOutput {
 	// 法線が書かれていない画素は背景
 	if ( dot( tex1.xyz, tex1.xyz ) < 0.5 ) {
 
-		return ShadingOutput( vec4f( 0.0, 0.0, 0.0, 1.0 ), vec4f( 0.0, 0.0, 0.0, 1.0 ) );
+		return vec4f( 0.0, 0.0, 0.0, 1.0 );
 
 	}
 
@@ -78,16 +72,11 @@ fn fsMain( @builtin(position) coord: vec4f ) -> ShadingOutput {
 
 	let lit = envLighting( normal, viewDir, surface, direct, ssrHit, ssrWeight );
 
-	let ao = max( 0.0, 1.0 - occlusion * 1.5 );
-
-	let diffuse = lit.diffuse * ao;
-	let specular = lit.specular * ao;
-
-	var outColor = diffuse + specular + emission;
+	var outColor = lit * max( 0.0, 1.0 - occlusion * 1.5 ) + emission;
 
 	// 光の筋（半解像度から拡大）
 	outColor += textureSampleLevel( lightShaftTexture, envMapSampler, coord.xy / frame.uResolution, 0.0 ).xyz;
 
-	return ShadingOutput( vec4f( max( vec3f( 0.0 ), outColor ), 1.0 ), vec4f( max( vec3f( 0.0 ), diffuse ), 1.0 ) );
+	return vec4f( max( vec3f( 0.0 ), outColor ), 1.0 );
 
 }

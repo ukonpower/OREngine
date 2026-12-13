@@ -131,13 +131,11 @@
 		"pipeline/lightShaft/enabled": false,
 		"pipeline/toneMap/enabled": true,
 		"pipeline/bloom/enabled": false,
-		"pipeline/sss/enabled": false,
 		"pipeline/exposure/ev": 0,
 		"pipeline/motionBlur/power": 1,
 		"pipeline/toneMap/type": "aces",
 		"pipeline/bloom/threshold": 1,
-		"pipeline/bloom/brightness": 0.1,
-		"pipeline/sss/radius": 0.05
+		"pipeline/bloom/brightness": 0.1
 	},
 	"timeline/duration": 600,
 	"timeline/fps": 60

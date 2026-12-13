@@ -800,8 +800,7 @@
 		"pipeline/dof/enabled": false,
 		"pipeline/lightShaft/enabled": false,
 		"pipeline/toneMap/enabled": false,
-		"pipeline/bloom/enabled": false,
-		"pipeline/sss/enabled": false
+		"pipeline/bloom/enabled": false
 	},
 	"timeline/duration": 600,
 	"timeline/fps": 60

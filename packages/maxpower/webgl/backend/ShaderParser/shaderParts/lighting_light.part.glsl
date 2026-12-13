@@ -1,5 +1,5 @@
 // required common, light,
-// diffuse / specular（vec3）へ足し込む。SSS が diffuse だけをぼかすため分けて持つ
+// lit（vec3）へ足し込む
 
 float shadow;
 
@@ -33,7 +33,7 @@ LightCamera lightCamera;
 		light.direction = dLight.direction;
 		light.color = dLight.color * shadow;
 
-		RE( geo, mat, light, diffuse, specular );
+		RE( geo, mat, light, lit );
 
 	#pragma loop_end
 
@@ -81,7 +81,7 @@ LightCamera lightCamera;
 		// 逆二乗の減衰。光源の位置で 0 除算しないよう下限を置く
 		light.color = sLight.color * spotAttenuation / max( spotDistance * spotDistance, 0.0001 ) * shadow;
 
-		RE( geo, mat, light, diffuse, specular );
+		RE( geo, mat, light, lit );
 
 	#pragma loop_end
 

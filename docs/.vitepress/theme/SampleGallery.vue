@@ -56,7 +56,6 @@ const categories: { title: string; samples: Sample[] }[] = [
 			{ scene: 'post-motionBlur', title: 'モーションブラー', description: '動いている箱だけを、動く向きにぶらします。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
 			{ scene: 'post-ssao', title: 'SSAO', description: '箱の隙間や接地面に、くぼみの暗がりを付けます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
 			{ scene: 'post-ssr', title: 'SSR', description: '床に、周りの物を映り込ませます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
-			{ scene: 'post-sss', title: 'SSS（表面下散乱）', description: '表面下散乱のある球と無い球を並べます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
 			{ scene: 'post-toneMap', title: 'トーンマップ', description: 'aces のトーンマップで、明るさを画面の範囲に収めます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
 			{ scene: 'post-toneMap-agx', title: 'トーンマップ（AgX）', description: 'agx のトーンマップで、明るさを画面の範囲に収めます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
 			{ scene: 'post-toneMap-neutral', title: 'トーンマップ（Neutral）', description: 'neutral のトーンマップで、明るさを画面の範囲に収めます。', related: [ guide( 'ポストエフェクトをかける', 'post-effect' ) ] },
