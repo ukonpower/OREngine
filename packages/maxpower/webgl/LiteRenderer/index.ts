@@ -156,6 +156,8 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 	private _envMap: GLP.GLPowerTexture | null;
 	private _envMapScale: number;
+	// 環境マップが無い間にサンプラーへ渡す 1x1 の画像（何も渡さないと、描画先と同じテクスチャがユニットに残っていることがある）
+	private _blankEnvMap: GLP.GLPowerTexture;
 
 	constructor( backend: GLBackend, _engine: EngineContract ) {
 
@@ -180,13 +182,14 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		this._envMap = null;
 		this._envMapScale = 1.0;
+		this._blankEnvMap = this.backend.createTexture().setting();
 
 		this._litUniforms = {
 			uLiteSkyColor: { value: this._litSkyColor, type: '3fv' },
 			uLiteGroundColor: { value: this._litGroundColor, type: '3fv' },
 			uLiteExposure: { value: 1, type: '1f' },
-			uLiteEnvMap: { value: null, type: '1i' },
-			uLiteEnvScale: { value: 1, type: '1f' },
+			uLiteEnvMap: { value: this._blankEnvMap, type: '1i' },
+			uLiteEnvScale: { value: 0, type: '1f' },
 		};
 
 		// フィールド名は Renderer と同じにして、シーンの renderer の設定をそのまま読めるようにする
@@ -266,7 +269,7 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 			}
 
-			this._litUniforms.uLiteEnvMap.value = null;
+			this._litUniforms.uLiteEnvMap.value = this._blankEnvMap;
 
 			return;
 
@@ -355,21 +358,6 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 			}
 
-			// 環境マップの有無でシェーダーの分岐が変わるので、マテリアルの define を今の状態へ合わせる
-			const hasDefine = material.defines.USE_LITE_ENV_MAP !== undefined;
-
-			if ( this._envMap !== null && ! hasDefine ) {
-
-				material.defines.USE_LITE_ENV_MAP = "";
-				material.requestUpdate();
-
-			} else if ( this._envMap === null && hasDefine ) {
-
-				delete material.defines.USE_LITE_ENV_MAP;
-				material.requestUpdate();
-
-			}
-
 		}
 
 		// directional は描くビューのカメラ基準で範囲が変わるので、render でビューごとに描く
@@ -387,7 +375,17 @@ export class LiteRenderer extends RenderCore implements RendererContract {
 
 		this._litSkyColor.copy( this._skyColor ).multiply( this._skyIntensity );
 		this._litGroundColor.copy( this._groundColor ).multiply( this._skyIntensity );
-		this._litUniforms.uLiteEnvScale.value = this._envMapScale * this._skyIntensity;
+
+		// 0 なら、シェーダーは環境マップを引かずに空の2色で塗る
+		let envScale = 0;
+
+		if ( this._envMap !== null ) {
+
+			envScale = this._envMapScale * this._skyIntensity;
+
+		}
+
+		this._litUniforms.uLiteEnvScale.value = envScale;
 		// 露出を EV で受け、トーンマップ前に掛ける倍率 2^exposure にする（PipelinePostProcess の setExposure と同じ）
 		this._litUniforms.uLiteExposure.value = Math.pow( 2, this._exposure );
 
