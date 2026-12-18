@@ -315,6 +315,13 @@ export const createPlayerConfig = ( opts: PlayerConfigOptions ): UserConfig => {
 
 	}
 
+	// 自動露出を使わないシーンの player からは、露出のパスの測光（exposure.fs の AUTO_EXPOSURE）を落とす
+	if ( sceneJson.renderer?.[ 'pipeline/exposure/auto' ] !== true ) {
+
+		playerUndefinedNames.push( 'AUTO_EXPOSURE' );
+
+	}
+
 	// バンドルに焼き込まれる blidge-scene.json のキーは、BLidge内のプロパティアクセスと食い違わないよう mangle から保護する
 	const blidgeScenePath = path.join( opts.projectDir, 'public/blidge-scene.json' );
 	const blidgeSceneKeys = fs.existsSync( blidgeScenePath )

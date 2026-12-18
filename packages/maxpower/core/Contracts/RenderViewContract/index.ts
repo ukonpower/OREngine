@@ -17,6 +17,16 @@ export type PipelineConfig = {
 	// 露出（EV）。ブルームの抽出とトーンマップの前に、色へ 2^exposure を掛ける（Blender の Color Management > Exposure と同じ意味）。
 	// 倍率はビューごとの 1x1 のバッファに書いてから各パスが読む（GPU で明るさを測って決める自動露出を同じ口へ入れられるように）
 	exposure?: number;
+	// 自動露出。シェーディングバッファの log2 輝度の平均（幾何平均）が 0.18 に来る EV を目標にし、そこへ時間をかけて寄せる。
+	// 自動のとき exposure は補正として足す。オン・オフはキーフレームで切り替えない（player はオフのシーンの測光をシェーダーから落とす）
+	autoExposure?: boolean;
+	// 順応の速さ（EV/秒）。目標から遠いうちはこの速さで線形に、1.5 EV 以内に入ったら指数で寄せる（UE の Eye Adaptation と同じ）。
+	// speedUp は画面が明るくなって露出を下げるとき、speedDown は暗くなって露出を上げるとき（UE の Speed Up / Speed Down と同じ向き）
+	autoExposureSpeedUp?: number;
+	autoExposureSpeedDown?: number;
+	// 自動で決める EV（補正を足す前）の下限・上限
+	autoExposureMin?: number;
+	autoExposureMax?: number;
 	// トーンマップ。オフだと露出を掛けた色を sRGB にしてそのまま出す
 	toneMap?: boolean;
 	// player はシーンが指定した式だけをシェーダーに入れる
@@ -41,6 +51,11 @@ export const createDefaultPipelineConfig = (): PipelineConfig => ( {
 	lightShaft: true,
 	dof: true,
 	exposure: 0,
+	autoExposure: false,
+	autoExposureSpeedUp: 3,
+	autoExposureSpeedDown: 1,
+	autoExposureMin: - 6,
+	autoExposureMax: 6,
 	toneMap: true,
 	toneMapType: 'aces',
 	bloom: true,

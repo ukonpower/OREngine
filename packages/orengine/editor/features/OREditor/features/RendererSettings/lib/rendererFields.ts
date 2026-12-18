@@ -19,7 +19,15 @@ const PASS_INFO = new Map<string, PassInfo>( [
 	[ 'ssao', { label: 'SSAO', group: 'Lighting', timings: [ 'ssao', 'ssaoBlur' ], params: {} } ],
 	[ 'ssr', { label: 'SSR', group: 'Lighting', timings: [ 'ssr', 'ssrTemporal' ], params: {} } ],
 	[ 'lightShaft', { label: 'Light shaft', group: 'Lighting', timings: [ 'lightShaft' ], params: {} } ],
-	[ 'exposure', { label: 'Exposure', group: 'Camera', timings: [ 'exposure' ], params: { ev: { label: 'EV', config: 'exposure' } } } ],
+	// luminance は自動露出の測光（縮小）のパス
+	[ 'exposure', { label: 'Exposure', group: 'Camera', timings: [ 'exposure', 'luminance' ], params: {
+		ev: { label: 'EV', config: 'exposure' },
+		auto: { label: 'Auto', config: 'autoExposure' },
+		speedUp: { label: 'Speed up', config: 'autoExposureSpeedUp' },
+		speedDown: { label: 'Speed down', config: 'autoExposureSpeedDown' },
+		min: { label: 'Min', config: 'autoExposureMin' },
+		max: { label: 'Max', config: 'autoExposureMax' },
+	} } ],
 	[ 'dof', { label: 'Depth of field', group: 'Camera', timings: [ 'dof' ], params: {} } ],
 	[ 'motionBlur', { label: 'Motion blur', group: 'Camera', timings: [ 'motionBlur', 'motionBlurTile', 'motionBlurNeighbor' ], params: { power: { label: 'Power', config: 'motionBlurPower' } } } ],
 	[ 'bloom', { label: 'Bloom', group: 'Image', timings: [ 'bloom' ], params: { threshold: { label: 'Threshold', config: 'bloomThreshold' }, brightness: { label: 'Brightness', config: 'bloomBrightness' } } } ],
